@@ -1,0 +1,2677 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Хроніки Золотого Сувою · Том 3 · Епізод 2: Пастка порожньої каси</title>
+<style>
+  :root {
+    --cream: #FDF8EC;
+    --paper: #FFFDF7;
+    --gold: #C99A4B;
+    --gold-dark: #9E6B1E;
+    --gold-light: #F3E5C3;
+    --emerald: #1E4D3B;
+    --emerald-dark: #143528;
+    --emerald-light: #EAF3EE;
+    --ink: #2C241B;
+    --muted: #6B5D4D;
+    --danger: #B83B2A;
+    --danger-bg: #FDECE9;
+    --warn: #8A5A10;
+    --warn-bg: #FFF5DD;
+    --ok: #246A47;
+    --ok-bg: #E7F5ED;
+    --teen-accent: #244C6B;
+    --teen-dark: #1A3A4A;
+    --teen-bg: #EDF3F8;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 12px 10px 40px;
+    background: radial-gradient(circle at top, #FFFDF7 0%, #F5EBCE 100%);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.5;
+  }
+
+  .book-shell {
+    max-width: 820px;
+    margin: 0 auto;
+    background: var(--cream);
+    border: 4px double var(--gold);
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(80, 55, 20, 0.14);
+    overflow: hidden;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #1E4D3B 0%, #143528 100%);
+    color: #FDF8EC;
+    padding: 18px 16px 16px;
+    text-align: center;
+    border-bottom: 3px solid var(--gold);
+    transition: background 0.3s ease;
+  }
+
+  body.mode-teens .header {
+    background: linear-gradient(135deg, #1A3A4A 0%, #122836 100%);
+  }
+
+  .series-kicker {
+    font-size: 11px;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    color: #E8C987;
+    margin-bottom: 6px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-weight: 700;
+  }
+
+  .header h1 {
+    margin: 0 0 6px;
+    font-size: clamp(20px, 5vw, 28px);
+    color: #FFFDF7;
+    font-weight: 700;
+  }
+
+  .header .subtitle {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    color: #DCE9E2;
+    font-style: italic;
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(232, 201, 135, 0.6);
+    border-radius: 16px;
+    padding: 4px;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: #F3E5C3;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .mode-btn.active {
+    background: var(--gold);
+    color: #1D150A;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  }
+
+  .mode-strip {
+    background: #EFE3C4;
+    color: var(--emerald-dark);
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: center;
+    padding: 7px 12px;
+    border-bottom: 1px solid #DEC896;
+  }
+
+  body.mode-teens .mode-strip {
+    background: #DFECF5;
+    color: #16374D;
+    border-bottom-color: #B8CFE0;
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: #F4E9CE;
+    border-bottom: 2px solid var(--gold);
+  }
+
+  @media (max-width: 600px) {
+    .tabs { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .tab-btn {
+    border: none;
+    background: transparent;
+    padding: 11px 6px;
+    font-size: 12.5px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    border-right: 1px solid rgba(201, 154, 75, 0.25);
+    transition: all 0.2s ease;
+  }
+
+  .tab-btn:last-child { border-right: none; }
+
+  .tab-btn.active {
+    background: var(--cream);
+    color: var(--emerald);
+    border-bottom-color: var(--emerald);
+  }
+
+  body.mode-teens .tab-btn.active {
+    color: var(--teen-accent);
+    border-bottom-color: var(--teen-accent);
+  }
+
+  .tab-panel {
+    display: none;
+    padding: 16px 15px 22px;
+  }
+
+  .tab-panel.active { display: block; }
+
+  /* Cash vs Profit Dashboard + Payment Calendar Stage */
+  .stage-box {
+    background: var(--paper);
+    border: 2px solid var(--gold-light);
+    border-radius: 12px;
+    padding: 13px;
+    margin-bottom: 14px;
+  }
+
+  .gauges-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 600px) {
+    .gauges-row { grid-template-columns: 1fr; }
+  }
+
+  .gauge-card {
+    background: #FFFBF0;
+    border: 1.5px solid #DFC896;
+    border-radius: 10px;
+    padding: 10px 11px;
+    font-family: system-ui, -apple-system, sans-serif;
+    transition: all 0.25s ease;
+  }
+
+  .gauge-card.cash-danger {
+    background: var(--danger-bg);
+    border-color: var(--danger);
+    animation: pulseWarn 1.4s infinite;
+  }
+
+  .gauge-card.cash-ok {
+    background: var(--ok-bg);
+    border-color: #8FC9AA;
+  }
+
+  .gauge-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+
+  .gauge-val {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--emerald);
+    line-height: 1.15;
+  }
+
+  body.mode-teens .gauge-val { color: var(--teen-accent); }
+  .gauge-card.cash-danger .gauge-val { color: var(--danger); }
+
+  .gauge-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .bar-track {
+    width: 100%;
+    height: 8px;
+    background: #EDE2C8;
+    border-radius: 999px;
+    margin-top: 6px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.45s ease;
+    background: var(--emerald);
+  }
+
+  .bar-fill.gold { background: var(--gold); }
+  .bar-fill.danger { background: var(--danger); }
+  .bar-fill.blue { background: var(--teen-accent); }
+
+  /* Payment Calendar Timeline */
+  .cal-title {
+    font-size: 12.5px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-weight: 800;
+    color: var(--emerald);
+    margin: 4px 0 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  body.mode-teens .cal-title { color: var(--teen-accent); }
+
+  .timeline-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 640px) {
+    .timeline-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .day-tile {
+    background: #FCF7EA;
+    border: 1.5px solid #DEC896;
+    border-radius: 9px;
+    padding: 8px 9px;
+    font-family: system-ui, -apple-system, sans-serif;
+    position: relative;
+    transition: all 0.25s ease;
+  }
+
+  .day-tile.done {
+    background: var(--ok-bg);
+    border-color: #8FC9AA;
+  }
+
+  .day-tile.red-date {
+    border: 2px solid var(--danger);
+    background: #FFF6F4;
+  }
+
+  .day-tile.red-date.gap-active {
+    background: var(--danger-bg);
+    box-shadow: 0 0 0 2px rgba(184, 59, 42, 0.18);
+  }
+
+  .day-tile.red-date.done {
+    background: var(--ok-bg);
+    border-color: var(--ok);
+  }
+
+  .day-num {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+    margin-bottom: 3px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .day-tile.red-date .day-num { color: var(--danger); }
+  .day-tile.done .day-num { color: var(--ok); }
+
+  .day-ev {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+    margin-bottom: 3px;
+  }
+
+  .day-amt {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .status-banner {
+    margin-top: 6px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    text-align: center;
+  }
+
+  .status-ok {
+    background: var(--ok-bg);
+    color: var(--ok);
+    border: 1px solid #A8D7BE;
+  }
+
+  .status-warn {
+    background: var(--warn-bg);
+    color: var(--warn);
+    border: 1px solid #E8C77D;
+  }
+
+  .status-alert {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid #E9B0A6;
+    animation: pulseWarn 1.4s infinite;
+  }
+
+  @keyframes pulseWarn {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(184, 59, 42, 0.25); }
+    50% { box-shadow: 0 0 0 6px rgba(184, 59, 42, 0); }
+  }
+
+  /* Account Cards */
+  .pans-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  @media (max-width: 560px) {
+    .pans-grid { grid-template-columns: 1fr; }
+  }
+
+  .pan-card {
+    background: var(--paper);
+    border: 1.5px solid var(--gold);
+    border-radius: 10px;
+    padding: 12px 13px;
+  }
+
+  .pan-card h3 {
+    margin: 0 0 8px;
+    font-size: 14.5px;
+    color: var(--emerald);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px dashed var(--gold);
+    padding-bottom: 6px;
+    gap: 6px;
+  }
+
+  body.mode-teens .pan-card h3 { color: var(--teen-accent); }
+
+  .pan-total {
+    font-size: 18px;
+    color: var(--gold-dark);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .acct-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 13.5px;
+    border-bottom: 1px dotted #EADFC6;
+    gap: 8px;
+  }
+
+  .acct-row:last-child { border-bottom: none; }
+  .acct-row.highlight-new {
+    background: #FFF9E6;
+    padding: 4px 6px;
+    border-radius: 5px;
+    margin: 2px -6px;
+  }
+
+  .acct-val {
+    font-weight: 700;
+    font-family: system-ui, -apple-system, sans-serif;
+    white-space: nowrap;
+  }
+
+  .acct-val.neg { color: var(--danger); }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--emerald);
+    margin: 14px 0 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  body.mode-teens .section-title { color: var(--teen-accent); }
+
+  .ops-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-bottom: 14px;
+  }
+
+  @media (max-width: 560px) {
+    .ops-grid { grid-template-columns: 1fr; }
+  }
+
+  .op-btn {
+    text-align: left;
+    background: var(--paper);
+    border: 1.5px solid #D9C393;
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-family: inherit;
+    color: var(--ink);
+  }
+
+  .op-btn:hover {
+    border-color: var(--emerald);
+    background: var(--emerald-light);
+    transform: translateY(-1px);
+  }
+
+  .op-btn.done-btn {
+    border-color: #8FC9AA;
+    background: #F4FBF7;
+  }
+
+  .op-btn .op-title {
+    display: block;
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--emerald);
+    margin-bottom: 3px;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  .op-btn .op-desc {
+    display: block;
+    font-size: 12.5px;
+    color: var(--muted);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  .op-btn.adv-btn {
+    border-color: #C99A4B;
+    background: #FFFBF0;
+  }
+
+  .op-btn.adv-btn .op-title { color: var(--gold-dark); }
+
+  .op-btn.warn-btn {
+    border-color: #D98E82;
+    background: #FFF7F5;
+  }
+
+  .op-btn.warn-btn .op-title { color: var(--danger); }
+
+  /* Builders */
+  .builder-box {
+    background: var(--teen-bg);
+    border: 2px solid #9CB9CF;
+    border-radius: 11px;
+    padding: 13px;
+    margin-bottom: 14px;
+  }
+
+  .wb-builder-box {
+    background: #FBF4E2;
+    border: 2px solid var(--gold);
+    border-radius: 11px;
+    padding: 13px;
+    margin-bottom: 14px;
+  }
+
+  body.mode-teens .wb-builder-box {
+    background: var(--teen-bg);
+    border-color: #9CB9CF;
+  }
+
+  .case-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .case-pill {
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1.5px solid #9CB9CF;
+    background: #fff;
+    color: var(--teen-accent);
+    font-size: 12px;
+    font-weight: 700;
+    font-family: system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+  }
+
+  .case-pill.active {
+    background: var(--teen-accent);
+    color: #fff;
+    border-color: var(--teen-accent);
+  }
+
+  .case-pill.done {
+    background: var(--ok-bg);
+    color: var(--ok);
+    border-color: var(--ok);
+  }
+
+  .case-pill.done.active {
+    background: var(--ok);
+    color: #fff;
+  }
+
+  .case-prompt {
+    background: #fff;
+    border-left: 4px solid var(--teen-accent);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    margin-bottom: 11px;
+  }
+
+  .substep-badge {
+    display: inline-block;
+    background: #DFECF5;
+    color: var(--teen-accent);
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-bottom: 5px;
+  }
+
+  .builder-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 110px;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .wb-grid-4 {
+    display: grid;
+    grid-template-columns: 80px 1.4fr 1.4fr 105px;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .wb-start-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed #DFC99B;
+  }
+
+  @media (max-width: 620px) {
+    .builder-grid, .wb-grid-4 { grid-template-columns: 1fr; }
+  }
+
+  .field-wrap { margin-bottom: 0; }
+
+  .field-wrap label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: system-ui, -apple-system, sans-serif;
+    color: var(--emerald);
+    margin-bottom: 3px;
+    text-transform: uppercase;
+  }
+
+  body.mode-teens .field-wrap label { color: var(--teen-accent); }
+
+  .field-wrap select, .field-wrap input {
+    width: 100%;
+    padding: 8px 9px;
+    border-radius: 8px;
+    border: 1.5px solid #D3BC8C;
+    background: #fff;
+    font-size: 13.5px;
+    font-family: system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+  }
+
+  body.mode-teens .field-wrap select, body.mode-teens .field-wrap input {
+    border-color: #AFC6D8;
+  }
+
+  .builder-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .primary-btn {
+    flex: 1;
+    min-width: 170px;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 9px;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 700;
+    font-family: system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+  }
+
+  .primary-btn:hover { background: var(--emerald-dark); }
+  body.mode-teens .primary-btn { background: var(--teen-accent); }
+  body.mode-teens .primary-btn:hover { background: #1A3A52; }
+
+  .sec-btn {
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: 1.5px solid #9CB9CF;
+    background: #fff;
+    color: var(--teen-accent);
+    font-size: 13px;
+    font-weight: 700;
+    font-family: system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+  }
+
+  .sec-btn.adv-sec {
+    border-color: var(--gold);
+    color: var(--gold-dark);
+    background: #FFFBF0;
+  }
+
+  .builder-hint {
+    margin-top: 9px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    background: #FFF9E8;
+    border: 1px solid #E5CE99;
+    font-size: 12.5px;
+    font-family: system-ui, -apple-system, sans-serif;
+    color: #5C4828;
+    display: none;
+  }
+
+  .builder-hint.show { display: block; }
+
+  .adv-close-btn {
+    width: 100%;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    border: 1.5px solid var(--gold);
+    border-radius: 10px;
+    background: #FFF5DD;
+    color: #6B4408;
+    font-size: 13.5px;
+    font-weight: 700;
+    font-family: system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+    display: none;
+  }
+
+  .adv-close-btn.visible { display: block; }
+
+  .ctrl-row { display: flex; gap: 7px; flex-wrap: wrap; }
+
+  .small-btn {
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--gold);
+    background: var(--paper);
+    color: var(--gold-dark);
+    font-size: 12px;
+    font-weight: 600;
+    font-family: system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+  }
+
+  .small-btn:hover { background: var(--gold-light); }
+
+  .callout {
+    background: #FFF9E8;
+    border-left: 4px solid var(--gold);
+    padding: 10px 13px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13.5px;
+    margin-bottom: 14px;
+  }
+
+  .callout.danger-callout {
+    background: var(--danger-bg);
+    border-left-color: var(--danger);
+    color: #6E1F14;
+  }
+
+  .callout.ok-callout {
+    background: var(--ok-bg);
+    border-left-color: var(--ok);
+    color: #16482F;
+  }
+
+  /* Workbook SVG Chart */
+  .chart-wrap {
+    background: var(--paper);
+    border: 2px solid var(--gold-light);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+
+  .chart-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Ledger table */
+  .ledger-wrap {
+    overflow-x: auto;
+    border: 1px solid #DFC99B;
+    border-radius: 9px;
+    background: var(--paper);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  th {
+    background: #EFE2C2;
+    color: var(--emerald);
+    text-align: left;
+    padding: 8px 9px;
+    font-weight: 700;
+  }
+
+  body.mode-teens th {
+    background: #DFECF5;
+    color: var(--teen-accent);
+  }
+
+  td {
+    padding: 7px 9px;
+    border-top: 1px solid #EFE4CC;
+    vertical-align: top;
+  }
+
+  .empty-ledger {
+    text-align: center;
+    color: var(--muted);
+    font-style: italic;
+    padding: 16px;
+  }
+
+  .del-btn {
+    border: none;
+    background: #FDECE9;
+    color: var(--danger);
+    border-radius: 5px;
+    padding: 2px 7px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  /* Detective Tab */
+  .score-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--emerald-light);
+    border: 1px solid #B5D5C4;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--emerald);
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  body.mode-teens .score-bar {
+    background: var(--teen-bg);
+    border-color: #B4CBE0;
+    color: var(--teen-accent);
+  }
+
+  .score-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .quest-card {
+    background: var(--paper);
+    border: 1.5px solid var(--gold);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  body.mode-teens .quest-card { border-color: #A6C1D6; }
+
+  .quest-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: system-ui, -apple-system, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--gold-light);
+    color: var(--gold-dark);
+    margin-bottom: 6px;
+  }
+
+  body.mode-teens .quest-badge {
+    background: #DFECF5;
+    color: var(--teen-accent);
+  }
+
+  .quest-card h4 {
+    margin: 0 0 6px;
+    font-size: 15.5px;
+    color: var(--emerald);
+  }
+
+  body.mode-teens .quest-card h4 { color: var(--teen-accent); }
+  .quest-card p { margin: 0 0 10px; font-size: 14px; }
+
+  .hint-box {
+    font-size: 12.5px;
+    color: var(--muted);
+    background: #FBF5E4;
+    padding: 7px 10px;
+    border-radius: 7px;
+    margin-bottom: 10px;
+    font-style: italic;
+  }
+
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .choice-btn {
+    text-align: left;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1.5px solid #D8C59C;
+    background: #FFFDF7;
+    font-size: 13.5px;
+    font-family: system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+    color: var(--ink);
+    transition: all 0.15s ease;
+  }
+
+  .choice-btn:hover { background: #F5EBD0; }
+  .choice-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+  .choice-btn.wrong { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+
+  .num-input-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .num-input-row input {
+    width: 140px;
+    padding: 9px 11px;
+    border-radius: 8px;
+    border: 1.5px solid #9CB9CF;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  .num-input-row button {
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: none;
+    background: var(--teen-accent);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 700;
+    font-family: system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+  }
+
+  .num-input-row .hint-toggle {
+    background: #fff;
+    color: var(--teen-accent);
+    border: 1.5px solid #9CB9CF;
+  }
+
+  .feedback {
+    margin-top: 9px;
+    padding: 9px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: system-ui, -apple-system, sans-serif;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--ok-bg); color: var(--ok); }
+  .feedback.err { background: var(--danger-bg); color: var(--danger); }
+
+  /* Roadmap Tab */
+  .carryover-box {
+    background: linear-gradient(135deg, #FFFBF0 0%, #F5E8C8 100%);
+    border: 2px solid var(--gold);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  .carryover-box h3 {
+    margin: 0 0 8px;
+    font-size: 15.5px;
+    color: var(--emerald);
+  }
+
+  .carry-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 8px;
+  }
+
+  .carry-item {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid #DFC896;
+    border-radius: 8px;
+    padding: 8px;
+    text-align: center;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  .carry-item .lbl { font-size: 11px; color: var(--muted); display: block; }
+  .carry-item .num { font-size: 18px; font-weight: 800; color: var(--emerald); }
+
+  .save-pill {
+    margin-top: 10px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px dashed var(--gold);
+    font-size: 12px;
+    font-family: system-ui, -apple-system, sans-serif;
+    color: var(--emerald-dark);
+  }
+
+  .metrics-box {
+    background: var(--teen-bg);
+    border: 2px solid #9CB9CF;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 16px;
+  }
+
+  .metrics-box h3 {
+    margin: 0 0 8px;
+    font-size: 15.5px;
+    color: var(--teen-accent);
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 9px;
+  }
+
+  .metric-card {
+    background: #fff;
+    border: 1px solid #BDD1E2;
+    border-radius: 8px;
+    padding: 10px;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  .metric-card .m-title { font-size: 11.5px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .metric-card .m-val { font-size: 20px; font-weight: 800; color: var(--teen-accent); margin: 3px 0; }
+  .metric-card .m-note { font-size: 12px; color: var(--ink); }
+
+  .roadmap-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .road-item {
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+    background: var(--paper);
+    border: 1px solid #DFC99B;
+    border-radius: 9px;
+    padding: 10px 12px;
+  }
+
+  .road-item.done-ep {
+    background: #F4FBF7;
+    border-color: #A6D4BB;
+  }
+
+  .road-item.current {
+    border: 2px solid var(--emerald);
+    background: var(--emerald-light);
+  }
+
+  .road-num {
+    min-width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: #fff;
+    font-weight: 700;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .road-item.done-ep .road-num { background: var(--ok); }
+  .road-item.current .road-num { background: var(--emerald); }
+
+  .road-title {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--emerald);
+    margin-bottom: 2px;
+  }
+
+  .road-desc {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  .footer-note {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 12px 16px 16px;
+    border-top: 1px dashed var(--gold);
+    font-style: italic;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body class="mode-kids">
+
+<div class="book-shell">
+  <div class="header">
+    <div class="series-kicker">Хроніки Золотого Сувою: Таємниця Дубового Банку · Том 3 · Епізод 2</div>
+    <h1>Пастка порожньої каси</h1>
+    <div class="subtitle">Календар грошового потоку, дебіторка та аванси · Єнот Семен, Бджілка, Марко, Софійка та Дарі</div>
+    <div class="mode-switch" role="group" aria-label="Рівень складності">
+      <button class="mode-btn active" id="modeKids" onclick="setMode('kids')">🌱 8–10 років · Зрозумілий календар</button>
+      <button class="mode-btn" id="modeTeens" onclick="setMode('teens')">🎓 11–15+ років · Практикум Дт/Кт</button>
+    </div>
+  </div>
+
+  <div class="mode-strip" id="modeStrip">
+    Режим 8–10 років: події Епізоду 2, календар платежів, Режим Зошита та 3 задачі з вибором відповіді
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="calendar" onclick="openTab('calendar', this)">📅 Грошовий потік</button>
+    <button class="tab-btn" data-tab="workbook" onclick="openTab('workbook', this)">✍️ Режим Зошита</button>
+    <button class="tab-btn" data-tab="detective" onclick="openTab('detective', this)">🔍 Детектив деталей</button>
+    <button class="tab-btn" data-tab="roadmap" onclick="openTab('roadmap', this)">📜 Наскрізний гросбух</button>
+  </div>
+
+  <!-- TAB 1: CASH FLOW CALENDAR & RECEIVABLES SIMULATOR -->
+  <div id="tab-calendar" class="tab-panel active">
+    <div class="stage-box">
+      <div class="gauges-row">
+        <div class="gauge-card" id="cashGaugeCard">
+          <div class="gauge-label">🪙 Готівка в касі (зараз)</div>
+          <div class="gauge-val" id="gCash">35</div>
+          <div class="gauge-sub" id="gCashSub">До сплати Потапу на День 3: 10</div>
+          <div class="bar-track"><div class="bar-fill" id="barCash" style="width:70%;"></div></div>
+        </div>
+
+        <div class="gauge-card">
+          <div class="gauge-label">✨ Прибуток у Гросбусі</div>
+          <div class="gauge-val" id="gProfit">15</div>
+          <div class="gauge-sub" id="gProfitSub">Заробіток на папері ≠ каса!</div>
+          <div class="bar-track"><div class="bar-fill gold" id="barProfit" style="width:30%;"></div></div>
+        </div>
+
+        <div class="gauge-card">
+          <div class="gauge-label">🧾 Дебіторка (борг Лиса)</div>
+          <div class="gauge-val" id="gReceiv">0</div>
+          <div class="gauge-sub" id="gBalSub">Баланс терезів: 75 = 75</div>
+          <div class="bar-track"><div class="bar-fill blue" id="barReceiv" style="width:0%;"></div></div>
+        </div>
+      </div>
+
+      <div class="cal-title">
+        <span>🗓️ Настінний платіжний календар пекарні Борсука</span>
+        <span id="calTag" style="font-size:11.5px; color:#6B5D4D;">Старт з Епізоду 1: 75 = 75</span>
+      </div>
+
+      <div class="timeline-grid">
+        <div class="day-tile" id="tileD1">
+          <div class="day-num"><span>День 1</span><span id="markD1">⏳</span></div>
+          <div class="day-ev">Борошно за готівку</div>
+          <div class="day-amt">Каса −30 · Запаси +30</div>
+        </div>
+        <div class="day-tile" id="tileD2">
+          <div class="day-num"><span>День 2</span><span id="markD2">⏳</span></div>
+          <div class="day-ev">Пироги Лису «на потім»</div>
+          <div class="day-amt">Дебіторка +40 · Каса 0!</div>
+        </div>
+        <div class="day-tile red-date" id="tileD3">
+          <div class="day-num"><span>🔴 День 3</span><span id="markD3">⚠️</span></div>
+          <div class="day-ev">Борг Потапу (−10)</div>
+          <div class="day-amt" id="amtD3">Стоїть РАНІШЕ за Лиса!</div>
+        </div>
+        <div class="day-tile" id="tileD5">
+          <div class="day-num"><span>День 5</span><span id="markD5">🦊</span></div>
+          <div class="day-ev">Обіцянка Лиса Патрикія</div>
+          <div class="day-amt" id="amtD5">Лише на 5-й день (запізно!)</div>
+        </div>
+      </div>
+
+      <div id="statusBanner" class="status-banner status-ok">
+        ✅ Старт Епізоду 2 (перенос із 75 = 75): у касі 35 горішків, борг Потапу 10.
+      </div>
+    </div>
+
+    <div class="pans-grid">
+      <div class="pan-card">
+        <h3><span id="leftCardTitle">Ліва шалька: Що маємо</span> <span class="pan-total" id="leftTotal">75</span></h3>
+        <div class="acct-row"><span>🪙 Каса (готівка)</span><span class="acct-val" id="valCash">35</span></div>
+        <div class="acct-row highlight-new"><span>🧾 Дебіторка (борг Лиса)</span><span class="acct-val" id="valReceiv">0</span></div>
+        <div class="acct-row"><span>🌾 Запаси (борошно)</span><span class="acct-val" id="valInv">10</span></div>
+        <div class="acct-row"><span>🔥 Обладнання (піч)</span><span class="acct-val" id="valEquip">30</span></div>
+      </div>
+
+      <div class="pan-card">
+        <h3><span id="rightCardTitle">Права шалька: Джерела</span> <span class="pan-total" id="rightTotal">75</span></h3>
+        <div class="acct-row"><span>🏡 Власний капітал</span><span class="acct-val" id="valCapital">50</span></div>
+        <div class="acct-row"><span>✨ Зароблений прибуток</span><span class="acct-val" id="valProfit">15</span></div>
+        <div class="acct-row"><span>📜 Борг Потапу</span><span class="acct-val" id="valDebt">10</span></div>
+        <div class="acct-row highlight-new"><span>🎁 Аванси покупців</span><span class="acct-val" id="valAdv">0</span></div>
+      </div>
+    </div>
+
+    <button id="closeAdvBtn" class="adv-close-btn" onclick="clearAdvanceTest()">
+      🎂 Завершити тест авансу Білочки Асі (повернути 10 горішків до еталонного балансу Епізоду 2)
+    </button>
+
+    <div id="lastExplain" class="callout">
+      <strong>Старт Епізоду 2:</strong> на рахунках лежить точний підсумок Епізоду 1 (<strong>75 = 75</strong>). Виконуй події по черзі й побачиш, як пекарня з великим прибутком може потрапити в <strong>пастку порожньої каси</strong>!
+    </div>
+
+    <!-- KIDS MODE CONTROLS (8-10) -->
+    <div id="kidsOpsBlock">
+      <div class="section-title">
+        <span>Події Епізоду 2 (натискай по черзі 1 → 4)</span>
+        <div class="ctrl-row">
+          <button class="small-btn" onclick="undoLast()">↩ Назад</button>
+          <button class="small-btn" onclick="resetSim()">🔄 До старту (75)</button>
+        </div>
+      </div>
+
+      <div class="ops-grid">
+        <button class="op-btn" id="btnK1" onclick="applyOp('buyFlour')">
+          <span class="op-title">1. Закупівля борошна за готівку (−30)</span>
+          <span class="op-desc">Каса 35 → 5, Запаси 10 → 40. Готівки майже не лишилося!</span>
+        </button>
+
+        <button class="op-btn" id="btnK2" onclick="applyOp('sellFox')">
+          <span class="op-title">2. Пироги Лису «на потім» (+40; борошно −25)</span>
+          <span class="op-desc">Прибуток +15 (стало 30!), але Лис заплатить пізніше — у касі 5!</span>
+        </button>
+
+        <button class="op-btn" id="btnK3" onclick="applyOp('collectFox')">
+          <span class="op-title">3. Стягнути частину дебіторки Лиса (+25)</span>
+          <span class="op-desc">Марко й Софійка забрали 25 до Дня 3: Каса 5 → 30, Дебіторка 40 → 15.</span>
+        </button>
+
+        <button class="op-btn" id="btnK4" onclick="applyOp('payPotap')">
+          <span class="op-title">4. Закрити борг Ведмедю Потапу (−10)</span>
+          <span class="op-desc">Каса 30 → 20, Борг 10 → 0. Фініш Епізоду 2: 80 = 80!</span>
+        </button>
+
+        <button class="op-btn adv-btn" onclick="applyOp('advanceTest')">
+          <span class="op-title">5. 🎁 Тест: Аванс Білочки Асі (+10 наперед)</span>
+          <span class="op-desc">Гроші в касі +10, але Прибуток НЕ росте — це зобов’язання!</span>
+        </button>
+
+        <button class="op-btn warn-btn" onclick="testCashGapNow()">
+          <span class="op-title">6. 🔴 Перевірити червону дату Потапу (−10)</span>
+          <span class="op-desc">Спробуй заплатити Потапу прямо зараз і перевір, чи вистачить каси!</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TEENS MODE BUILDER (11-15+ · 8 ACCOUNTS OF EPISODE 2) -->
+    <div id="teensBuilderBlock" class="hidden">
+      <div class="section-title">
+        <span>🎓 Практикум 11–15+ · Проводки Дт/Кт (Дебіторка й Аванси)</span>
+        <div class="ctrl-row">
+          <button class="small-btn" onclick="undoLast()">↩ Назад</button>
+          <button class="small-btn" onclick="resetSim()">🔄 До старту (75)</button>
+        </div>
+      </div>
+
+      <div class="builder-box">
+        <div class="case-pills" id="casePills"></div>
+        <div class="case-prompt" id="casePrompt"></div>
+
+        <div class="builder-grid">
+          <div class="field-wrap">
+            <label for="selDt">Дебет (Дт)</label>
+            <select id="selDt">
+              <option value="">— обери рахунок —</option>
+              <option value="cash">Каса (Актив +)</option>
+              <option value="receiv">Дебіторка покупців (Актив +)</option>
+              <option value="inv">Запаси / борошно (Актив +)</option>
+              <option value="equip">Обладнання / піч (Актив +)</option>
+              <option value="debt">Борг постачальнику (Борг −)</option>
+              <option value="adv">Аванси покупців (Зобов’яз. −)</option>
+              <option value="profit">Витрати / зменш. прибутку (Прибуток −)</option>
+            </select>
+          </div>
+
+          <div class="field-wrap">
+            <label for="selKt">Кредит (Кт)</label>
+            <select id="selKt">
+              <option value="">— обери рахунок —</option>
+              <option value="cash">Каса (Актив −)</option>
+              <option value="receiv">Дебіторка покупців (Актив −)</option>
+              <option value="inv">Запаси / борошно (Актив −)</option>
+              <option value="capital">Власний капітал (Капітал +)</option>
+              <option value="profit">Дохід / прибуток (Прибуток +)</option>
+              <option value="debt">Борг постачальнику (Борг +)</option>
+              <option value="adv">Аванси покупців (Зобов’яз. +)</option>
+            </select>
+          </div>
+
+          <div class="field-wrap">
+            <label for="inpSum">Сума</label>
+            <input type="number" id="inpSum" min="1" placeholder="Напр. 30">
+          </div>
+        </div>
+
+        <div class="builder-actions">
+          <button class="primary-btn" onclick="submitTeenEntry()">✅ Провести проводку</button>
+          <button class="sec-btn" onclick="toggleTeenHint()">💡 Підказка</button>
+          <button class="sec-btn adv-sec" onclick="applyOp('advanceTest')">🎁 Тест авансу (+10)</button>
+        </div>
+
+        <div class="builder-hint" id="teenHintBox"></div>
+      </div>
+    </div>
+
+    <div class="section-title"><span>📖 Гросбух Епізоду 2 (Єнот Семен)</span></div>
+    <div class="ledger-wrap">
+      <table>
+        <thead>
+          <tr id="ledgerHead">
+            <th>#</th>
+            <th>Подія</th>
+            <th>Зміна каси</th>
+            <th>Баланс (Активи / Пасиви)</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerBody">
+          <tr><td colspan="4" class="empty-ledger">Стартове сальдо 75 = 75 завантажено з Епізоду 1. Проведи першу операцію!</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 2: WORKBOOK MODE (CUSTOM CASH FLOW CALENDAR FOR ALL 6 WORKBOOKS A1-A3, B1-B3) -->
+  <div id="tab-workbook" class="tab-panel">
+    <div class="chart-wrap">
+      <div class="cal-title">
+        <span>📊 Графік каси по днях (Режим Зошита)</span>
+        <span id="wbMinCashTag" style="font-size:12px; color:#246A47;">Мінімум у касі: 20</span>
+      </div>
+      <svg id="wbChartSvg" class="chart-svg" viewBox="0 0 680 185" aria-label="Графік залишку каси по днях"></svg>
+      <div id="wbStatusBanner" class="status-banner status-ok">
+        ✅ У твоєму календарі зошита касових розривів немає!
+      </div>
+    </div>
+
+    <div class="gauges-row">
+      <div class="gauge-card" id="wbCashCard">
+        <div class="gauge-label">🪙 Фінальна каса</div>
+        <div class="gauge-val" id="wbEndCash">20</div>
+        <div class="gauge-sub">Готівка наприкінці періоду</div>
+      </div>
+      <div class="gauge-card">
+        <div class="gauge-label">🧾 Залишок дебіторки</div>
+        <div class="gauge-val" id="wbEndReceiv">0</div>
+        <div class="gauge-sub">Скільки ще винні покупці</div>
+      </div>
+      <div class="gauge-card">
+        <div class="gauge-label">🎁 Аванси покупців</div>
+        <div class="gauge-val" id="wbEndAdv">0</div>
+        <div class="gauge-sub">Передоплати (це зобов’язання!)</div>
+      </div>
+    </div>
+
+    <div id="wbExplain" class="callout">
+      <strong>✍️ Режим Зошита (свої цифри):</strong> вводь стартову касу й події по днях із будь-якого з 6 робочих зошитів (А1–А3, Б1–Б3). Графік миттєво покаже, чи є <strong>касовий розрив</strong> і як продаж у дебіторку або аванс змінюють касу!
+    </div>
+
+    <div class="section-title">
+      <span>Конструктор платіжного календаря із зошита</span>
+      <div class="ctrl-row">
+        <button class="small-btn" onclick="wbUndo()">↩ Крок назад</button>
+        <button class="small-btn" onclick="wbReset()">🔄 Очистити зошит</button>
+      </div>
+    </div>
+
+    <div class="wb-builder-box">
+      <div class="wb-start-row">
+        <div class="field-wrap" style="width:160px;">
+          <label for="wbStartCash">Стартова каса (День 0)</label>
+          <input type="number" id="wbStartCash" min="0" value="20" oninput="updateWbStartCash()">
+        </div>
+        <div style="font-size:12.5px; color:#5A4B38; font-family:system-ui, sans-serif; flex:1;">
+          Вкажи, скільки горішків є в касі на початку задачі із зошита, а потім додавай події з номером дня (1, 2, 3...).
+        </div>
+      </div>
+
+      <div class="wb-grid-4">
+        <div class="field-wrap">
+          <label for="wbDay">День</label>
+          <input type="number" id="wbDay" min="1" max="31" value="1">
+        </div>
+        <div class="field-wrap">
+          <label for="wbName">Подія із зошита</label>
+          <input type="text" id="wbName" maxlength="60" placeholder="Напр.: Оплата Потапу / Замовлення Лиса">
+        </div>
+        <div class="field-wrap">
+          <label for="wbType">Тип операції</label>
+          <select id="wbType">
+            <option value="cash_in">🪙 Надходження в касу (+Каса)</option>
+            <option value="cash_out">💸 Платіж / витрата (−Каса)</option>
+            <option value="credit_sale">🧾 Продаж «на потім» (+Дебіторка, Каса 0)</option>
+            <option value="collect_deb">🤝 Повернення дебіторки (+Каса, −Дебіт.)</option>
+            <option value="advance_in">🎁 Аванс покупця (+Каса, +Аванси)</option>
+          </select>
+        </div>
+        <div class="field-wrap">
+          <label for="wbSum">Сума</label>
+          <input type="number" id="wbSum" min="1" placeholder="Напр. 15">
+        </div>
+      </div>
+
+      <div class="builder-actions">
+        <button class="primary-btn" onclick="addWbEvent()">✅ Додати в календар і перевірити касу</button>
+      </div>
+    </div>
+
+    <div class="section-title"><span>📓 Таблиця платіжного календаря зошита</span></div>
+    <div class="ledger-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>День</th>
+            <th>Подія зошита</th>
+            <th>Тип</th>
+            <th>Рух каси</th>
+            <th>Залишок каси</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="wbLedgerBody">
+          <tr><td colspan="6" class="empty-ledger">Подій поки немає. Додай першу подію зі свого зошита вище!</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 3: DETECTIVE -->
+  <div id="tab-detective" class="tab-panel">
+    <!-- KIDS DETECTIVE (8-10) -->
+    <div id="detectiveKids">
+      <div class="score-bar">
+        <span>🔍 Детектив деталей · Рівень 8–10 років</span>
+        <div class="score-right">
+          <span id="scoreKids">Зібрано золотих горішків: 0 / 3 🌰</span>
+          <button class="small-btn" onclick="resetDetective('kids')">🔄 Ще раз</button>
+        </div>
+      </div>
+
+      <div class="quest-card" id="qk1">
+        <span class="quest-badge">Задача 1 · Касовий розрив</span>
+        <h4>Скільки горішків не вистачає в касі?</h4>
+        <p>У касі пекарні залишилося <strong>5 горішків</strong>. Лис Патрикій винен за пироги цілих <strong>40 горішків</strong>, але принесе їх аж через два дні. А Ведмедю Потапу треба віддати <strong>10 горішків</strong> уже сьогодні! Скільки горішків не вистачає в касі просто зараз?</p>
+        <div class="hint-box">Підказка Марка: порівняй те, що реально лежить у касі (5), із сумою боргу, який треба віддати сьогодні (10).</div>
+        <div class="choices">
+          <button class="choice-btn" onclick="answerKidsQuest(1, false, this, 'Ні, 10 — це весь борг Потапу, але 5 горішків у касі вже є!')">А) 10 горішків</button>
+          <button class="choice-btn" onclick="answerKidsQuest(1, true, this, 'Точно! 10 − 5 = 5 горішків не вистачає в касі. Це і є касовий розрив!')">Б) 5 горішків</button>
+          <button class="choice-btn" onclick="answerKidsQuest(1, false, this, 'Борг Лиса (40) ще не лежить у касі, тож ним сьогодні не розрахуєшся.')">В) 35 горішків</button>
+        </div>
+        <div class="feedback" id="fbk1"></div>
+      </div>
+
+      <div class="quest-card" id="qk2">
+        <span class="quest-badge">Задача 2 · Прибуток проти готівки</span>
+        <h4>Скільки монет впало в касу від продажу «на потім»?</h4>
+        <p>Борсук Борис віддав Лису Патрикію пирогів на <strong>40 горішків</strong> (витративши борошна на <strong>25</strong>) із обіцянкою оплатити в п’ятницю. Прибуток у Гросбусі виріс на <strong>15 горішків</strong>. А скільки готівки додалося в касу того самого дня?</p>
+        <div class="hint-box">Підказка Тимка: чи дав Лис хоч один золотий горішок у руки Борсукові в момент передачі пирогів?</div>
+        <div class="choices">
+          <button class="choice-btn" onclick="answerKidsQuest(2, false, this, '40 горішків записано в дебіторку (обіцянка Лиса), а не в касу!')">А) +40 горішків</button>
+          <button class="choice-btn" onclick="answerKidsQuest(2, false, this, '15 — це прибуток на папері, але готівкою Лис ще не заплатив.')">Б) +15 горішків</button>
+          <button class="choice-btn" onclick="answerKidsQuest(2, true, this, 'Правильно! 0 горішків у касі! Ось чому великий прибуток на папері може поєднуватися з порожньою касою.')">В) 0 горішків</button>
+        </div>
+        <div class="feedback" id="fbk2"></div>
+      </div>
+
+      <div class="quest-card" id="qk3">
+        <span class="quest-badge">Задача 3 · Рятівний план</span>
+        <h4>Як команда врятувала пекарню від порожньої каси?</h4>
+        <p>Червона дата боргу Ведмедю Потапу (День 3) стояла раніше за обіцяну оплату Лиса (День 5). Яке чесне рішення закрило касовий розрив?</p>
+        <div class="hint-box">Підказка Софійки: згадай, як змінилися цифри в касі до оплати боргу Потапу.</div>
+        <div class="choices">
+          <button class="choice-btn" onclick="answerKidsQuest(3, true, this, 'Браво! Повернення частини дебіторки (+25) до Дня 3 наповнило касу до 30 горішків і дозволило вчасно віддати 10 Потапу!')">А) Домовилися з Лисом повернути частину боргу (+25) раніше, до Дня 3</button>
+          <button class="choice-btn" onclick="answerKidsQuest(3, false, this, 'Виправлення календаря не додасть жодного реального горішка в касу!')">Б) Перекреслили червону дату в календарі</button>
+          <button class="choice-btn" onclick="answerKidsQuest(3, false, this, 'Витрати на нове борошно ще більше спустошили б касу.')">В) Купили ще більше борошна за останні 5 горішків</button>
+        </div>
+        <div class="feedback" id="fbk3"></div>
+      </div>
+    </div>
+
+    <!-- TEENS DETECTIVE (11-15+ · NUMERIC INPUT CASES) -->
+    <div id="detectiveTeens" class="hidden">
+      <div class="score-bar">
+        <span>🎓 Аналітичні справи Марка, Софійки та Дарі · 11–15+ років</span>
+        <div class="score-right">
+          <span id="scoreTeens">Розв’язано справ: 0 / 3 🏆</span>
+          <button class="small-btn" onclick="resetDetective('teens')">🔄 Ще раз</button>
+        </div>
+      </div>
+
+      <div class="quest-card">
+        <span class="quest-badge">Справа 1 · Глибина касового розриву</span>
+        <h4>Розрахуй дефіцит каси в майстерні Бобра Гната</h4>
+        <p>На старті тижня в касі Бобра Гната <strong>18</strong> горішків. У понеділок він купив дощок за готівку на <strong>14</strong>. У вівторок продав готовий міст за <strong>50</strong> із відстрочкою платежу до п’ятниці (дебіторка). У середу настає дата оплати за цвяхи — <strong>12</strong> горішків. Скільки горішків <strong>не вистачає в касі</strong> в середу (глибина касового розриву)?</p>
+        <div class="num-input-row">
+          <input type="number" id="tinp1" placeholder="Твоя відповідь">
+          <button onclick="checkTeenQuest(1, 8)">Перевірити</button>
+          <button class="hint-toggle" onclick="toggleHint('thint1')">Підказка</button>
+        </div>
+        <div class="hint-box hidden" id="thint1" style="margin-top:8px;">Порахуй залишок готівки перед середою (18 − 14; дебіторка 50 прийде лише в п’ятницю!) і відніми його від обов’язкового платежу 12.</div>
+        <div class="feedback" id="fbt1"></div>
+      </div>
+
+      <div class="quest-card">
+        <span class="quest-badge">Справа 2 · Метод нарахування vs Аванс покупця</span>
+        <h4>Який чистий прибуток заробила пекарня за день?</h4>
+        <p>За день пекарня передала Лису пирогів у дебіторку на <strong>60</strong> горішків (на випічку пішло борошна на <strong>35</strong>). Того ж дня Білочка Ася внесла <strong>20</strong> горішків <strong>авансом</strong> за святковий торт, який Борсук спече лише наступного тижня. Який <strong>чистий прибуток</strong> заробила пекарня за цей день?</p>
+        <div class="num-input-row">
+          <input type="number" id="tinp2" placeholder="Твоя відповідь">
+          <button onclick="checkTeenQuest(2, 25)">Перевірити</button>
+          <button class="hint-toggle" onclick="toggleHint('thint2')">Підказка</button>
+        </div>
+        <div class="hint-box hidden" id="thint2" style="margin-top:8px;">Відвантажені пироги формують дохід (60 − 35), а ось аванс 20 — це зобов’язання, бо торт ще не передано, тому він НЕ збільшує прибуток!</div>
+        <div class="feedback" id="fbt2"></div>
+      </div>
+
+      <div class="quest-card">
+        <span class="quest-badge">Справа 3 · Баланс із дебіторкою й авансами</span>
+        <h4>Знайди суму авансів покупців</h4>
+        <p>Наприкінці тижня активи пекарні складають: Каса <strong>22</strong>, Дебіторка <strong>18</strong>, Запаси <strong>15</strong>, Піч <strong>30</strong>. На правій шальці записано: Власний капітал <strong>50</strong>, Прибуток <strong>25</strong>, Борг постачальникам <strong>0</strong>. Чому дорівнюють <strong>Аванси покупців</strong> на правій шальці?</p>
+        <div class="num-input-row">
+          <input type="number" id="tinp3" placeholder="Твоя відповідь">
+          <button onclick="checkTeenQuest(3, 10)">Перевірити</button>
+          <button class="hint-toggle" onclick="toggleHint('thint3')">Підказка</button>
+        </div>
+        <div class="hint-box hidden" id="thint3" style="margin-top:8px;">Знайди суму всіх Активів (22 + 18 + 15 + 30) і відніми відому частину Пасивів (50 + 25).</div>
+        <div class="feedback" id="fbt3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: ROADMAP & MASTER LEDGER -->
+  <div id="tab-roadmap" class="tab-panel">
+    <div class="carryover-box">
+      <h3>📊 Поточне сальдо пекарні → Старт Епізоду 3</h3>
+      <p style="margin:0 0 10px; font-size:13px; color:#5A4B38;">Цифри оновлюються автоматично з вкладки «Грошовий потік». Еталонний фініш Епізоду 2: <strong>80 = 80</strong> (друге число Коду Скарбниці Мудрої Сови!).</p>
+      <div class="carry-grid">
+        <div class="carry-item"><span class="lbl">Каса</span><span class="num" id="coCash">35</span></div>
+        <div class="carry-item"><span class="lbl">Дебіторка</span><span class="num" id="coReceiv">0</span></div>
+        <div class="carry-item"><span class="lbl">Запаси</span><span class="num" id="coInv">10</span></div>
+        <div class="carry-item"><span class="lbl">Піч (актив)</span><span class="num" id="coEquip">30</span></div>
+        <div class="carry-item"><span class="lbl">Капітал + Приб.</span><span class="num" id="coEq">65</span></div>
+        <div class="carry-item"><span class="lbl">Борги + Аванси</span><span class="num" id="coDebt">10</span></div>
+      </div>
+      <div class="save-pill" id="saveStatusText">
+        💾 Автозбереження активне: прогрес Епізоду 2 зберігається в браузері та передається в Епізод 3.
+      </div>
+    </div>
+
+    <!-- TEENS FINANCIAL ANALYTICS PANEL -->
+    <div id="teensMetricsBox" class="metrics-box hidden">
+      <h3>📈 Панель фінансового аналітика Епізоду 2 (11–15+)</h3>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="m-title">Частка дебіторки в активах</div>
+          <div class="m-val" id="mDebShare">0%</div>
+          <div class="m-note" id="mDebNote">Яка частина майна «зависла» у боргах покупців.</div>
+        </div>
+        <div class="metric-card">
+          <div class="m-title">Покриття боргів касою</div>
+          <div class="m-val" id="mCashCov">—</div>
+          <div class="m-note" id="mCovNote">Чи вистачить готівки в касі на миттєве погашення зобов’язань.</div>
+        </div>
+        <div class="metric-card">
+          <div class="m-title">Каса проти Прибутку</div>
+          <div class="m-val" id="mCashVsProf">35 / 15</div>
+          <div class="m-note" id="mCvpNote">Порівняння реальних грошей у касі із заробленим прибутком.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title"><span>Дорожня карта 7 Епізодів «Хронік Золотого Сувою: Таємниця Дубового Банку»</span></div>
+    <div class="roadmap-list">
+      <div class="road-item done-ep">
+        <div class="road-num">✓</div>
+        <div>
+          <div class="road-title">Епізод 1 · Залізні Терези Балансу (Код: 75)</div>
+          <div class="road-desc" id="ep1LinkStatus">Стартові залишки перенесено: Каса 35, Запаси 10, Піч 30 | Капітал 50, Прибуток 15, Борг 10.</div>
+        </div>
+      </div>
+      <div class="road-item current">
+        <div class="road-num">2</div>
+        <div>
+          <div class="road-title">Епізод 2 · Пастка порожньої каси (активний епізод)</div>
+          <div class="road-desc">Дебіторка, аванси покупців, касовий розрив, платіжний календар та прибуток проти готівки. Ціль: 80 = 80.</div>
+        </div>
+      </div>
+      <div class="road-item">
+        <div class="road-num">3</div>
+        <div>
+          <div class="road-title">Епізод 3 · Снігова куля відсотків</div>
+          <div class="road-desc">Депозит у Дубовому Банку, простий проти складного відсотка, капіталізація та правило 72.</div>
+        </div>
+      </div>
+      <div class="road-item">
+        <div class="road-num">4</div>
+        <div>
+          <div class="road-title">Епізод 4 · Таємниця Дубового Банку</div>
+          <div class="road-desc">Кредит, банківська маржа, застава, приховані комісії та реальна (ефективна) ставка.</div>
+        </div>
+      </div>
+      <div class="road-item">
+        <div class="road-num">5</div>
+        <div>
+          <div class="road-title">Епізод 5 · Невидимий вітер Інфляції</div>
+          <div class="road-desc">Купівельна спроможність грошей, номінальна проти реальної дохідності та захист заощаджень.</div>
+        </div>
+      </div>
+      <div class="road-item">
+        <div class="road-num">6</div>
+        <div>
+          <div class="road-title">Епізод 6 · Спільний міст і Податкова скарбничка</div>
+          <div class="road-desc">Валовий проти чистого прибутку, амортизація обладнання, чесні податки та бюджет громади.</div>
+        </div>
+      </div>
+      <div class="road-item">
+        <div class="road-num">7</div>
+        <div>
+          <div class="road-title">Епізод 7 · Код Скарбниці Мудрої Сови (фінал Тому 3)</div>
+          <div class="road-desc">Фінальний аудит, введення Коду Скарбниці (75·80·117·133·153·170·150) та іменний диплом.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    «Прибуток на папері гріє душу, але рахунки оплачує жива каса!» · Хроніки Золотого Сувою · Том 3 (Канон v5.2)
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'zs_tom3_ep2_v1';
+  const MASTER_LEDGER_KEY = 'zs_tom3_master_ledger';
+  let storageAvailable = true;
+  let isHydrating = false;
+
+  const START_STATE = { cash: 35, receiv: 0, inv: 10, equip: 30, capital: 50, profit: 15, debt: 10, adv: 0 };
+
+  let mode = 'kids';
+  let activeTab = 'calendar';
+  let state = Object.assign({}, START_STATE);
+  let stepsDone = { buyFlour: false, sellFox: false, collectFox: false, payPotap: false };
+  let historyStack = [];
+  let ledger = [];
+
+  // Tab 2 Workbook Cash Flow Calendar state
+  let wbStartCash = 20;
+  let wbEvents = [];
+  let wbHistory = [];
+
+  // Tab 3 Detective state
+  let solvedKids = { 1: false, 2: false, 3: false };
+  let solvedTeens = { 1: false, 2: false, 3: false };
+  let teenInputs = { 1: '', 2: '', 3: '' };
+
+  const KIDS_CORRECT_IDX = { 1: 1, 2: 2, 3: 0 };
+  const KIDS_OK_MSG = {
+    1: 'Точно! 10 − 5 = 5 горішків не вистачає в касі. Це і є касовий розрив!',
+    2: 'Правильно! 0 горішків у касі! Ось чому великий прибуток на папері може поєднуватися з порожньою касою.',
+    3: 'Браво! Повернення частини дебіторки (+25) до Дня 3 наповнило касу до 30 горішків і дозволило вчасно віддати 10 Потапу!'
+  };
+  const TEEN_OK_MSG = {
+    1: 'Бездоганно! Після купівлі дощок у касі залишилося 18 − 14 = 4 горішки (дебіторка 50 прийде лише в п’ятницю). У середу треба сплатити 12 → касовий розрив = 12 − 4 = 8 горішків.',
+    2: 'Точно! За методом нарахування прибуток від переданих пирогів = 60 − 35 = 25 горішків. Аванс Білочки 20 — це зобов’язання, а не прибуток!',
+    3: 'Браво! Активи = 22 + 18 + 15 + 30 = 85. Відомі пасиви = 50 + 25 = 75. Отже, Аванси покупців = 85 − 75 = 10 горішків.'
+  };
+
+  // Tab 1 Teens Cases (4 canonical Episode 2 operations, Case 2 split into 2 steps -> exact 80 = 80 finish!)
+  const teenCases = [
+    {
+      id: 1,
+      short: 'Кейс 1 · Борошно',
+      steps: [
+        {
+          text: '<strong>Кейс 1 (День 1):</strong> Борсук закупив борошно на <strong>30 горішків</strong> за готівку з каси. Обери Дебет, Кредит і суму.',
+          dt: 'inv', kt: 'cash', sum: 30,
+          hint: 'Запаси зростають (Дебет Запаси), а гроші в касі зменшуються (Кредит Каса). Обмін активів!',
+          apply: () => { state.inv += 30; state.cash -= 30; stepsDone.buyFlour = true; },
+          checkPre: () => state.cash < 30 ? 'У касі менше 30 горішків!' : null,
+          ledgerTitle: 'Закупівля борошна (День 1)',
+          cashMove: '−30', dtLabel: 'Запаси', ktLabel: 'Каса',
+          kidsBal: 'Каса 5, Запаси 40 (75 = 75)'
+        }
+      ]
+    },
+    {
+      id: 2,
+      short: 'Кейс 2 · Лис (дебіторка)',
+      steps: [
+        {
+          badge: 'Крок 1 із 2 · Відвантаження в дебіторку',
+          text: '<strong>Кейс 2А (День 2):</strong> Пекарня передала Лису пирогів на <strong>40 горішків</strong> із оплатою на 5-й день (у дебіторку). Проведи виникнення дебіторки й доходу.',
+          dt: 'receiv', kt: 'profit', sum: 40,
+          hint: 'Борг покупця перед нами — це актив (Дебет Дебіторка покупців), а дохід збільшує прибуток (Кредит Дохід / прибуток). Каса не змінюється!',
+          apply: () => { state.receiv += 40; state.profit += 40; },
+          checkPre: () => null,
+          ledgerTitle: 'Продаж Лису в дебіторку (дохід)',
+          cashMove: '0 (на потім!)', dtLabel: 'Дебіторка покупців', ktLabel: 'Дохід / прибуток',
+          kidsBal: 'Дебіторка +40, Прибуток +40'
+        },
+        {
+          badge: 'Крок 2 із 2 · Списання борошна',
+          text: '<strong>Кейс 2Б (День 2):</strong> На пироги для Лиса пішло борошна на <strong>25 горішків</strong>. Спиши його із запасів на витрати, щоб залишився чистий прибуток +15.',
+          dt: 'profit', kt: 'inv', sum: 25,
+          hint: 'Витрати зменшують прибуток (Дебет Витрати / зменш. прибутку), а запаси борошна зменшуються (Кредит Запаси).',
+          apply: () => { state.profit -= 25; state.inv -= 25; stepsDone.sellFox = true; },
+          checkPre: () => state.inv < 25 ? 'На складі замало борошна (менше 25) — спершу проведи Кейс 1!' : null,
+          ledgerTitle: 'Списання борошна на пироги',
+          cashMove: '0', dtLabel: 'Витрати (Прибуток −)', ktLabel: 'Запаси',
+          kidsBal: 'Запаси 15, Прибуток 30 (90 = 90)'
+        }
+      ]
+    },
+    {
+      id: 3,
+      short: 'Кейс 3 · Стягнення +25',
+      steps: [
+        {
+          text: '<strong>Кейс 3 (Порятунок до Дня 3):</strong> Марко й Софійка переконали Лиса повернути частину дебіторки — <strong>25 горішків</strong> готівкою в касу. Проведи це погашення!',
+          dt: 'cash', kt: 'receiv', sum: 25,
+          hint: 'Готівка в касі зростає (Дебет Каса), а борг Лиса перед нами зменшується (Кредит Дебіторка покупців). Прибуток уже був визнаний раніше!',
+          apply: () => { state.cash += 25; state.receiv -= 25; stepsDone.collectFox = true; },
+          checkPre: () => state.receiv < 25 ? 'Дебіторки Лиса ще немає — спершу проведи Кейс 2!' : null,
+          ledgerTitle: 'Повернення частини дебіторки Лиса',
+          cashMove: '+25', dtLabel: 'Каса', ktLabel: 'Дебіторка покупців',
+          kidsBal: 'Каса 30, Дебіторка 15 (90 = 90)'
+        }
+      ]
+    },
+    {
+      id: 4,
+      short: 'Кейс 4 · Борг Потапу',
+      steps: [
+        {
+          text: '<strong>Кейс 4 (День 3 · Червона дата):</strong> Каса наповнена! Тепер закрий увесь борг Ведмедю Потапу — <strong>10 горішків</strong> із каси. Фініш Епізоду 2 має скласти 80 = 80!',
+          dt: 'debt', kt: 'cash', sum: 10,
+          hint: 'Борг постачальнику зникає (Дебет Борг постачальнику), а готівка в касі зменшується (Кредит Каса).',
+          apply: () => { state.debt -= 10; state.cash -= 10; stepsDone.payPotap = true; },
+          checkPre: () => {
+            if (state.debt < 10) return 'Борг Потапу вже закритий!';
+            if (state.cash < 10) return 'КАСОВИЙ РОЗРИВ! У касі лише ' + state.cash + ' горішків, а Потапу треба 10! Спочатку проведи Кейс 3 (стягни 25 із Лиса)!';
+            return null;
+          },
+          ledgerTitle: 'Погашення боргу Потапу (День 3)',
+          cashMove: '−10', dtLabel: 'Борг постачальнику', ktLabel: 'Каса',
+          kidsBal: 'Каса 20, Борг 0 (80 = 80)'
+        }
+      ]
+    }
+  ];
+
+  let activeCaseIdx = 0;
+  let caseProgress = { 1: 0, 2: 0, 3: 0, 4: 0 };
+
+  function cloneObj(o) { return JSON.parse(JSON.stringify(o)); }
+  function escapeHtml(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function isCaseDone(c) { return caseProgress[c.id] >= c.steps.length; }
+
+  function setMode(newMode) {
+    mode = newMode;
+    document.body.classList.toggle('mode-kids', mode === 'kids');
+    document.body.classList.toggle('mode-teens', mode === 'teens');
+    document.getElementById('modeKids').classList.toggle('active', mode === 'kids');
+    document.getElementById('modeTeens').classList.toggle('active', mode === 'teens');
+
+    document.getElementById('modeStrip').textContent = mode === 'kids'
+      ? 'Режим 8–10 років: події Епізоду 2, календар платежів, Режим Зошита та 3 задачі з вибором відповіді'
+      : 'Режим 11–15+ років: проводки Дт/Кт (Дебіторка та Аванси), Режим Зошита, 3 розрахункові справи та аналітика';
+
+    document.getElementById('kidsOpsBlock').classList.toggle('hidden', mode !== 'kids');
+    document.getElementById('teensBuilderBlock').classList.toggle('hidden', mode !== 'teens');
+    document.getElementById('detectiveKids').classList.toggle('hidden', mode !== 'kids');
+    document.getElementById('detectiveTeens').classList.toggle('hidden', mode !== 'teens');
+    document.getElementById('teensMetricsBox').classList.toggle('hidden', mode !== 'teens');
+
+    renderCaseBuilder();
+    render();
+    renderWorkbook();
+    saveProgress();
+  }
+
+  function openTab(tabName, btnEl, skipSave) {
+    activeTab = tabName;
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    const panel = document.getElementById('tab-' + tabName);
+    if (panel) panel.classList.add('active');
+    const targetBtn = btnEl || document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+    if (targetBtn) targetBtn.classList.add('active');
+    if (!skipSave) saveProgress();
+  }
+
+  function setExplain(html, kind) {
+    const el = document.getElementById('lastExplain');
+    el.className = 'callout' + (kind ? ' ' + kind + '-callout' : '');
+    el.innerHTML = html;
+  }
+
+  function applyOp(type) {
+    const prev = { state: cloneObj(state), stepsDone: cloneObj(stepsDone), ledgerLen: ledger.length, caseProgress: cloneObj(caseProgress) };
+
+    if (type === 'buyFlour') {
+      if (stepsDone.buyFlour) {
+        setExplain('<strong>Закупівлю Дня 1 уже проведено!</strong> Переходь до Кроку 2 — продажу пирогів Лису Патрикію.', '');
+        return;
+      }
+      if (state.cash < 30) {
+        setExplain('<strong>У касі менше 30 горішків!</strong> Скинь симулятор до старту (75 = 75).', 'danger');
+        return;
+      }
+      state.cash -= 30;
+      state.inv += 30;
+      stepsDone.buyFlour = true;
+      caseProgress[1] = 1;
+      historyStack.push(prev);
+      ledger.push({
+        title: 'День 1 · Борошно за готівку',
+        cashMove: '−30', kidsBal: 'Каса 5, Запаси 40 (75 = 75)',
+        dt: 'Запаси', kt: 'Каса', sum: 30
+      });
+      setExplain('<strong>День 1 проведено:</strong> борошна стало багато (40), але в касі залишилося всього <strong>5 горішків</strong>! А на День 3 треба віддати 10 Ведмедю Потапу!', '');
+    } else if (type === 'sellFox') {
+      if (stepsDone.sellFox) {
+        setExplain('<strong>Пироги вже передано Лису Патрикію!</strong> Перевір червону дату Потапу або переходь до Кроку 3.', '');
+        return;
+      }
+      if (state.inv < 25) {
+        setExplain('<strong>На складі замало борошна (треба 25)!</strong> Спочатку виконай Крок 1 — закупи борошно за готівку.', 'danger');
+        return;
+      }
+      state.receiv += 40;
+      state.inv -= 25;
+      state.profit += 15;
+      stepsDone.sellFox = true;
+      caseProgress[2] = 2;
+      historyStack.push(prev);
+      ledger.push({
+        title: 'День 2 · Пироги Лису «на потім»',
+        cashMove: '0 (дебіторка!)', kidsBal: 'Дебіторка 40, Приб. 30 (90 = 90)',
+        dt: 'Дебіторка (+40) / Витрати (+25)', kt: 'Дохід (+40) / Запаси (−25)', sum: '15 (приб.)',
+        isWarn: true
+      });
+      setExplain('<strong>🚨 ПАСТКА ПОРОЖНЬОЇ КАСИ!</strong> Прибуток пекарні виріс до <strong>30 горішків</strong>, але Лис заплатить аж на 5-й день! У касі досі <strong>5 горішків</strong>, а на червоній даті (День 3) Потапу треба віддати <strong>10</strong>!', 'danger');
+    } else if (type === 'collectFox') {
+      if (stepsDone.collectFox) {
+        setExplain('<strong>Частину дебіторки (+25) уже стягнуто!</strong> Тепер у касі достатньо горішків — закривай борг Потапу (Крок 4).', '');
+        return;
+      }
+      if (state.receiv < 25) {
+        setExplain('<strong>Лис ще нічого не винен пекарні!</strong> Спочатку проведи Крок 2 (продаж пирогів Лису в дебіторку).', 'danger');
+        return;
+      }
+      state.cash += 25;
+      state.receiv -= 25;
+      stepsDone.collectFox = true;
+      caseProgress[3] = 1;
+      historyStack.push(prev);
+      ledger.push({
+        title: 'Порятунок · Частина боргу Лиса',
+        cashMove: '+25', kidsBal: 'Каса 30, Дебіторка 15 (90 = 90)',
+        dt: 'Каса', kt: 'Дебіторка покупців', sum: 25
+      });
+      setExplain('<strong>✅ Касовий розрив подолано!</strong> Марко й Софійка переконали Лиса віддати <strong>25 горішків</strong> раніше. У касі стало <strong>30</strong>, а борг Лиса зменшився до <strong>15</strong>. Зверни увагу: прибуток не змінився (30), бо ми його вже порахували на Кроці 2!', 'ok');
+    } else if (type === 'payPotap') {
+      if (stepsDone.payPotap) {
+        setExplain('<strong>Борг Ведмедю Потапу вже повністю закрито!</strong> Баланс Епізоду 2 зібрано: 80 = 80.', 'ok');
+        return;
+      }
+      if (state.cash < 10) {
+        setExplain('<strong>🔴 КАСОВИЙ РОЗРИВ! Неможливо сплатити Потапу 10 горішків:</strong> у касі зараз лише <strong>' + state.cash + '</strong> горішків (не вистачає ' + (10 - state.cash) + ')! Спочатку виконай Крок 3 — стягни частину дебіторки з Лиса (або протестуй Аванс Білочки).', 'danger');
+        return;
+      }
+      state.cash -= 10;
+      state.debt -= 10;
+      stepsDone.payPotap = true;
+      caseProgress[4] = 1;
+      historyStack.push(prev);
+      ledger.push({
+        title: 'День 3 · Закриття боргу Потапу',
+        cashMove: '−10', kidsBal: 'Каса 20, Борг 0 (80 = 80)',
+        dt: 'Борг постачальнику', kt: 'Каса', sum: 10
+      });
+      setExplain('<strong>🏆 ЧЕСНИЙ ФІНІШ ЕПІЗОДУ 2!</strong> Борг Потапу = 0, у касі <strong>20</strong>, дебіторка Лиса <strong>15</strong>, запаси <strong>15</strong>, піч <strong>30</strong> → Баланс <strong>80 = 80</strong>! Ти відкрив друге число Коду Скарбниці Мудрої Сови: <strong>80</strong>!', 'ok');
+    } else if (type === 'advanceTest') {
+      if (state.adv >= 10) {
+        setExplain('<strong>Аванс Білочки (+10) уже на балансі!</strong> Поглянь: каса зросла на +10, але Прибуток залишився незмінним — адже торт ще не спечено!', '');
+        return;
+      }
+      state.cash += 10;
+      state.adv += 10;
+      historyStack.push(prev);
+      ledger.push({
+        title: '🎁 Тест · Аванс Білочки Асі',
+        cashMove: '+10', kidsBal: 'Каса +10, Аванси +10 (Прибуток 0!)',
+        dt: 'Каса', kt: 'Аванси покупців', sum: 10
+      });
+      setExplain('<strong>🎁 Урок про Аванс покупця:</strong> Білочка внесла <strong>+10 горішків наперед</strong> за майбутній торт. Каса миттєво поповнилася (+10), але <strong>Прибуток не виріс</strong> — на правій шальці з’явилося зобов’язання «Аванси покупців +10»! Коли закінчиш тест, натисни жовту кнопку над цим блоком, щоб повернутися до чистого балансу Епізоду 2.', '');
+    }
+
+    renderCaseBuilder();
+    render();
+  }
+
+  function clearAdvanceTest() {
+    if (state.adv === 0) return;
+    if (state.cash < state.adv) {
+      setExplain('<strong>Спершу поповни касу (Крок 3),</strong> щоб завершити тест авансу без мінуса в касі!', 'danger');
+      return;
+    }
+    const prev = { state: cloneObj(state), stepsDone: cloneObj(stepsDone), ledgerLen: ledger.length, caseProgress: cloneObj(caseProgress) };
+    const amt = state.adv;
+    state.cash -= amt;
+    state.adv = 0;
+    historyStack.push(prev);
+    ledger.push({
+      title: 'Завершення тесту авансу Білочки',
+      cashMove: '−' + amt, kidsBal: 'Аванси 0 (повернення до еталону)',
+      dt: 'Аванси покупців', kt: 'Каса', sum: amt
+    });
+    setExplain('<strong>Тест авансу завершено!</strong> Повернулися до чистого балансу Епізоду 2 (ціль фінішу: <strong>80 = 80</strong>).', '');
+    render();
+  }
+
+  function testCashGapNow() {
+    if (stepsDone.payPotap) {
+      setExplain('<strong>✅ Борг Потапу вже сплачено вчасно!</strong> Червону дату Дня 3 успішно пройдено.', 'ok');
+      return;
+    }
+    if (state.cash < state.debt) {
+      setExplain('<strong>🚨 ТРИВОГА! КАСОВИЙ РОЗРИВ на День 3!</strong> Прибуток у книзі становить <strong>' + state.profit + '</strong> горішків, але в касі лише <strong>' + state.cash + '</strong>, а Потапу треба віддати <strong>' + state.debt + '</strong>! Не вистачає <strong>' + (state.debt - state.cash) + ' горішків</strong>. Стягни частину дебіторки Лиса (Крок 3)!', 'danger');
+    } else {
+      setExplain('<strong>✅ Каси вистачає!</strong> У касі <strong>' + state.cash + '</strong> горішків, а борг Потапу лише <strong>' + state.debt + '</strong>. Можна безпечно тиснути Крок 4 і закривати борг!', 'ok');
+    }
+  }
+
+  // Teens Case Builder
+  function renderCaseBuilder() {
+    const pills = document.getElementById('casePills');
+    pills.innerHTML = teenCases.map((c, idx) => {
+      const done = isCaseDone(c);
+      const cls = ['case-pill'];
+      if (idx === activeCaseIdx) cls.push('active');
+      if (done) cls.push('done');
+      return `<button class="${cls.join(' ')}" onclick="selectTeenCase(${idx})">${done ? '✓ ' : ''}${c.short}</button>`;
+    }).join('');
+
+    const cur = teenCases[activeCaseIdx];
+    const stepIdx = Math.min(caseProgress[cur.id], cur.steps.length - 1);
+    const step = cur.steps[stepIdx];
+    const doneNote = isCaseDone(cur)
+      ? '<div class="substep-badge" style="background:#E7F5ED; color:#246A47;">✓ Кейс виконано (перейди до наступного)</div><br>'
+      : (step.badge ? `<div class="substep-badge">${step.badge}</div><br>` : '');
+
+    document.getElementById('casePrompt').innerHTML = doneNote + step.text;
+    const hBox = document.getElementById('teenHintBox');
+    hBox.textContent = '💡 Підказка Марка й Дарі: ' + step.hint;
+    hBox.classList.remove('show');
+  }
+
+  function selectTeenCase(idx) {
+    activeCaseIdx = idx;
+    document.getElementById('selDt').value = '';
+    document.getElementById('selKt').value = '';
+    document.getElementById('inpSum').value = '';
+    renderCaseBuilder();
+    saveProgress();
+  }
+
+  function toggleTeenHint() {
+    document.getElementById('teenHintBox').classList.toggle('show');
+  }
+
+  function submitTeenEntry() {
+    const cur = teenCases[activeCaseIdx];
+    if (isCaseDone(cur)) {
+      setExplain('<strong>Цей кейс уже проведено!</strong> Обери наступну вкладку-кейс вище або натисни «🔄 До старту (75)».', '');
+      return;
+    }
+    const stepIdx = Math.min(caseProgress[cur.id], cur.steps.length - 1);
+    const step = cur.steps[stepIdx];
+
+    const dt = document.getElementById('selDt').value;
+    const kt = document.getElementById('selKt').value;
+    const sum = parseInt(document.getElementById('inpSum').value, 10);
+
+    if (!dt || !kt || isNaN(sum) || sum <= 0) {
+      setExplain('<strong>Заповни всі три поля:</strong> обери Дебет, Кредит і введи додатну суму.', 'danger');
+      return;
+    }
+
+    const preErr = step.checkPre();
+    if (preErr) {
+      setExplain('<strong>❌ Неможливо провести:</strong> ' + preErr, 'danger');
+      return;
+    }
+
+    if (dt === step.dt && kt === step.kt && sum === step.sum) {
+      const prev = { state: cloneObj(state), stepsDone: cloneObj(stepsDone), ledgerLen: ledger.length, caseProgress: cloneObj(caseProgress) };
+      step.apply();
+      caseProgress[cur.id] += 1;
+      historyStack.push(prev);
+      ledger.push({
+        title: step.ledgerTitle,
+        cashMove: step.cashMove,
+        kidsBal: step.kidsBal,
+        dt: step.dtLabel,
+        kt: step.ktLabel,
+        sum: step.sum
+      });
+
+      const moreInCase = caseProgress[cur.id] < cur.steps.length;
+      if (moreInCase) {
+        setExplain(`<strong>✅ Частину А прийнято!</strong> Дт ${step.dtLabel} / Кт ${step.ktLabel} на <strong>${step.sum}</strong>. Тепер виконай другу проводку — спиши витрачене борошно!`, 'ok');
+      } else if (cur.id === 2) {
+        setExplain('<strong>🚨 Проводку прийнято — і виявлено КАСОВИЙ РОЗРИВ!</strong> Прибуток виріс до 30, але в касі лише 5 горішків перед червоною датою Потапу (−10)! Переходь до Кейсу 3.', 'danger');
+      } else if (cur.id === 4) {
+        setExplain('<strong>🏆 Вітаємо! Фініш Епізоду 2: 80 = 80!</strong> Борг Потапу закрито, друге число Коду Скарбниці Мудрої Сови (<strong>80</strong>) відкрито!', 'ok');
+      } else {
+        setExplain(`<strong>✅ Проводку прийнято!</strong> Дт ${step.dtLabel} / Кт ${step.ktLabel} на суму <strong>${step.sum}</strong> горішків.`, 'ok');
+      }
+
+      if (!moreInCase) {
+        const nextIdx = teenCases.findIndex((c, i) => i > activeCaseIdx && !isCaseDone(c));
+        if (nextIdx !== -1) activeCaseIdx = nextIdx;
+      }
+      document.getElementById('selDt').value = '';
+      document.getElementById('selKt').value = '';
+      document.getElementById('inpSum').value = '';
+      renderCaseBuilder();
+      render();
+    } else {
+      let reason = '';
+      if (sum !== step.sum) reason = `Сума в умові — <strong>${step.sum}</strong>, а ти ввів ${sum}.`;
+      else if (dt === step.kt && kt === step.dt) reason = 'Дебет і Кредит переплутано місцями!';
+      else if (dt !== step.dt && kt === step.kt) reason = 'Кредит (Кт) правильний, перевір Дебет (Дт).';
+      else if (dt === step.dt && kt !== step.kt) reason = 'Дебет (Дт) точний, перевір Кредит (Кт).';
+      else reason = 'Обидва рахунки поки не збігаються з подією. Натисни «💡 Підказка»!';
+      setExplain('<strong>❌ Проводка відхилена Єнотом Семеном:</strong> ' + reason, 'danger');
+    }
+  }
+
+  function undoLast() {
+    if (historyStack.length === 0) return;
+    const last = historyStack.pop();
+    state = last.state;
+    stepsDone = last.stepsDone;
+    ledger = ledger.slice(0, last.ledgerLen);
+    caseProgress = last.caseProgress;
+    setExplain('↩ Повернулися на один крок назад. Перевір касу та календар!', '');
+    renderCaseBuilder();
+    render();
+  }
+
+  function resetSim() {
+    state = Object.assign({}, START_STATE);
+    stepsDone = { buyFlour: false, sellFox: false, collectFox: false, payPotap: false };
+    historyStack = [];
+    ledger = [];
+    caseProgress = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    activeCaseIdx = 0;
+    setExplain('<strong>Повернулися до старту Епізоду 2 (75 = 75).</strong> Проходь події по черзі й стеж за касою!', '');
+    renderCaseBuilder();
+    render();
+  }
+
+  function render() {
+    const leftTotal = state.cash + state.receiv + state.inv + state.equip;
+    const totalEq = state.capital + state.profit;
+    const totalLiab = state.debt + state.adv;
+    const rightTotal = totalEq + totalLiab;
+    const hasCashGap = !stepsDone.payPotap && state.debt > 0 && state.cash < state.debt;
+
+    // Gauges
+    document.getElementById('gCash').textContent = state.cash;
+    document.getElementById('gProfit').textContent = state.profit;
+    document.getElementById('gReceiv').textContent = state.receiv;
+    document.getElementById('gBalSub').textContent = `Баланс терезів: ${leftTotal} = ${rightTotal}`;
+
+    const cashCard = document.getElementById('cashGaugeCard');
+    const barCash = document.getElementById('barCash');
+    cashCard.classList.remove('cash-danger', 'cash-ok');
+    barCash.classList.remove('danger');
+
+    if (hasCashGap) {
+      cashCard.classList.add('cash-danger');
+      barCash.classList.add('danger');
+      document.getElementById('gCashSub').textContent = `🚨 КАСОВИЙ РОЗРИВ! Треба ${state.debt}, є ${state.cash}!`;
+    } else if (stepsDone.payPotap) {
+      cashCard.classList.add('cash-ok');
+      document.getElementById('gCashSub').textContent = '✅ Борг Потапу закрито, каса здорова!';
+    } else {
+      document.getElementById('gCashSub').textContent = `До сплати Потапу на День 3: ${state.debt}`;
+    }
+
+    barCash.style.width = Math.min(100, Math.max(6, (state.cash / 50) * 100)) + '%';
+    document.getElementById('barProfit').style.width = Math.min(100, Math.max(6, (state.profit / 50) * 100)) + '%';
+    document.getElementById('barReceiv').style.width = Math.min(100, (state.receiv / 50) * 100) + '%';
+
+    // Calendar timeline tiles
+    document.getElementById('tileD1').classList.toggle('done', stepsDone.buyFlour);
+    document.getElementById('markD1').textContent = stepsDone.buyFlour ? '✓' : '⏳';
+
+    document.getElementById('tileD2').classList.toggle('done', stepsDone.sellFox);
+    document.getElementById('markD2').textContent = stepsDone.sellFox ? '✓' : '⏳';
+
+    const tD3 = document.getElementById('tileD3');
+    tD3.classList.toggle('done', stepsDone.payPotap);
+    tD3.classList.toggle('gap-active', hasCashGap);
+    document.getElementById('markD3').textContent = stepsDone.payPotap ? '✓' : (hasCashGap ? '🚨' : '⚠️');
+    document.getElementById('amtD3').textContent = stepsDone.payPotap
+      ? 'Сплачено вчасно (−10)!'
+      : (hasCashGap ? `Не вистачає ${state.debt - state.cash} у касі!` : 'Стоїть РАНІШЕ за Лиса!');
+
+    document.getElementById('tileD5').classList.toggle('done', stepsDone.collectFox);
+    document.getElementById('markD5').textContent = stepsDone.collectFox ? '✓' : '🦊';
+    document.getElementById('amtD5').textContent = stepsDone.collectFox
+      ? 'Стягнуто +25 раніше! Залишок 15'
+      : 'Обіцянка на 5-й день (запізно!)';
+
+    // Kids buttons highlight
+    document.getElementById('btnK1').classList.toggle('done-btn', stepsDone.buyFlour);
+    document.getElementById('btnK2').classList.toggle('done-btn', stepsDone.sellFox);
+    document.getElementById('btnK3').classList.toggle('done-btn', stepsDone.collectFox);
+    document.getElementById('btnK4').classList.toggle('done-btn', stepsDone.payPotap);
+
+    // Status Banner
+    const banner = document.getElementById('statusBanner');
+    if (hasCashGap) {
+      banner.className = 'status-banner status-alert';
+      banner.textContent = `🚨 КАСОВИЙ РОЗРИВ! Прибуток = ${state.profit}, але в касі лише ${state.cash}, а на День 3 треба віддати ${state.debt} Потапу!`;
+    } else if (stepsDone.payPotap && leftTotal === 80 && rightTotal === 80 && state.adv === 0) {
+      banner.className = 'status-banner status-ok';
+      banner.textContent = '🏆 ІДЕАЛЬНИЙ ФІНІШ ЕПІЗОДУ 2: Баланс 80 = 80 · Друге число Коду Скарбниці відкрито (80)!';
+    } else if (state.adv > 0) {
+      banner.className = 'status-banner status-warn';
+      banner.textContent = `🎁 Активний тест авансу (+${state.adv}): каса зросла, але Прибуток (${state.profit}) не змінився! Баланс: ${leftTotal} = ${rightTotal}`;
+    } else {
+      banner.className = 'status-banner status-ok';
+      banner.textContent = `✅ Баланс ${leftTotal} = ${rightTotal} · У касі ${state.cash} горішків · Дебіторка Лиса: ${state.receiv}`;
+    }
+
+    // Cards
+    document.getElementById('leftCardTitle').textContent = mode === 'kids' ? 'Ліва шалька: Що маємо' : 'АКТИВИ (Дебет)';
+    document.getElementById('rightCardTitle').textContent = mode === 'kids' ? 'Права шалька: Джерела' : 'ПАСИВИ (Капітал + Зобов’яз.)';
+    document.getElementById('leftTotal').textContent = leftTotal;
+    document.getElementById('rightTotal').textContent = rightTotal;
+
+    document.getElementById('valCash').textContent = state.cash;
+    document.getElementById('valReceiv').textContent = state.receiv;
+    document.getElementById('valInv').textContent = state.inv;
+    document.getElementById('valEquip').textContent = state.equip;
+    document.getElementById('valCapital').textContent = state.capital;
+    document.getElementById('valProfit').textContent = state.profit;
+    document.getElementById('valDebt').textContent = state.debt;
+    document.getElementById('valAdv').textContent = state.adv;
+
+    document.getElementById('closeAdvBtn').classList.toggle('visible', state.adv > 0);
+
+    // Ledger
+    const head = document.getElementById('ledgerHead');
+    head.innerHTML = mode === 'kids'
+      ? '<th>#</th><th>Подія</th><th>Рух каси</th><th>Стан рахунків</th>'
+      : '<th>#</th><th>Операція</th><th>Дебет (Дт)</th><th>Кредит (Кт)</th><th>Сума</th>';
+
+    const tbody = document.getElementById('ledgerBody');
+    if (ledger.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="${mode === 'kids' ? 4 : 5}" class="empty-ledger">Стартове сальдо 75 = 75 перенесено з Епізоду 1. Проведи першу операцію вище!</td></tr>`;
+    } else {
+      tbody.innerHTML = ledger.map((item, idx) => {
+        const style = item.isWarn ? ' style="background:#FFF5DD; font-weight:600;"' : '';
+        if (mode === 'kids') {
+          return `<tr${style}><td>${idx + 1}</td><td>${item.title}</td><td><strong>${item.cashMove}</strong></td><td>${item.kidsBal}</td></tr>`;
+        }
+        return `<tr${style}><td>${idx + 1}</td><td>${item.title}</td><td>${item.dt}</td><td>${item.kt}</td><td><strong>${item.sum}</strong></td></tr>`;
+      }).join('');
+    }
+
+    // Carryover Tab 4
+    document.getElementById('coCash').textContent = state.cash;
+    document.getElementById('coReceiv').textContent = state.receiv;
+    document.getElementById('coInv').textContent = state.inv;
+    document.getElementById('coEquip').textContent = state.equip;
+    document.getElementById('coEq').textContent = totalEq;
+    document.getElementById('coDebt').textContent = totalLiab;
+
+    // Financial analytics (11-15+)
+    const debPct = leftTotal > 0 ? Math.round((state.receiv / leftTotal) * 100) : 0;
+    document.getElementById('mDebShare').textContent = debPct + '%';
+    document.getElementById('mDebNote').textContent = debPct >= 35
+      ? 'Високий ризик! Занадто багато активів «зависло» в боргах покупців.'
+      : (debPct === 0 ? 'Дебіторки немає — усі продажі оплачено.' : `Помірний рівень: ${state.receiv} із ${leftTotal} горішків у дебіторці.`);
+
+    if (totalLiab === 0) {
+      document.getElementById('mCashCov').textContent = '100% ✓';
+      document.getElementById('mCovNote').textContent = 'Усі борги закрито — ризик касового розриву відсутній!';
+    } else {
+      const cov = (state.cash / totalLiab).toFixed(2);
+      document.getElementById('mCashCov').textContent = cov + 'x';
+      document.getElementById('mCovNote').textContent = state.cash >= totalLiab
+        ? `Надійно: каса (${state.cash}) перекриває зобов’язання (${totalLiab}).`
+        : `НЕБЕЗПЕКА: каса (${state.cash}) менша за зобов’язання (${totalLiab})!`;
+    }
+
+    document.getElementById('mCashVsProf').textContent = `${state.cash} / ${state.profit}`;
+    document.getElementById('mCvpNote').textContent = state.cash < state.profit
+      ? `Увага: прибуток (${state.profit}) більший за касу (${state.cash}) — частина заробітку ще в дебіторці або запасах!`
+      : `Здоровий потік: у касі (${state.cash}) не менше горішків, ніж накопичений прибуток (${state.profit}).`;
+
+    saveProgress();
+  }
+
+  // ==================== TAB 2: WORKBOOK CASH FLOW PLANNER ====================
+  const WB_TYPE_LABELS = {
+    cash_in: '🪙 Надходження в касу',
+    cash_out: '💸 Витрата / платіж',
+    credit_sale: '🧾 Продаж у дебіторку',
+    collect_deb: '🤝 Повернення дебіторки',
+    advance_in: '🎁 Аванс покупця'
+  };
+
+  function updateWbStartCash() {
+    const val = parseInt(document.getElementById('wbStartCash').value, 10);
+    wbStartCash = isNaN(val) || val < 0 ? 0 : val;
+    renderWorkbook();
+  }
+
+  function addWbEvent() {
+    const day = parseInt(document.getElementById('wbDay').value, 10);
+    const name = document.getElementById('wbName').value.trim();
+    const type = document.getElementById('wbType').value;
+    const sum = parseInt(document.getElementById('wbSum').value, 10);
+    const exp = document.getElementById('wbExplain');
+    exp.className = 'callout';
+
+    if (isNaN(day) || day < 1 || day > 31) {
+      exp.className = 'callout danger-callout';
+      exp.innerHTML = '<strong>Вкажи коректний номер дня</strong> (від 1 до 31).';
+      return;
+    }
+    if (isNaN(sum) || sum <= 0) {
+      exp.className = 'callout danger-callout';
+      exp.innerHTML = '<strong>Введи суму більше нуля!</strong>';
+      return;
+    }
+
+    wbHistory.push({ start: wbStartCash, events: cloneObj(wbEvents) });
+    wbEvents.push({
+      id: Date.now() + Math.random(),
+      day,
+      name: name || WB_TYPE_LABELS[type],
+      type,
+      sum
+    });
+
+    document.getElementById('wbName').value = '';
+    document.getElementById('wbSum').value = '';
+    document.getElementById('wbDay').value = Math.min(31, day + 1);
+    renderWorkbook();
+  }
+
+  function removeWbEvent(idx) {
+    wbHistory.push({ start: wbStartCash, events: cloneObj(wbEvents) });
+    // Sort index matches display order
+    const sorted = getSortedWbEvents();
+    const targetId = sorted[idx].id;
+    wbEvents = wbEvents.filter(e => e.id !== targetId);
+    renderWorkbook();
+  }
+
+  function wbUndo() {
+    if (wbHistory.length === 0) return;
+    const prev = wbHistory.pop();
+    wbStartCash = prev.start;
+    wbEvents = prev.events;
+    document.getElementById('wbStartCash').value = wbStartCash;
+    renderWorkbook();
+  }
+
+  function wbReset() {
+    wbStartCash = 20;
+    wbEvents = [];
+    wbHistory = [];
+    document.getElementById('wbStartCash').value = 20;
+    document.getElementById('wbDay').value = 1;
+    const exp = document.getElementById('wbExplain');
+    exp.className = 'callout';
+    exp.innerHTML = '<strong>Зошит очищено!</strong> Введи стартову касу й події з будь-якого робочого зошита (А1–А3, Б1–Б3).';
+    renderWorkbook();
+  }
+
+  function getSortedWbEvents() {
+    return wbEvents.slice().sort((a, b) => a.day - b.day || a.id - b.id);
+  }
+
+  function renderWorkbook() {
+    const sorted = getSortedWbEvents();
+    let cash = wbStartCash;
+    let receiv = 0;
+    let adv = 0;
+    let minCash = cash;
+    let gapDay = null;
+    let gapAmount = 0;
+
+    const points = [{ label: 'Старт', cash: wbStartCash }];
+    const rowsHtml = [];
+
+    sorted.forEach((ev, idx) => {
+      let deltaCash = 0;
+      if (ev.type === 'cash_in') {
+        deltaCash = ev.sum;
+      } else if (ev.type === 'cash_out') {
+        deltaCash = -ev.sum;
+      } else if (ev.type === 'credit_sale') {
+        deltaCash = 0;
+        receiv += ev.sum;
+      } else if (ev.type === 'collect_deb') {
+        deltaCash = ev.sum;
+        receiv -= ev.sum;
+      } else if (ev.type === 'advance_in') {
+        deltaCash = ev.sum;
+        adv += ev.sum;
+      }
+
+      cash += deltaCash;
+      if (cash < minCash) minCash = cash;
+      if (cash < 0 && gapDay === null) {
+        gapDay = ev.day;
+        gapAmount = Math.abs(cash);
+      }
+
+      points.push({ label: 'Д' + ev.day, cash });
+
+      const moveStr = deltaCash > 0 ? `+${deltaCash}` : (deltaCash < 0 ? `−${Math.abs(deltaCash)}` : '0 (не каса)');
+      const rowStyle = cash < 0 ? ' style="background:#FDECE9; color:#B83B2A; font-weight:700;"' : '';
+      rowsHtml.push(`<tr${rowStyle}>
+        <td><strong>День ${ev.day}</strong></td>
+        <td>${escapeHtml(ev.name)}</td>
+        <td>${WB_TYPE_LABELS[ev.type]}</td>
+        <td>${moveStr}</td>
+        <td><strong>${cash}</strong>${cash < 0 ? ' 🚨' : ''}</td>
+        <td><button class="del-btn" onclick="removeWbEvent(${idx})" title="Видалити">✕</button></td>
+      </tr>`);
+    });
+
+    // Update KPI cards
+    document.getElementById('wbEndCash').textContent = cash;
+    document.getElementById('wbEndReceiv').textContent = receiv;
+    document.getElementById('wbEndAdv').textContent = adv;
+    const cashCard = document.getElementById('wbCashCard');
+    cashCard.classList.toggle('cash-danger', minCash < 0);
+
+    const minTag = document.getElementById('wbMinCashTag');
+    minTag.textContent = `Мінімум у касі: ${minCash} горішків`;
+    minTag.style.color = minCash < 0 ? '#B83B2A' : '#246A47';
+
+    const banner = document.getElementById('wbStatusBanner');
+    const exp = document.getElementById('wbExplain');
+    if (gapDay !== null) {
+      banner.className = 'status-banner status-alert';
+      banner.textContent = `🚨 КАСОВИЙ РОЗРИВ на День ${gapDay}! Не вистачає ${gapAmount} горішків у касі!`;
+      exp.className = 'callout danger-callout';
+      exp.innerHTML = `<strong>Виявлено касовий розрив!</strong> На День ${gapDay} каса впала нижче нуля (${minCash}). Спробуй перенести оплату на пізніший день, стягнути дебіторку раніше або взяти аванс!`;
+    } else {
+      banner.className = 'status-banner status-ok';
+      banner.textContent = sorted.length === 0
+        ? `✅ Стартова каса: ${wbStartCash} горішків. Додай події свого зошита нижче!`
+        : `✅ Касових розривів немає! Найнижча точка каси: ${minCash} горішків, фінал: ${cash}.`;
+      if (sorted.length > 0) {
+        exp.className = 'callout ok-callout';
+        exp.innerHTML = `<strong>Чудовий платіжний календар!</strong> Усі платежі перекрито живою касою. Залишок дебіторки: <strong>${receiv}</strong>, авансів: <strong>${adv}</strong>.`;
+      }
+    }
+
+    // Table
+    const tbody = document.getElementById('wbLedgerBody');
+    tbody.innerHTML = rowsHtml.length
+      ? rowsHtml.join('')
+      : '<tr><td colspan="6" class="empty-ledger">Подій поки немає. Додай першу подію зі свого зошита вище!</td></tr>';
+
+    // Draw SVG Cash Flow Bar Chart
+    drawWbChart(points);
+    saveProgress();
+  }
+
+  function drawWbChart(points) {
+    const svg = document.getElementById('wbChartSvg');
+    const W = 680, H = 185, padL = 42, padR = 16, padT = 20, padB = 28;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const vals = points.map(p => p.cash);
+    const maxV = Math.max(20, ...vals);
+    const minV = Math.min(0, ...vals);
+    const range = (maxV - minV) || 1;
+
+    const yOf = v => padT + ((maxV - v) / range) * plotH;
+    const zeroY = yOf(0);
+
+    let out = '';
+    // Background band below 0 (Cash Gap Zone)
+    if (minV < 0) {
+      out += `<rect x="${padL}" y="${zeroY}" width="${plotW}" height="${(padT + plotH) - zeroY}" fill="#FDECE9" opacity="0.7"/>`;
+    }
+
+    // Grid lines
+    out += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#D9C498" stroke-width="1.5"/>`;
+    out += `<line x1="${padL}" y1="${zeroY}" x2="${W - padR}" y2="${zeroY}" stroke="${minV < 0 ? '#B83B2A' : '#9E6B1E'}" stroke-width="2" stroke-dasharray="${minV < 0 ? '5,4' : 'none'}"/>`;
+    out += `<text x="${padL - 6}" y="${zeroY + 4}" text-anchor="end" font-size="11" font-family="system-ui, sans-serif" font-weight="700" fill="#6B5D4D">0</text>`;
+    out += `<text x="${padL - 6}" y="${padT + 4}" text-anchor="end" font-size="10.5" font-family="system-ui, sans-serif" fill="#6B5D4D">${maxV}</text>`;
+    if (minV < 0) {
+      out += `<text x="${padL - 6}" y="${padT + plotH}" text-anchor="end" font-size="10.5" font-family="system-ui, sans-serif" font-weight="700" fill="#B83B2A">${minV}</text>`;
+    }
+
+    const n = points.length;
+    const step = plotW / Math.max(n, 1);
+    const barW = Math.min(48, Math.max(18, step * 0.56));
+    const fillOk = mode === 'teens' ? '#244C6B' : '#1E4D3B';
+
+    points.forEach((p, idx) => {
+      const cx = padL + step * idx + step / 2;
+      const x = cx - barW / 2;
+      const yVal = yOf(p.cash);
+      const yTop = Math.min(yVal, zeroY);
+      const h = Math.max(3, Math.abs(zeroY - yVal));
+      const color = p.cash < 0 ? '#B83B2A' : (idx === 0 ? '#C99A4B' : fillOk);
+
+      out += `<rect x="${x}" y="${yTop}" width="${barW}" height="${h}" rx="5" fill="${color}"/>`;
+      const valY = p.cash >= 0 ? yTop - 5 : yTop + h + 13;
+      out += `<text x="${cx}" y="${valY}" text-anchor="middle" font-size="11.5" font-family="system-ui, sans-serif" font-weight="800" fill="${p.cash < 0 ? '#B83B2A' : '#2C241B'}">${p.cash}</text>`;
+      out += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="11" font-family="system-ui, sans-serif" font-weight="700" fill="#6B5D4D">${p.label}</text>`;
+    });
+
+    svg.innerHTML = out;
+  }
+
+  // ==================== TAB 3: DETECTIVE ====================
+  function answerKidsQuest(qNum, isCorrect, btnEl, text) {
+    const card = document.getElementById('qk' + qNum);
+    card.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+    btnEl.classList.add(isCorrect ? 'correct' : 'wrong');
+
+    const fb = document.getElementById('fbk' + qNum);
+    fb.textContent = text;
+    fb.className = 'feedback show ' + (isCorrect ? 'ok' : 'err');
+
+    if (isCorrect) {
+      solvedKids[qNum] = true;
+      const total = Object.values(solvedKids).filter(Boolean).length;
+      document.getElementById('scoreKids').textContent = `Зібрано золотих горішків: ${total} / 3 🌰`;
+      saveProgress();
+    }
+  }
+
+  function toggleHint(id) {
+    document.getElementById(id).classList.toggle('hidden');
+  }
+
+  function checkTeenQuest(qNum, expected) {
+    const rawVal = document.getElementById('tinp' + qNum).value;
+    const val = parseInt(rawVal, 10);
+    const fb = document.getElementById('fbt' + qNum);
+    if (isNaN(val)) {
+      fb.textContent = 'Введи число в поле вище й натисни «Перевірити».';
+      fb.className = 'feedback show err';
+      return;
+    }
+    if (val === expected) {
+      fb.textContent = '✅ ' + TEEN_OK_MSG[qNum];
+      fb.className = 'feedback show ok';
+      solvedTeens[qNum] = true;
+      teenInputs[qNum] = String(val);
+      const total = Object.values(solvedTeens).filter(Boolean).length;
+      document.getElementById('scoreTeens').textContent = `Розв’язано справ: ${total} / 3 🏆`;
+      saveProgress();
+    } else {
+      fb.textContent = `Поки не збігається (твоя відповідь: ${val}). Перевір розрахунок або відкрий «Підказка»!`;
+      fb.className = 'feedback show err';
+    }
+  }
+
+  function resetDetective(level) {
+    if (level === 'kids') {
+      solvedKids = { 1: false, 2: false, 3: false };
+      for (let i = 1; i <= 3; i++) {
+        const card = document.getElementById('qk' + i);
+        card.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+        const fb = document.getElementById('fbk' + i);
+        fb.textContent = '';
+        fb.className = 'feedback';
+      }
+      document.getElementById('scoreKids').textContent = 'Зібрано золотих горішків: 0 / 3 🌰';
+    } else {
+      solvedTeens = { 1: false, 2: false, 3: false };
+      teenInputs = { 1: '', 2: '', 3: '' };
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById('tinp' + i).value = '';
+        const fb = document.getElementById('fbt' + i);
+        fb.textContent = '';
+        fb.className = 'feedback';
+      }
+      document.getElementById('scoreTeens').textContent = 'Розв’язано справ: 0 / 3 🏆';
+    }
+    saveProgress();
+  }
+
+  function restoreDetectiveUI() {
+    let kTotal = 0;
+    for (let i = 1; i <= 3; i++) {
+      if (solvedKids[i]) {
+        kTotal++;
+        const card = document.getElementById('qk' + i);
+        const btns = card.querySelectorAll('.choice-btn');
+        const cIdx = KIDS_CORRECT_IDX[i];
+        if (btns[cIdx]) btns[cIdx].classList.add('correct');
+        const fb = document.getElementById('fbk' + i);
+        fb.textContent = KIDS_OK_MSG[i];
+        fb.className = 'feedback show ok';
+      }
+    }
+    document.getElementById('scoreKids').textContent = `Зібрано золотих горішків: ${kTotal} / 3 🌰`;
+
+    let tTotal = 0;
+    const expectedTeens = { 1: '8', 2: '25', 3: '10' };
+    for (let i = 1; i <= 3; i++) {
+      if (solvedTeens[i]) {
+        tTotal++;
+        document.getElementById('tinp' + i).value = teenInputs[i] || expectedTeens[i];
+        const fb = document.getElementById('fbt' + i);
+        fb.textContent = '✅ ' + TEEN_OK_MSG[i];
+        fb.className = 'feedback show ok';
+      }
+    }
+    document.getElementById('scoreTeens').textContent = `Розв’язано справ: ${tTotal} / 3 🏆`;
+  }
+
+  // ==================== LOCALSTORAGE PERSISTENCE ====================
+  function saveProgress() {
+    if (isHydrating || !storageAvailable) return;
+    try {
+      const payload = {
+        v: 1.0,
+        mode, activeTab, state, stepsDone,
+        historyStack: historyStack.slice(-25),
+        ledger, activeCaseIdx, caseProgress,
+        wbStartCash, wbEvents,
+        solvedKids, solvedTeens, teenInputs
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+
+      let master = {};
+      try { master = JSON.parse(localStorage.getItem(MASTER_LEDGER_KEY) || '{}') || {}; } catch (_) { master = {}; }
+      const leftTotal = state.cash + state.receiv + state.inv + state.equip;
+      const rightTotal = state.capital + state.profit + state.debt + state.adv;
+      master.ep2 = {
+        leftTotal, rightTotal,
+        balanced: leftTotal === rightTotal,
+        cash: state.cash, receiv: state.receiv, inv: state.inv, equip: state.equip,
+        capital: state.capital, profit: state.profit, debt: state.debt, adv: state.adv,
+        codeNumber: (leftTotal === 80 && rightTotal === 80 && state.debt === 0 && state.adv === 0) ? 80 : null,
+        updatedAt: new Date().toISOString()
+      };
+      localStorage.setItem(MASTER_LEDGER_KEY, JSON.stringify(master));
+    } catch (e) {
+      storageAvailable = false;
+      const st = document.getElementById('saveStatusText');
+      if (st) st.textContent = 'ℹ️ Локальне збереження обмежене приватним режимом браузера (усі функції працюють).';
+    }
+  }
+
+  function loadProgress() {
+    isHydrating = true;
+    try {
+      // Check carryover badge from Episode 1
+      const rawMaster = localStorage.getItem(MASTER_LEDGER_KEY);
+      if (rawMaster) {
+        const master = JSON.parse(rawMaster);
+        if (master && master.ep1 && master.ep1.codeNumber === 75) {
+          document.getElementById('ep1LinkStatus').textContent =
+            '✅ Підтверджено з Епізоду 1 у твоєму браузері (Код 75 відкрито!): Каса 35, Запаси 10, Піч 30 | Капітал 50, Прибуток 15, Борг 10.';
+        }
+      }
+
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        if (d && typeof d === 'object') {
+          if (d.mode === 'kids' || d.mode === 'teens') mode = d.mode;
+          if (['calendar', 'workbook', 'detective', 'roadmap'].includes(d.activeTab)) activeTab = d.activeTab;
+          if (d.state) state = Object.assign({}, START_STATE, d.state);
+          if (d.stepsDone) stepsDone = Object.assign({ buyFlour: false, sellFox: false, collectFox: false, payPotap: false }, d.stepsDone);
+          if (Array.isArray(d.historyStack)) historyStack = d.historyStack;
+          if (Array.isArray(d.ledger)) ledger = d.ledger;
+          if (typeof d.activeCaseIdx === 'number' && d.activeCaseIdx >= 0 && d.activeCaseIdx < teenCases.length) activeCaseIdx = d.activeCaseIdx;
+          if (d.caseProgress) caseProgress = Object.assign({ 1: 0, 2: 0, 3: 0, 4: 0 }, d.caseProgress);
+          if (typeof d.wbStartCash === 'number') wbStartCash = d.wbStartCash;
+          if (Array.isArray(d.wbEvents)) wbEvents = d.wbEvents;
+          if (d.solvedKids) solvedKids = Object.assign({ 1: false, 2: false, 3: false }, d.solvedKids);
+          if (d.solvedTeens) solvedTeens = Object.assign({ 1: false, 2: false, 3: false }, d.solvedTeens);
+          if (d.teenInputs) teenInputs = Object.assign({ 1: '', 2: '', 3: '' }, d.teenInputs);
+        }
+      }
+    } catch (e) {
+      storageAvailable = false;
+    }
+
+    document.body.classList.toggle('mode-kids', mode === 'kids');
+    document.body.classList.toggle('mode-teens', mode === 'teens');
+    document.getElementById('modeKids').classList.toggle('active', mode === 'kids');
+    document.getElementById('modeTeens').classList.toggle('active', mode === 'teens');
+    document.getElementById('modeStrip').textContent = mode === 'kids'
+      ? 'Режим 8–10 років: події Епізоду 2, календар платежів, Режим Зошита та 3 задачі з вибором відповіді'
+      : 'Режим 11–15+ років: проводки Дт/Кт (Дебіторка та Аванси), Режим Зошита, 3 розрахункові справи та аналітика';
+    document.getElementById('kidsOpsBlock').classList.toggle('hidden', mode !== 'kids');
+    document.getElementById('teensBuilderBlock').classList.toggle('hidden', mode !== 'teens');
+    document.getElementById('detectiveKids').classList.toggle('hidden', mode !== 'kids');
+    document.getElementById('detectiveTeens').classList.toggle('hidden', mode !== 'teens');
+    document.getElementById('teensMetricsBox').classList.toggle('hidden', mode !== 'teens');
+    document.getElementById('wbStartCash').value = wbStartCash;
+
+    openTab(activeTab, null, true);
+    restoreDetectiveUI();
+    renderCaseBuilder();
+    render();
+    renderWorkbook();
+    isHydrating = false;
+    saveProgress();
+  }
+
+  loadProgress();
+</script>
+</body>
+</html>
