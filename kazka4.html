@@ -13,8 +13,8 @@
     --gold-dark: #8E6723;
     --ink: #2A241B;
     --muted: #6A5D4D;
-    --accent: #1E4D3B;
-    --accent-2: #2D6E55;
+    --accent: #5C232B;
+    --accent-2: #7D323D;
     --accent-soft: #E8F3EE;
     --danger: #A63A3A;
     --danger-soft: #FBEAEA;
@@ -504,6 +504,112 @@
     .gears-grid { grid-template-columns: repeat(4, 1fr); }
     .safe-btn { margin-left: 0; }
   }
+
+  /* Unified Noble Dark Header (Canon v5.3.3) */
+  .frame {
+    padding: 0;
+    overflow: hidden;
+    border: 4px double var(--gold);
+  }
+  .frame-inner {
+    border: none;
+    border-radius: 0;
+    padding: 0;
+  }
+  .noble-header {
+    background: linear-gradient(135deg, #5C232B 0%, #3D141A 100%);
+    color: #FDF8EC;
+    padding: 18px 16px 16px;
+    text-align: center;
+    border-bottom: 3px solid var(--gold);
+    transition: background 0.3s ease;
+  }
+  body.mode-pro .noble-header {
+    background: linear-gradient(135deg, #1A3A4A 0%, #122836 100%);
+  }
+  .series-kicker {
+    font-size: 11px;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    color: #E8C987;
+    margin-bottom: 6px;
+    font-weight: 700;
+  }
+  .noble-header h1 {
+    margin: 0 0 6px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(20px, 5vw, 27px);
+    color: #FFFDF7;
+    font-weight: 700;
+  }
+  .noble-header .subtitle {
+    margin: 0 0 14px;
+    font-size: 13.5px;
+    color: #E6DFD2;
+    font-style: italic;
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  .noble-header .age-switch {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(232, 201, 135, 0.6);
+    border-radius: 16px;
+    padding: 4px;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .noble-header .age-btn {
+    border: none;
+    background: transparent;
+    color: #F3E5C3;
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .noble-header .age-btn.active {
+    background: var(--gold);
+    color: #1D150A;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  }
+  .noble-header .guild-bar {
+    margin: 12px 0 0;
+    padding: 8px 10px;
+    background: rgba(255, 253, 247, 0.12);
+    border: 1px solid rgba(232, 201, 135, 0.55);
+    border-radius: 12px;
+    justify-content: center;
+  }
+  .noble-header .guild-field {
+    color: #F3E5C3;
+    font-size: 12.5px;
+  }
+  .noble-header .guild-field input {
+    border-color: rgba(232, 201, 135, 0.75);
+    background: rgba(255, 253, 247, 0.94);
+    color: #1D150A;
+    font-weight: 700;
+    width: 145px;
+  }
+  .noble-header .rank-pill {
+    background: rgba(201, 154, 75, 0.28);
+    border: 1px solid #E8C987;
+    color: #FFFDF7;
+  }
+  .noble-header .safe-btn {
+    margin-left: 0;
+    border: 1px solid #E8C987;
+    background: rgba(255, 253, 247, 0.16);
+    color: #FFFDF7;
+  }
+  .noble-header .safe-btn:hover {
+    background: rgba(201, 154, 75, 0.4);
+  }
+  .content-body {
+    padding: 16px 18px 20px;
+  }
+
 </style>
 </head>
 <body>
@@ -511,27 +617,25 @@
   <div class="frame-inner">
 
     <!-- HEADER -->
-    <header class="top-bar">
-      <div>
-        <h1 class="brand-title">📜 Хроніки Золотого Сувою · Епізод 4</h1>
-        <div class="brand-sub">Таємниця Дубового Банку · Детектор прихованих комісій і банківської маржі</div>
-      </div>
+    <header class="noble-header">
+      <div class="series-kicker">Хроніки Золотого Сувою: Таємниця Дубового Банку · Том 3 · Епізод 4</div>
+      <h1>Таємниця Дубового Банку</h1>
+      <div class="subtitle">Детектор прихованих комісій, банківська маржа, застава та реальна ставка · Софійка, Марко, Дарі та Сова Аглая</div>
       <div class="age-switch" role="group" aria-label="Вибір вікового режиму">
         <button class="age-btn active" id="btnJunior" onclick="setMode('junior')">🌱 8–10 років · Зрозумілий детектор</button>
         <button class="age-btn" id="btnPro" onclick="setMode('pro')">🎓 11–15+ років · Практикум Дт/Кт</button>
       </div>
+      <div class="guild-bar" aria-label="Посвідчення Гільдії Аудиторів">
+        <div class="guild-field">
+          <span>🪪 Шифр аудитора:</span>
+          <input type="text" id="auditorInput" maxlength="20" placeholder="Наприклад: МАРКО-04" oninput="saveAuditorCode(this.value)">
+        </div>
+        <div class="rank-pill" id="rankBadge">🏅 Новачок Гільдії</div>
+        <button class="safe-btn" onclick="openSafeModal()">🔐 Сейф-код</button>
+      </div>
     </header>
 
-    <!-- GUILD BAR -->
-    <section class="guild-bar">
-      <div class="guild-field">
-        <span>🛡️ Шифр аудитора:</span>
-        <input type="text" id="auditorInput" maxlength="20" placeholder="Наприклад: МАРКО-04" oninput="saveAuditorCode(this.value)">
-      </div>
-      <div class="rank-pill" id="rankBadge">⭐ Новачок Гільдії</div>
-      <button class="safe-btn" onclick="openSafeModal()">🔐 Сейф-код</button>
-    </section>
-
+    <div class="content-body">
     <!-- TABS -->
     <nav class="tabs">
       <button class="tab-btn active" data-tab="tab1" onclick="switchTab('tab1', this)">🔍 Детектор комісій</button>
@@ -888,7 +992,7 @@
       </div>
 
     </section>
-
+    </div>
   </div>
 </div>
 
