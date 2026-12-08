@@ -1495,7 +1495,7 @@
 
         <button class="op-btn" id="btnK4" onclick="applyOp('payPotap')">
           <span class="op-title">4. Закрити борг Ведмедю Потапу (−10)</span>
-          <span class="op-desc">Каса 30 → 20, Борг 10 → 0. Фініш Епізоду 2: 80 = 80!</span>
+          <span class="op-desc">Каса 30 → 20, Борг 10 → 0. Перевір підсумок і відкрий другу шестерню!</span>
         </button>
 
         <button class="op-btn adv-btn" onclick="applyOp('advanceTest')">
@@ -1818,7 +1818,7 @@
 
     <div class="carryover-box">
       <h3>📊 Поточне сальдо пекарні → Старт Епізоду 3</h3>
-      <p style="margin:0 0 10px; font-size:13px; color:#5A4B38;">Цифри оновлюються автоматично з вкладки «Грошовий потік». Еталонний фініш Епізоду 2: <strong>80 = 80</strong> (друге число Коду Скарбниці Мудрої Сови!).</p>
+      <p style="margin:0 0 10px; font-size:13px; color:#5A4B38;">Цифри оновлюються автоматично з вкладки «Грошовий потік». Подолай касовий розрив і закрий борг Потапу, щоб відкрити друге число Коду Скарбниці Мудрої Сови!</p>
       <div class="carry-grid">
         <div class="carry-item"><span class="lbl">Каса</span><span class="num" id="coCash">35</span></div>
         <div class="carry-item"><span class="lbl">Дебіторка</span><span class="num" id="coReceiv">0</span></div>
@@ -1867,7 +1867,7 @@
         <div class="road-num">2</div>
         <div>
           <div class="road-title">Епізод 2 · Пастка порожньої каси (активний епізод)</div>
-          <div class="road-desc">Дебіторка, аванси покупців, касовий розрив, платіжний календар та прибуток проти готівки. Ціль: 80 = 80.</div>
+          <div class="road-desc">Дебіторка, аванси покупців, касовий розрив, платіжний календар та прибуток проти готівки.</div>
         </div>
       </div>
       <div class="road-item">
@@ -1902,7 +1902,7 @@
         <div class="road-num">7</div>
         <div>
           <div class="road-title">Епізод 7 · Код Скарбниці Мудрої Сови (фінал Тому 3)</div>
-          <div class="road-desc">Фінальний аудит, введення 7 чисел Коду Скарбниці (75 · 80 · 🔒 · 🔒 · 🔒 · 🔒 · 🔒) та іменний диплом «Майстер-Аудитор Дубового Банку».</div>
+          <div class="road-desc">Фінальний аудит, введення 7 чисел Коду Скарбниці (<span id="roadmapCodeSpan">🔒 · 🔒 · 🔒 · 🔒 · 🔒 · 🔒 · 🔒</span>) та іменний диплом «Майстер-Аудитор Дубового Банку».</div>
         </div>
       </div>
     </div>
@@ -2056,7 +2056,7 @@
       short: 'Кейс 4 · Борг Потапу',
       steps: [
         {
-          text: '<strong>Кейс 4 (День 3 · Червона дата):</strong> Каса наповнена! Тепер закрий увесь борг Ведмедю Потапу — <strong>10 золотих</strong> із каси. Фініш Епізоду 2 має скласти 80 = 80!',
+          text: '<strong>Кейс 4 (День 3 · Червона дата):</strong> Каса наповнена! Тепер закрий увесь борг Ведмедю Потапу — <strong>10 золотих</strong> із каси, щоб завершити Епізод 2 й відкрити другу шестерню!',
           dt: 'debt', kt: 'cash', sum: 10,
           hint: 'Борг постачальнику зникає (Дебет Борг постачальнику), а готівка в касі зменшується (Кредит Каса).',
           apply: () => { state.debt -= 10; state.cash -= 10; stepsDone.payPotap = true; },
@@ -2243,7 +2243,7 @@
       cashMove: '−' + amt, kidsBal: 'Аванси 0 (повернення до еталону)',
       dt: 'Аванси покупців', kt: 'Каса', sum: amt
     });
-    setExplain('<strong>Тест авансу завершено!</strong> Повернулися до чистого балансу Епізоду 2 (ціль фінішу: <strong>80 = 80</strong>).', '');
+    setExplain('<strong>Тест авансу завершено!</strong> Повернулися до чистого балансу Епізоду 2.', '');
     render();
   }
 
@@ -3087,6 +3087,11 @@
           <span class="g-num">${on ? r.code : '⚙️'}</span>
         </div>`;
       }).join('');
+    }
+
+    const rmCode = document.getElementById('roadmapCodeSpan');
+    if (rmCode) {
+      rmCode.textContent = GUILD_RANKS.map((r, idx) => (guildState.gearsMask & (1 << idx)) ? r.code : '🔒').join(' · ');
     }
 
     ['safeCodeDisplay', 'modalSafeCodeDisplay', 'gearModalSafeCode'].forEach(id => {
