@@ -579,8 +579,8 @@
         <div class="brand-sub">Таємниця Дубового Банку · Снігова куля відсотків</div>
       </div>
       <div class="age-switch" role="group" aria-label="Вибір вікового режиму">
-        <button class="age-btn active" id="btnJunior" onclick="setMode('junior')">8–10 років</button>
-        <button class="age-btn" id="btnPro" onclick="setMode('pro')">11–15+ років</button>
+        <button class="age-btn active" id="btnJunior" onclick="setMode('junior')">🌱 8–10 років · Зрозумілі циліндри</button>
+        <button class="age-btn" id="btnPro" onclick="setMode('pro')">🎓 11–15+ років · Практикум Дт/Кт</button>
       </div>
     </header>
 
@@ -930,7 +930,7 @@
         <div class="roadmap-list" id="roadmapList">
           <div class="rm-item"><span>Епізод 1 · Залізні Терези Балансу</span><span id="rmStat1">🔒</span></div>
           <div class="rm-item"><span>Епізод 2 · Пастка порожньої каси</span><span id="rmStat2">🔒</span></div>
-          <div class="rm-item current"><span>Епізод 3 · Снігова куля відсотків (ти тут)</span><span id="rmStat3">🔒</span></div>
+          <div class="rm-item current"><span>Епізод 3 · Снігова куля відсотків (ти тут)<br><small style="font-weight:400;color:var(--muted);">Латунна картка-жетон, Реєстр Золотого Сувою, депозит, простий проти складного %, капіталізація та правило 72</small></span><span id="rmStat3">🔒</span></div>
           <div class="rm-item"><span>Епізод 4 · Таємниця Дубового Банку</span><span id="rmStat4">🔒</span></div>
           <div class="rm-item"><span>Епізод 5 · Невидимий вітер Інфляції</span><span id="rmStat5">🔒</span></div>
           <div class="rm-item"><span>Епізод 6 · Спільний міст і Податкова скарбничка</span><span id="rmStat6">🔒</span></div>
@@ -1028,6 +1028,16 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (!parsed.guild) parsed.guild = { auditorCode: '', gearsMask: 0 };
+        if (!parsed.balances) parsed.balances = {};
+        let mask = typeof parsed.guild.gearsMask === 'number' ? parsed.guild.gearsMask : 0;
+        if (parsed.ep1 && parsed.ep1.codeNumber === 75) mask |= (1 << 0);
+        if (parsed.ep2 && parsed.ep2.codeNumber === 80) mask |= (1 << 1);
+        if (parsed.ep3 && parsed.ep3.codeNumber === 117) mask |= (1 << 2);
+        if (parsed.ep4 && parsed.ep4.codeNumber === 133) mask |= (1 << 3);
+        if (parsed.ep5 && parsed.ep5.codeNumber === 153) mask |= (1 << 4);
+        if (parsed.ep6 && parsed.ep6.codeNumber === 170) mask |= (1 << 5);
+        if (parsed.ep7 && parsed.ep7.codeNumber === 150) mask |= (1 << 6);
+        parsed.guild.gearsMask = mask;
         return parsed;
       }
     } catch (e) {}
@@ -1061,9 +1071,9 @@
   function computeChk(payload) {
     let sum = 17;
     for (let i = 0; i < payload.length; i++) {
-      sum = (sum * 31 + payload.charCodeAt(i)) % 4096;
+      sum = (sum * 31 + payload.charCodeAt(i)) % 256;
     }
-    return sum.toString(16).toUpperCase().padStart(3, '0');
+    return sum.toString(16).toUpperCase().padStart(2, '0');
   }
 
   function generateSafeCode() {
@@ -1078,10 +1088,10 @@
   function parseSafeCode(code) {
     const clean = (code || '').trim();
     const parts = clean.split('-');
-    if (parts.length !== 4 || parts[0].toUpperCase() !== 'DB') return null;
+    if (parts.length < 4 || parts[0].toUpperCase() !== 'DB') return null;
     const hex = parts[1].toUpperCase();
-    const b64 = parts[2];
-    const chk = parts[3].toUpperCase();
+    const chk = parts[parts.length - 1].toUpperCase();
+    const b64 = parts.slice(2, parts.length - 1).join('-');
     if (!/^[0-9A-F]{2}$/.test(hex)) return null;
     if (computeChk(hex + '-' + b64) !== chk) return null;
     try {
@@ -1229,7 +1239,23 @@
     if (totalAssets === GEAR_VALUES[2] && totalLiab === GEAR_VALUES[2] && bal.deposit === 72 && bal.receivable === 0 && bal.debt === 0) {
       const wasUnlocked = !!(master.guild.gearsMask & (1 << 2));
       master.guild.gearsMask = (master.guild.gearsMask || 0) | (1 << 2);
+      master.balances = master.balances || {};
       master.balances.ep3 = { ...bal, total: totalAssets };
+      master.ep3 = {
+        leftTotal: totalAssets,
+        rightTotal: totalLiab,
+        balanced: true,
+        cash: bal.cash,
+        receiv: bal.receivable,
+        inv: bal.inventory,
+        equip: bal.oven,
+        deposit: bal.deposit,
+        capital: bal.capital,
+        profit: bal.profit,
+        debt: bal.debt,
+        codeNumber: 117,
+        updatedAt: new Date().toISOString()
+      };
       saveMaster();
 
       const banner = document.getElementById('finishBanner');
@@ -1400,25 +1426,28 @@
       `;
     } else {
       form.innerHTML = `
+        <div class="hint-box" style="margin:0 0 10px;font-size:0.83rem;">
+          <strong>Методична примітка:</strong> продаж на ярмарку поєднує дві дії — 1) надходження виручки на картку-жетон (+25) та 2) списання витраченого борошна (−10). У скороченому балансі це записується однією складною проводкою: <em>Дт Картка-жетон = Кт Запаси + Кт Прибуток</em>.
+        </div>
         <div class="form-row">
-          <label class="field-lbl">Дт (Надходження коштів)
+          <label class="field-lbl">Дт (Надходження виручки)
             <select id="proDt">${accOpts}</select>
           </label>
-          <label class="field-lbl">Сума Дт
+          <label class="field-lbl">Сума Дт (золоті)
             <input type="number" id="proDtAmt" placeholder="25">
           </label>
         </div>
         <div class="form-row">
-          <label class="field-lbl">Кт 1 (Списання запасів)
+          <label class="field-lbl">Кт 1 (Списання борошна)
             <select id="proKt1">${accOpts}</select>
           </label>
-          <label class="field-lbl">Сума Кт 1
+          <label class="field-lbl">Сума Кт 1 (золоті)
             <input type="number" id="proKt1Amt" placeholder="10">
           </label>
-          <label class="field-lbl">Кт 2 (Фінансовий результат)
+          <label class="field-lbl">Кт 2 (Чистий прибуток)
             <select id="proKt2">${accOpts}</select>
           </label>
-          <label class="field-lbl">Сума Кт 2
+          <label class="field-lbl">Сума Кт 2 (25 − 10)
             <input type="number" id="proKt2Amt" placeholder="?">
           </label>
         </div>
@@ -1672,8 +1701,8 @@
   window.openRankModal = function() {
     document.getElementById('rankModalTitle').textContent = '⚙️ Шестерню Епізоду 3 відкрито: ' + GEAR_VALUES[2] + '!';
     document.getElementById('rankModalBody').innerHTML =
-      'Твоє нове звання: <strong>' + RANKS[3] + '</strong>.<br>' +
-      'Вміння: <em>Розраховує, як час і відсотки множать капітал.</em>';
+      '<div style="display:inline-block;background:var(--accent);color:#fff;padding:5px 14px;border-radius:999px;font-weight:700;margin:6px 0;">⭐ ' + RANKS[3] + '</div><br>' +
+      'Вміння Гільдії: <em>Розраховує, як час і відсотки множать капітал.</em>';
     document.getElementById('rankModal').classList.add('open');
   };
   window.closeRankModal = function() {
