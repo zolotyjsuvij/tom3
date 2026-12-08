@@ -1018,6 +1018,220 @@
   }
 
   .hidden { display: none !important; }
+
+  /* Guild Identity Bar, 7-Gear Card & Modals (Canon v5.3) */
+  .guild-bar {
+    margin-top: 12px;
+    padding: 8px 10px;
+    background: rgba(255, 253, 247, 0.12);
+    border: 1px solid rgba(232, 201, 135, 0.55);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 12.5px;
+  }
+
+  .guild-code-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #F3E5C3;
+    font-weight: 700;
+  }
+
+  .guild-code-input {
+    width: 138px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(232, 201, 135, 0.75);
+    background: rgba(255, 253, 247, 0.94);
+    color: #1D150A;
+    font-size: 12.5px;
+    font-weight: 700;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  .guild-rank-pill {
+    background: rgba(201, 154, 75, 0.28);
+    border: 1px solid #E8C987;
+    color: #FFFDF7;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  .guild-safe-btn {
+    border: 1px solid #E8C987;
+    background: rgba(255, 253, 247, 0.16);
+    color: #FFFDF7;
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .guild-safe-btn:hover { background: rgba(201, 154, 75, 0.4); }
+
+  .guild-card {
+    background: linear-gradient(135deg, #FFFDF7 0%, #F7ECCD 100%);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  .guild-card h3 {
+    margin: 0 0 6px;
+    font-size: 15.5px;
+    color: var(--emerald);
+    font-family: Georgia, "Times New Roman", serif;
+  }
+
+  body.mode-teens .guild-card h3 { color: var(--teen-accent); }
+
+  .gears-strip {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin: 10px 0 12px;
+  }
+
+  @media (max-width: 560px) {
+    .gears-strip { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .gear-slot {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1.5px dashed #CDB27B;
+    border-radius: 10px;
+    padding: 7px 4px;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .gear-slot.unlocked {
+    background: linear-gradient(135deg, #FFF6D6 0%, #EAD08E 100%);
+    border: 2px solid var(--gold-dark);
+    color: #3D2806;
+    box-shadow: 0 2px 6px rgba(158, 107, 30, 0.22);
+  }
+
+  .gear-slot .g-ep { font-size: 10.5px; font-weight: 700; display: block; opacity: 0.85; }
+  .gear-slot .g-num { font-size: 16px; font-weight: 800; display: block; margin-top: 2px; }
+
+  .safe-code-box {
+    background: #FFFDF7;
+    border: 1.5px solid #DFC896;
+    border-radius: 9px;
+    padding: 10px;
+    font-size: 12.5px;
+  }
+
+  .safe-code-row {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 6px;
+  }
+
+  .safe-code-display {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    background: #F4E9CE;
+    color: var(--emerald-dark);
+    border: 1px solid var(--gold);
+    user-select: all;
+  }
+
+  .safe-import-input {
+    flex: 1;
+    min-width: 150px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    border: 1.5px solid #D3BC8C;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+  }
+
+  /* Modal Overlay */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 30, 24, 0.62);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 999;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal-card {
+    max-width: 440px;
+    width: 100%;
+    background: var(--cream);
+    border: 3px double var(--gold);
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+    text-align: center;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+
+  .modal-gear-icon {
+    font-size: 42px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .modal-card h3 {
+    margin: 0 0 6px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 20px;
+    color: var(--emerald);
+  }
+
+  body.mode-teens .modal-card h3 { color: var(--teen-accent); }
+
+  .modal-rank-badge {
+    display: inline-block;
+    margin: 8px 0 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #F6E2A8 0%, #D9AA4E 100%);
+    color: #2A1B04;
+    font-weight: 800;
+    font-size: 13.5px;
+  }
+
+  .modal-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 4px 0 12px;
+  }
+
+  .modal-msg {
+    font-size: 12px;
+    margin-top: 6px;
+    min-height: 16px;
+    font-weight: 600;
+  }
+
 </style>
 </head>
 <body class="mode-kids">
@@ -1030,6 +1244,14 @@
     <div class="mode-switch" role="group" aria-label="Рівень складності">
       <button class="mode-btn active" id="modeKids" onclick="setMode('kids')">🌱 8–10 років · Зрозумілі шальки</button>
       <button class="mode-btn" id="modeTeens" onclick="setMode('teens')">🎓 11–15+ років · Практикум Дт/Кт</button>
+    </div>
+    <div class="guild-bar" aria-label="Посвідчення Гільдії Аудиторів">
+      <label class="guild-code-wrap" for="auditorCodeInput">
+        <span>🪪 Шифр аудитора:</span>
+        <input type="text" id="auditorCodeInput" class="guild-code-input" maxlength="20" placeholder="Введи шифр..." oninput="onAuditorCodeChange(this.value)">
+      </label>
+      <span class="guild-rank-pill" id="headerRankBadge">🏅 Новачок Гільдії</span>
+      <button type="button" class="guild-safe-btn" onclick="openSafeModal()">🔐 Сейф-код</button>
     </div>
   </div>
 
@@ -1079,14 +1301,14 @@
       </svg>
 
       <div id="statusBanner" class="status-banner status-ok">
-        ⚖️ Терези в ідеальній рівновазі: 0 = 0 горішків
+        ⚖️ Терези в ідеальній рівновазі: 0 = 0 золотих
       </div>
     </div>
 
     <div class="pans-grid">
       <div class="pan-card">
         <h3><span id="leftCardTitle">Ліва шалька: Що маємо</span> <span class="pan-total" id="leftTotal">0</span></h3>
-        <div class="acct-row"><span>🪙 Каса (золоті горішки)</span><span class="acct-val" id="valCash">0</span></div>
+        <div class="acct-row"><span>🪙 Каса (золоті монети)</span><span class="acct-val" id="valCash">0</span></div>
         <div class="acct-row"><span>🌾 Запаси (борошно й яблука)</span><span class="acct-val" id="valInv">0</span></div>
         <div class="acct-row"><span>🔥 Обладнання (піч пекарні)</span><span class="acct-val" id="valEquip">0</span></div>
         <div class="acct-row trap-row" id="trapRow" style="display:none;">
@@ -1123,7 +1345,7 @@
       <div class="ops-grid">
         <button class="op-btn" onclick="applyOp('start')">
           <span class="op-title">1. Стартовий внесок (+50)</span>
-          <span class="op-desc">Борсук поклав власні 50 горішків у касу пекарні.</span>
+          <span class="op-desc">Борсук поклав власні 50 золотих у касу пекарні.</span>
         </button>
 
         <button class="op-btn" onclick="applyOp('flour')">
@@ -1262,7 +1484,7 @@
       </svg>
 
       <div id="wbStatusBanner" class="status-banner status-ok">
-        ⚖️ Терези Зошита в рівновазі: 0 = 0 горішків
+        ⚖️ Терези Зошита в рівновазі: 0 = 0 золотих
       </div>
     </div>
 
@@ -1459,20 +1681,20 @@
       <div class="score-bar">
         <span>🔍 Детектив деталей · Рівень 8–10 років</span>
         <div class="score-right">
-          <span id="scoreKids">Зібрано золотих горішків: 0 / 3 🌰</span>
+          <span id="scoreKids">Зібрано золотих: 0 / 3 🪙</span>
           <button class="small-btn" onclick="resetDetective('kids')">🔄 Ще раз</button>
         </div>
       </div>
 
       <div class="quest-card" id="qk1">
-        <span class="quest-badge">Задача 1 · Каса і рух горішків</span>
-        <h4>Скільки горішків залишилося в касі?</h4>
-        <p>Уранці Борсук Борис поклав у касу <strong>50 горішків</strong>. За <strong>30 горішків</strong> купив нову піч, а потім продав пироги за <strong>25 горішків</strong>. Скільки горішків тепер дзвенить у касі?</p>
+        <span class="quest-badge">Задача 1 · Каса і рух золотих</span>
+        <h4>Скільки золотих залишилося в касі?</h4>
+        <p>Уранці Борсук Борис поклав у касу <strong>50 золотих</strong>. За <strong>30 золотих</strong> купив нову піч, а потім продав пироги за <strong>25 золотих</strong>. Скільки золотих тепер дзвенить у касі?</p>
         <div class="hint-box">Підказка Марка й Тимка: спочатку відніми ціну печі, а потім додай виручку за пироги!</div>
         <div class="choices">
-          <button class="choice-btn" onclick="answerKidsQuest(1, false, this, 'Спробуй ще раз: 50 − 30 = 20, а потім додаємо 25.')">А) 35 горішків</button>
-          <button class="choice-btn" onclick="answerKidsQuest(1, true, this, 'Точно! 50 − 30 + 25 = 45 золотих горішків у касі.')">Б) 45 горішків</button>
-          <button class="choice-btn" onclick="answerKidsQuest(1, false, this, 'Трохи забагато — ми ж заплатили 30 горішків за піч.')">В) 55 горішків</button>
+          <button class="choice-btn" onclick="answerKidsQuest(1, false, this, 'Спробуй ще раз: 50 − 30 = 20, а потім додаємо 25.')">А) 35 золотих</button>
+          <button class="choice-btn" onclick="answerKidsQuest(1, true, this, 'Точно! 50 − 30 + 25 = 45 золотих у касі.')">Б) 45 золотих</button>
+          <button class="choice-btn" onclick="answerKidsQuest(1, false, this, 'Трохи забагато — ми ж заплатили 30 золотих за піч.')">В) 55 золотих</button>
         </div>
         <div class="feedback" id="fbk1"></div>
       </div>
@@ -1480,10 +1702,10 @@
       <div class="quest-card" id="qk2">
         <span class="quest-badge">Задача 2 · Логіка обміну активів</span>
         <h4>Загадка нової печі</h4>
-        <p>Коли Борсук витратив <strong>30 горішків із каси</strong> на нову піч, Ворона закричала: «Ой, ти збіднів на цілих 30 горішків!». Чи права Ворона з погляду Залізних Терезів Балансу?</p>
+        <p>Коли Борсук витратив <strong>30 золотих із каси</strong> на нову піч, Ворона закричала: «Ой, ти збіднів на цілих 30 золотих!». Чи права Ворона з погляду Залізних Терезів Балансу?</p>
         <div class="hint-box">Підказка Бджілки-бухгалтерки: перевір на терезах, чи змінилася загальна сума лівої шальки після купівлі печі!</div>
         <div class="choices">
-          <button class="choice-btn" onclick="answerKidsQuest(2, false, this, 'Не зовсім! Готівка зменшилася, але натомість у пекарні з’явилася цінна піч вартістю 30 горішків.')">А) Так, бо грошей у касі стало менше</button>
+          <button class="choice-btn" onclick="answerKidsQuest(2, false, this, 'Не зовсім! Готівка зменшилася, але натомість у пекарні з’явилася цінна піч вартістю 30 золотих.')">А) Так, бо грошей у касі стало менше</button>
           <button class="choice-btn" onclick="answerKidsQuest(2, true, this, 'Браво! Це обмін усередині лівої шальки: гроші (−30) перетворилися на піч (+30). Загальна цінність майна не зменшилася!')">Б) Ні, просто один актив (гроші) перетворився на інший актив (піч)</button>
           <button class="choice-btn" onclick="answerKidsQuest(2, false, this, 'Боргу тут не виникало, адже піч оплатили одразу з каси.')">В) Ні, але тепер виріс борг Ведмедю</button>
         </div>
@@ -1493,12 +1715,12 @@
       <div class="quest-card" id="qk3">
         <span class="quest-badge">Задача 3 · Виручка проти прибутку</span>
         <h4>Скільки насправді заробила пекарня?</h4>
-        <p>Борсук продав пироги за <strong>25 горішків</strong>, використавши при цьому борошна на <strong>10 горішків</strong>. На скільки виріс його чистий прибуток?</p>
+        <p>Борсук продав пироги за <strong>25 золотих</strong>, використавши при цьому борошна на <strong>10 золотих</strong>. На скільки виріс його чистий прибуток?</p>
         <div class="hint-box">Підказка Сови Аглаї: прибуток — це не все, що впало в касу, а те, що залишилося після вирахування витраченого борошна!</div>
         <div class="choices">
-          <button class="choice-btn" onclick="answerKidsQuest(3, false, this, '25 — це виручка, але ж ми витратили борошно вартістю 10 горішків.')">А) На 25 горішків</button>
-          <button class="choice-btn" onclick="answerKidsQuest(3, true, this, 'Саме так! 25 (виручка) − 10 (собівартість борошна) = 15 горішків чистого прибутку.')">Б) На 15 горішків</button>
-          <button class="choice-btn" onclick="answerKidsQuest(3, false, this, 'Ні, 10 — це вартість борошна, а не прибуток.')">В) На 10 горішків</button>
+          <button class="choice-btn" onclick="answerKidsQuest(3, false, this, '25 — це виручка, але ж ми витратили борошно вартістю 10 золотих.')">А) На 25 золотих</button>
+          <button class="choice-btn" onclick="answerKidsQuest(3, true, this, 'Саме так! 25 (виручка) − 10 (собівартість борошна) = 15 золотих чистого прибутку.')">Б) На 15 золотих</button>
+          <button class="choice-btn" onclick="answerKidsQuest(3, false, this, 'Ні, 10 — це вартість борошна, а не прибуток.')">В) На 10 золотих</button>
         </div>
         <div class="feedback" id="fbk3"></div>
       </div>
@@ -1517,7 +1739,7 @@
       <div class="quest-card">
         <span class="quest-badge">Справа 1 · Базове балансове рівняння</span>
         <h4>Знайди власний капітал пекарні</h4>
-        <p>На лівій шальці пекарні лежать: у касі <strong>28</strong> горішків, борошна в запасах на <strong>17</strong> горішків і піч вартістю <strong>45</strong> горішків. При цьому борг Ведмедю Потапу становить <strong>32</strong> горішки. Чому дорівнює <strong>власний капітал</strong> пекарні?</p>
+        <p>На лівій шальці пекарні лежать: у касі <strong>28</strong> золотих, борошна в запасах на <strong>17</strong> золотих і піч вартістю <strong>45</strong> золотих. При цьому борг Ведмедю Потапу становить <strong>32</strong> золоті. Чому дорівнює <strong>власний капітал</strong> пекарні?</p>
         <div class="num-input-row">
           <input type="number" id="tinp1" placeholder="Твоя відповідь">
           <button onclick="checkTeenQuest(1, 58)">Перевірити</button>
@@ -1530,7 +1752,7 @@
       <div class="quest-card">
         <span class="quest-badge">Справа 2 · Чистий прибуток за готівку</span>
         <h4>Скільки чистого прибутку приніс ярмарок?</h4>
-        <p>За тиждень пекарня продала пирогів за готівку на <strong>80</strong> горішків. На випічку витрачено борошна із запасів на <strong>26</strong> горішків та дров на <strong>9</strong> горішків. Який <strong>чистий прибуток</strong> заробила пекарня?</p>
+        <p>За тиждень пекарня продала пирогів за готівку на <strong>80</strong> золотих. На випічку витрачено борошна із запасів на <strong>26</strong> золотих та дров на <strong>9</strong> золотих. Який <strong>чистий прибуток</strong> заробила пекарня?</p>
         <div class="num-input-row">
           <input type="number" id="tinp2" placeholder="Твоя відповідь">
           <button onclick="checkTeenQuest(2, 45)">Перевірити</button>
@@ -1542,8 +1764,8 @@
 
       <div class="quest-card">
         <span class="quest-badge">Справа 3 · Аудит пастки Ворони</span>
-        <h4>Скільки «повітряних» горішків дописала Ворона?</h4>
-        <p>Єнот Семен звів баланс наприкінці місяця: сума активів на лівій шальці показала <strong>138</strong> горішків, власний капітал із прибутком — <strong>75</strong>, а борг постачальникам — <strong>49</strong>. На скільки неіснуючих горішків Ворона завищила ліву шальку?</p>
+        <h4>Скільки «повітряних» золотих дописала Ворона?</h4>
+        <p>Єнот Семен звів баланс наприкінці місяця: сума активів на лівій шальці показала <strong>138</strong> золотих, власний капітал із прибутком — <strong>75</strong>, а борг постачальникам — <strong>49</strong>. На скільки неіснуючих золотих Ворона завищила ліву шальку?</p>
         <div class="num-input-row">
           <input type="number" id="tinp3" placeholder="Твоя відповідь">
           <button onclick="checkTeenQuest(3, 14)">Перевірити</button>
@@ -1557,6 +1779,26 @@
 
   <!-- TAB 4: ROADMAP -->
   <div id="tab-roadmap" class="tab-panel">
+    <div class="guild-card">
+      <h3>🪪 Посвідчення Гільдії Аудиторів Дубового Банку</h3>
+      <div style="font-size:12.5px; color:#5A4B38;">
+        Шифр аудитора: <strong id="guildCardCode">не вказано</strong> · Поточне звання: <strong id="guildCardRank">Новачок Гільдії</strong>
+      </div>
+      <div class="gears-strip" id="gearsStrip"></div>
+      <div class="safe-code-box">
+        <div style="font-weight:700; color:#1E4D3B;">🔐 Мій актуальний Сейф-код перенесення (запиши олівцем у Посвідчення Гільдії):</div>
+        <div class="safe-code-row">
+          <span class="safe-code-display" id="safeCodeDisplay">DB-00-0-00</span>
+          <button type="button" class="small-btn" onclick="copySafeCode()">📋 Скопіювати</button>
+        </div>
+        <div class="safe-code-row" style="margin-top:8px;">
+          <input type="text" id="safeImportInput" class="safe-import-input" placeholder="Встав Сейф-код з іншого пристрою...">
+          <button type="button" class="small-btn" onclick="applySafeCodeFromInput('safeImportInput', 'safeImportStatus')">🔓 Відновити</button>
+        </div>
+        <div id="safeImportStatus" style="font-size:12px; margin-top:5px; color:#246A47;"></div>
+      </div>
+    </div>
+
     <div class="carryover-box">
       <h3>📊 Поточне сальдо пекарні → Старт Епізоду 2</h3>
       <p style="margin:0 0 10px; font-size:13px; color:#5A4B38;">Цифри оновлюються автоматично з твоїх проводок на вкладці «Терези Балансу». Еталонний фініш Епізоду 1: <strong>75 = 75</strong> (перше число Коду Скарбниці Мудрої Сови!).</p>
@@ -1649,7 +1891,46 @@
   </div>
 
   <div class="footer-note">
-    «Хто вміє рахувати й тримати баланс — того не обдурить жодна хитрість!» · Хроніки Золотого Сувою · Том 3 (Канон v5.2)
+    «Хто вміє рахувати й тримати баланс — того не обдурить жодна хитрість!» · Хроніки Золотого Сувою · Том 3 (Канон v5.3)
+  </div>
+</div>
+
+
+<!-- GEAR UNLOCK MODAL -->
+<div class="modal-backdrop" id="gearModal" role="dialog" aria-modal="true" aria-labelledby="gearModalTitle">
+  <div class="modal-card">
+    <div class="modal-gear-icon">⚙️</div>
+    <h3 id="gearModalTitle">Латунну шестерню відкрито!</h3>
+    <div style="font-size:13.5px; font-weight:700; color:#6B4408;" id="gearModalGreet">Вітаємо, аудиторе!</div>
+    <div class="modal-rank-badge" id="gearModalRank">Рівень 1 · Учень / Учениця Гільдії</div>
+    <div class="modal-desc" id="gearModalDesc"></div>
+    <div class="safe-code-box" style="margin-bottom:12px; text-align:left;">
+      <div style="font-size:11.5px; font-weight:700; color:#6B5D4D;">🔐 Актуальний Сейф-код перенесення:</div>
+      <div class="safe-code-row">
+        <span class="safe-code-display" id="gearModalSafeCode">DB-00-0-00</span>
+        <button type="button" class="small-btn" onclick="copySafeCode()">📋 Скопіювати</button>
+      </div>
+    </div>
+    <button type="button" class="primary-btn" style="width:100%;" onclick="closeModal('gearModal')">Чудово! Продовжити</button>
+  </div>
+</div>
+
+<!-- SAFE CODE MODAL -->
+<div class="modal-backdrop" id="safeModal" role="dialog" aria-modal="true" aria-labelledby="safeModalTitle">
+  <div class="modal-card">
+    <div class="modal-gear-icon">🔐</div>
+    <h3 id="safeModalTitle">Сейф-код перенесення</h3>
+    <div class="modal-desc">Запиши цей код олівцем у Посвідчення Гільдії в книзі, щоб перенести свій Шифр аудитора та відкриті шестерні на будь-який інший пристрій.</div>
+    <div class="safe-code-row" style="justify-content:center; margin-bottom:12px;">
+      <span class="safe-code-display" id="modalSafeCodeDisplay">DB-00-0-00</span>
+      <button type="button" class="small-btn" onclick="copySafeCode()">📋 Скопіювати</button>
+    </div>
+    <div class="safe-code-row" style="margin-bottom:6px;">
+      <input type="text" id="modalSafeImportInput" class="safe-import-input" placeholder="Введи Сейф-код (напр. DB-03-...)">
+      <button type="button" class="small-btn" onclick="applySafeCodeFromInput('modalSafeImportInput', 'modalSafeStatus')">🔓 Відновити</button>
+    </div>
+    <div class="modal-msg" id="modalSafeStatus"></div>
+    <button type="button" class="small-btn" style="margin-top:8px;" onclick="closeModal('safeModal')">Закрити</button>
   </div>
 </div>
 
@@ -1678,14 +1959,14 @@
   let solvedTeens = { 1: false, 2: false, 3: false };
   let teenInputs = { 1: '', 2: '', 3: '' };
   const KIDS_OK_EXPLANATIONS = {
-    1: 'Точно! 50 − 30 + 25 = 45 золотих горішків у касі.',
+    1: 'Точно! 50 − 30 + 25 = 45 золотих у касі.',
     2: 'Браво! Це обмін усередині лівої шальки: гроші (−30) перетворилися на піч (+30). Загальна цінність майна не зменшилася!',
-    3: 'Саме так! 25 (виручка) − 10 (собівартість борошна) = 15 горішків чистого прибутку.'
+    3: 'Саме так! 25 (виручка) − 10 (собівартість борошна) = 15 золотих чистого прибутку.'
   };
   const TEEN_OK_EXPLANATIONS = {
-    1: 'Бездоганно! Активи = 28 (Каса) + 17 (Запаси) + 45 (Піч) = 90. Віднімаємо борг Потапу 32 → Власний капітал = 58 горішків.',
-    2: 'Точно! Виручка за готівку 80 − борошно 26 − дрова 9 = 45 горішків чистого прибутку!',
-    3: 'Браво, аудит пройдено! Права шалька (джерела) = 75 + 49 = 124. Отже, Ворона приписала 138 − 124 = 14 «повітряних» горішків!'
+    1: 'Бездоганно! Активи = 28 (Каса) + 17 (Запаси) + 45 (Піч) = 90. Віднімаємо борг Потапу 32 → Власний капітал = 58 золотих.',
+    2: 'Точно! Виручка за готівку 80 − борошно 26 − дрова 9 = 45 золотих чистого прибутку!',
+    3: 'Браво, аудит пройдено! Права шалька (джерела) = 75 + 49 = 124. Отже, Ворона приписала 138 − 124 = 14 «повітряних» золотих!'
   };
 
   // Account display dictionary (6 basic accounts)
@@ -1706,7 +1987,7 @@
       short: 'Кейс 1 · Старт',
       steps: [
         {
-          text: '<strong>Кейс 1:</strong> Борсук Борис вніс <strong>50 горішків</strong> власних коштів у касу пекарні. Обери Дебет, Кредит і суму.',
+          text: '<strong>Кейс 1:</strong> Борсук Борис вніс <strong>50 золотих</strong> власних коштів у касу пекарні. Обери Дебет, Кредит і суму.',
           dt: 'cash', kt: 'capital', sum: 50,
           hint: 'Гроші в касі зростають (Дебет Каса), а джерело — власний внесок Борсука (Кредит Власний капітал).',
           apply: () => { state.cash += 50; state.capital += 50; },
@@ -1722,7 +2003,7 @@
       short: 'Кейс 2 · Борошно',
       steps: [
         {
-          text: '<strong>Кейс 2:</strong> Ведмідь Потап привіз борошно на <strong>20 горішків</strong> у борг. Зафіксуй надходження запасів і виникнення боргу.',
+          text: '<strong>Кейс 2:</strong> Ведмідь Потап привіз борошно на <strong>20 золотих</strong> у борг. Зафіксуй надходження запасів і виникнення боргу.',
           dt: 'inv', kt: 'debt', sum: 20,
           hint: 'Запаси на складі зростають (Дебет Запаси), і водночас виникає борг постачальнику (Кредит Борг постачальнику).',
           apply: () => { state.inv += 20; state.debt += 20; },
@@ -1738,11 +2019,11 @@
       short: 'Кейс 3 · Піч',
       steps: [
         {
-          text: '<strong>Кейс 3:</strong> Пекарня придбала нову піч за <strong>30 горішків</strong> готівкою з каси.',
+          text: '<strong>Кейс 3:</strong> Пекарня придбала нову піч за <strong>30 золотих</strong> готівкою з каси.',
           dt: 'equip', kt: 'cash', sum: 30,
           hint: 'Зростає вартість обладнання (Дебет Обладнання / піч), а гроші в касі зменшуються (Кредит Каса). Обмін усередині Активу!',
           apply: () => { state.equip += 30; state.cash -= 30; },
-          checkPre: () => state.cash < 30 ? 'У касі менше 30 горішків — спершу проведи Кейс 1 (Стартовий внесок 50)!' : null,
+          checkPre: () => state.cash < 30 ? 'У касі менше 30 золотих — спершу проведи Кейс 1 (Стартовий внесок 50)!' : null,
           ledgerTitle: 'Купівля печі',
           dtLabel: 'Обладнання', ktLabel: 'Каса',
           kidsL: 'Піч +30, Каса −30', kidsR: 'Без змін (0)'
@@ -1755,7 +2036,7 @@
       steps: [
         {
           badge: 'Крок 1 із 2 · Надходження виручки',
-          text: '<strong>Кейс 4 (частина А):</strong> Пекарня продала пироги за готівку на <strong>25 горішків</strong>. Спершу проведи виручку в касу.',
+          text: '<strong>Кейс 4 (частина А):</strong> Пекарня продала пироги за готівку на <strong>25 золотих</strong>. Спершу проведи виручку в касу.',
           dt: 'cash', kt: 'profit', sum: 25,
           hint: 'У касу надійшли гроші (Дебет Каса), а зароблений дохід збільшив прибуток (Кредит Дохід / прибуток).',
           apply: () => { state.cash += 25; state.profit += 25; },
@@ -1766,11 +2047,11 @@
         },
         {
           badge: 'Крок 2 із 2 · Списання витраченого борошна',
-          text: '<strong>Кейс 4 (частина Б):</strong> На ці пироги пішло борошна на <strong>10 горішків</strong>. Спиши його із запасів на витрати, щоб залишився чистий прибуток 15.',
+          text: '<strong>Кейс 4 (частина Б):</strong> На ці пироги пішло борошна на <strong>10 золотих</strong>. Спиши його із запасів на витрати, щоб залишився чистий прибуток 15.',
           dt: 'profit', kt: 'inv', sum: 10,
           hint: 'Витрати зменшують прибуток (Дебет Витрати / зменш. прибутку), а борошно на складі зменшується (Кредит Запаси).',
           apply: () => { state.profit -= 10; state.inv -= 10; },
-          checkPre: () => state.inv < 10 ? 'На складі немає борошна на 10 горішків — спершу проведи Кейс 2 (Борошно в борг 20)!' : null,
+          checkPre: () => state.inv < 10 ? 'На складі немає борошна на 10 золотих — спершу проведи Кейс 2 (Борошно в борг 20)!' : null,
           ledgerTitle: 'Списання борошна на пироги',
           dtLabel: 'Витрати (Прибуток −)', ktLabel: 'Запаси',
           kidsL: 'Запаси −10', kidsR: 'Прибуток −10'
@@ -1782,11 +2063,11 @@
       short: 'Кейс 5 · Борг',
       steps: [
         {
-          text: '<strong>Кейс 5:</strong> Борсук повернув частину боргу Ведмедю Потапу — <strong>10 горішків</strong> із каси. Після цієї проводки баланс Епізоду 1 має скласти 75 = 75!',
+          text: '<strong>Кейс 5:</strong> Борсук повернув частину боргу Ведмедю Потапу — <strong>10 золотих</strong> із каси. Після цієї проводки баланс Епізоду 1 має скласти 75 = 75!',
           dt: 'debt', kt: 'cash', sum: 10,
           hint: 'Борг постачальнику зменшується (Дебет Борг постачальнику), а готівка в касі зменшується (Кредит Каса).',
           apply: () => { state.debt -= 10; state.cash -= 10; },
-          checkPre: () => (state.debt < 10 || state.cash < 10) ? 'Потрібно мати хоча б 10 горішків у касі та 10 горішків боргу Потапу!' : null,
+          checkPre: () => (state.debt < 10 || state.cash < 10) ? 'Потрібно мати хоча б 10 золотих у касі та 10 золотих боргу Потапу!' : null,
           ledgerTitle: 'Погашення боргу Потапу',
           dtLabel: 'Борг постачальнику', ktLabel: 'Каса',
           kidsL: 'Каса −10', kidsR: 'Борг Потапу −10'
@@ -1933,7 +2214,7 @@
       const moreInCase = caseProgress[cur.id] < cur.steps.length;
       document.getElementById('lastExplain').innerHTML = moreInCase
         ? `<strong>✅ Частину А прийнято!</strong> Дт ${step.dtLabel} / Кт ${step.ktLabel} на <strong>${step.sum}</strong>. Тепер виконай другу проводку цього продажу — спиши витрачене борошно!`
-        : `<strong>✅ Проводку прийнято!</strong> Дт ${step.dtLabel} / Кт ${step.ktLabel} на суму <strong>${step.sum}</strong> горішків. Баланс зійшовся!`;
+        : `<strong>✅ Проводку прийнято!</strong> Дт ${step.dtLabel} / Кт ${step.ktLabel} на суму <strong>${step.sum}</strong> золотих. Баланс зійшовся!`;
 
       if (!moreInCase) {
         const nextIdx = teenCases.findIndex((c, i) => i > activeCaseIdx && !isCaseDone(c));
@@ -1947,7 +2228,7 @@
     } else {
       let reason = '';
       if (sum !== step.sum) {
-        reason = `Сума в умові — <strong>${step.sum}</strong> горішків, а ти ввів ${sum}.`;
+        reason = `Сума в умові — <strong>${step.sum}</strong> золотих, а ти ввів ${sum}.`;
       } else if (dt === step.kt && kt === step.dt) {
         reason = 'Ти переплутав Дебет і Кредит місцями! Перевір, який рахунок зростає, а який зменшується чи є джерелом.';
       } else if (dt !== step.dt && kt === step.kt) {
@@ -1986,7 +2267,7 @@
     } else if (type === 'oven') {
       if (state.cash < 30) {
         document.getElementById('lastExplain').innerHTML =
-          '<strong>Не вистачає горішків у касі!</strong> Для купівлі печі потрібно щонайменше 30 горішків (спершу внеси стартовий капітал — кнопка 1).';
+          '<strong>Не вистачає золотих у касі!</strong> Для купівлі печі потрібно щонайменше 30 золотих (спершу внеси стартовий капітал — кнопка 1).';
         return;
       }
       state.cash -= 30;
@@ -2007,7 +2288,7 @@
     } else if (type === 'payDebt') {
       if (state.debt < 10 || state.cash < 10) {
         document.getElementById('lastExplain').innerHTML =
-          '<strong>Немає чого погашати або порожня каса!</strong> Потрібно мати щонайменше 10 горішків у касі та 10 горішків боргу Потапу.';
+          '<strong>Немає чого погашати або порожня каса!</strong> Потрібно мати щонайменше 10 золотих у касі та 10 золотих боргу Потапу.';
         return;
       }
       state.cash -= 10;
@@ -2018,7 +2299,7 @@
       if (state.trap > 0) return;
       state.trap = 12;
       msg = mode === 'kids'
-        ? '<strong>🐦 ТРИВОГА! Пастка Ворони:</strong> Ворона потай дописала +12 горішків на ліву шальку, але не змогла пояснити, звідки вони взялися. Залізні Терези одразу викрили обман!'
+        ? '<strong>🐦 ТРИВОГА! Пастка Ворони:</strong> Ворона потай дописала +12 золотих на ліву шальку, але не змогла пояснити, звідки вони взялися. Залізні Терези одразу викрили обман!'
         : '<strong>🐦 ПОРУШЕННЯ ПОДВІЙНОГО ЗАПИСУ:</strong> Односторонній запис Дт Каса +12 без Кт порушив рівність балансу (Активи ≠ Пасиви). Потрібне сторно!';
       entry = { title: '🐦 Пастка Ворони (+12)', kidsL: 'Непідтверджені +12', kidsR: 'Джерело відсутнє!', dt: 'Каса (+12?)', kt: '❌ ПОМИЛКА', sum: 12, isTrap: true };
     }
@@ -2058,6 +2339,7 @@
   }
 
   function resetSim() {
+    gearCelebratedThisSession = false;
     state = { cash: 0, inv: 0, equip: 0, capital: 0, profit: 0, debt: 0, trap: 0 };
     historyStack = [];
     ledger = [];
@@ -2121,11 +2403,11 @@
     if (diff === 0) {
       banner.className = 'status-banner status-ok';
       banner.textContent = mode === 'kids'
-        ? `⚖️ Терези в ідеальній рівновазі: ${leftTotal} = ${rightTotal} горішків`
+        ? `⚖️ Терези в ідеальній рівновазі: ${leftTotal} = ${rightTotal} золотих`
         : `⚖️ Баланс зійшовся! Активи (${leftTotal}) = Капітал (${totalEquity}) + Борги (${totalLiab})`;
     } else {
       banner.className = 'status-banner status-alert';
-      banner.textContent = `⚠️ ДИСБАЛАНС! Ліва шалька (${leftTotal}) ≠ Права шалька (${rightTotal}) · Різниця: ${Math.abs(diff)} горішків!`;
+      banner.textContent = `⚠️ ДИСБАЛАНС! Ліва шалька (${leftTotal}) ≠ Права шалька (${rightTotal}) · Різниця: ${Math.abs(diff)} золотих!`;
     }
 
     const head = document.getElementById('ledgerHead');
@@ -2173,7 +2455,7 @@
       document.getElementById('mDebtRatio').textContent = debtPct + '%';
       document.getElementById('mDebtNote').textContent = debtPct === 0
         ? 'Боргів немає — пекарня працює виключно на власному капіталі.'
-        : `Борг постачальникам становить ${totalLiab} із ${realAssets} горішків активів.`;
+        : `Борг постачальникам становить ${totalLiab} із ${realAssets} золотих активів.`;
 
       if (totalLiab === 0) {
         document.getElementById('mLiquidity').textContent = '100% ✓';
@@ -2187,6 +2469,7 @@
       }
     }
     saveProgress();
+    checkAndCelebrateGear(leftTotal === 75 && rightTotal === 75 && state.trap === 0);
   }
 
   // ==================== TAB 2: WORKBOOK MODE ====================
@@ -2227,9 +2510,9 @@
     }
     const prof = rev - cost;
     if (prof >= 0) {
-      box.innerHTML = `✨ Авторозрахунок: Виручка <strong>+${rev}</strong> (Каса) − Собівартість <strong>${cost}</strong> (Запаси) = <strong>Прибуток +${prof}</strong> горішків`;
+      box.innerHTML = `✨ Авторозрахунок: Виручка <strong>+${rev}</strong> (Каса) − Собівартість <strong>${cost}</strong> (Запаси) = <strong>Прибуток +${prof}</strong> золотих`;
     } else {
-      box.innerHTML = `⚠️ Увага, збиток: Виручка <strong>+${rev}</strong> − Собівартість <strong>${cost}</strong> = <strong>${prof}</strong> горішків (продаж нижче собівартості!)`;
+      box.innerHTML = `⚠️ Увага, збиток: Виручка <strong>+${rev}</strong> − Собівартість <strong>${cost}</strong> = <strong>${prof}</strong> золотих (продаж нижче собівартості!)`;
     }
   }
 
@@ -2336,7 +2619,7 @@
         explainEl.innerHTML = `<strong>✅ Операцію «${escapeHtml(opTitle)}» записано!</strong> Баланс твого зошита сходиться ідеально.`;
       } else {
         explainEl.className = 'callout warn-callout';
-        explainEl.innerHTML = `<strong>⚠️ Терези перехилилися!</strong> Перевір знаки (+ / −) та суми для обох шальок — різниця зараз ${Math.abs(newDiff)} горішків. Можеш натиснути «↩ Крок назад» і виправити!`;
+        explainEl.innerHTML = `<strong>⚠️ Терези перехилилися!</strong> Перевір знаки (+ / −) та суми для обох шальок — різниця зараз ${Math.abs(newDiff)} золотих. Можеш натиснути «↩ Крок назад» і виправити!`;
       }
 
       document.getElementById('wbOpName').value = '';
@@ -2403,7 +2686,7 @@
         explainEl.innerHTML = `<strong>✅ Проводку прийнято!</strong> Дт ${ACCT_NAMES[dt]} / Кт ${ACCT_NAMES[kt]} на суму <strong>${sumDt}</strong>. Баланс зошита зійшовся!`;
       } else {
         explainEl.className = 'callout warn-callout';
-        explainEl.innerHTML = `<strong>⚠️ Порушено подвійний запис!</strong> Сума Дт (${sumDt}) не дорівнює сумі Кт (${sumKt}) — терези перехилилися на ${Math.abs(newDiff)} горішків. Натисни «↩ Крок назад» і виправ проводку!`;
+        explainEl.innerHTML = `<strong>⚠️ Порушено подвійний запис!</strong> Сума Дт (${sumDt}) не дорівнює сумі Кт (${sumKt}) — терези перехилилися на ${Math.abs(newDiff)} золотих. Натисни «↩ Крок назад» і виправ проводку!`;
       }
 
       document.getElementById('wbOpName').value = '';
@@ -2474,10 +2757,10 @@
     const banner = document.getElementById('wbStatusBanner');
     if (diff === 0) {
       banner.className = 'status-banner status-ok';
-      banner.textContent = `⚖️ Терези Зошита в рівновазі: ${leftTotal} = ${rightTotal} горішків`;
+      banner.textContent = `⚖️ Терези Зошита в рівновазі: ${leftTotal} = ${rightTotal} золотих`;
     } else {
       banner.className = 'status-banner status-alert';
-      banner.textContent = `⚠️ ДИСБАЛАНС У ЗОШИТІ! Ліва (${leftTotal}) ≠ Права (${rightTotal}) · Різниця: ${Math.abs(diff)} горішків!`;
+      banner.textContent = `⚠️ ДИСБАЛАНС У ЗОШИТІ! Ліва (${leftTotal}) ≠ Права (${rightTotal}) · Різниця: ${Math.abs(diff)} золотих!`;
     }
 
     const head = document.getElementById('wbLedgerHead');
@@ -2514,7 +2797,7 @@
     if (isCorrect) {
       solvedKids[qNum] = true;
       const total = Object.values(solvedKids).filter(Boolean).length;
-      document.getElementById('scoreKids').textContent = `Зібрано золотих горішків: ${total} / 3 🌰`;
+      document.getElementById('scoreKids').textContent = `Зібрано золотих: ${total} / 3 🪙`;
       saveProgress();
     }
   }
@@ -2556,7 +2839,7 @@
         fb.textContent = '';
         fb.className = 'feedback';
       }
-      document.getElementById('scoreKids').textContent = 'Зібрано золотих горішків: 0 / 3 🌰';
+      document.getElementById('scoreKids').textContent = 'Зібрано золотих: 0 / 3 🪙';
     } else {
       solvedTeens = { 1: false, 2: false, 3: false };
       teenInputs = { 1: '', 2: '', 3: '' };
@@ -2584,7 +2867,7 @@
         fb.className = 'feedback show ok';
       }
     }
-    document.getElementById('scoreKids').textContent = `Зібрано золотих горішків: ${kTotal} / 3 🌰`;
+    document.getElementById('scoreKids').textContent = `Зібрано золотих: ${kTotal} / 3 🪙`;
 
     let tTotal = 0;
     const expectedTeens = { 1: '58', 2: '45', 3: '14' };
@@ -2709,8 +2992,215 @@
     saveProgress();
   }
 
+
+  // ==================== GUILD PASSPORT, 7 RANKS & SAFE TRANSFER CODE (v5.3) ====================
+  const CURRENT_EP = 1;
+  const CURRENT_EP_CODE = 75;
+  const GUILD_RANKS = [
+    { ep: 1, code: 75,  title: 'Рівень 1 · Учень / Учениця Гільдії', desc: 'бачить перекіс шальок і викриває «повітряні» цифри' },
+    { ep: 2, code: 80,  title: 'Рівень 2 · Молодший Аудитор',       desc: 'вміє читати платіжний календар і рятувати касу від порожнечі' },
+    { ep: 3, code: 117, title: 'Рівень 3 · Аудитор-Аналітик',       desc: 'розраховує, як час і відсотки множать капітал' },
+    { ep: 4, code: 133, title: 'Рівень 4 · Аудитор-Детектив',       desc: 'розпізнає хитрощі в угодах і знаходить приховані доплати' },
+    { ep: 5, code: 153, title: 'Рівень 5 · Старший Аудитор',        desc: 'захищає справжню цінність монет від зростання цін' },
+    { ep: 6, code: 170, title: 'Рівень 6 · Головний Аудитор',       desc: 'враховує знос обладнання та будує чесний бюджет громади' },
+    { ep: 7, code: 150, title: 'Рівень 7 · Майстер-Аудитор',        desc: 'має право відкривати Скарбницю Дубового Банку та підписувати річний аудит' }
+  ];
+
+  let guildState = { auditorCode: '', gearsMask: 0 };
+  let gearCelebratedThisSession = false;
+
+  function readMasterSafe() {
+    try { return JSON.parse(localStorage.getItem(MASTER_LEDGER_KEY) || '{}') || {}; }
+    catch (_) { return {}; }
+  }
+
+  function writeMasterSafe(obj) {
+    try { localStorage.setItem(MASTER_LEDGER_KEY, JSON.stringify(obj)); } catch (_) {}
+  }
+
+  function syncGuildFromStorage() {
+    const master = readMasterSafe();
+    let mask = (master.guild && typeof master.guild.gearsMask === 'number') ? master.guild.gearsMask : 0;
+    if (master.ep1 && master.ep1.codeNumber === 75) mask |= (1 << 0);
+    if (master.ep2 && master.ep2.codeNumber === 80) mask |= (1 << 1);
+    if (master.ep3 && master.ep3.codeNumber === 117) mask |= (1 << 2);
+    if (master.ep4 && master.ep4.codeNumber === 133) mask |= (1 << 3);
+    if (master.ep5 && master.ep5.codeNumber === 153) mask |= (1 << 4);
+    if (master.ep6 && master.ep6.codeNumber === 170) mask |= (1 << 5);
+    if (master.ep7 && master.ep7.codeNumber === 150) mask |= (1 << 6);
+    guildState.auditorCode = (master.guild && typeof master.guild.auditorCode === 'string') ? master.guild.auditorCode : '';
+    guildState.gearsMask = mask;
+    if (mask & (1 << (CURRENT_EP - 1))) gearCelebratedThisSession = true;
+    const inp = document.getElementById('auditorCodeInput');
+    if (inp && inp.value !== guildState.auditorCode) inp.value = guildState.auditorCode;
+    renderGuildUI();
+  }
+
+  function persistGuildState() {
+    const master = readMasterSafe();
+    master.guild = { auditorCode: guildState.auditorCode, gearsMask: guildState.gearsMask };
+    writeMasterSafe(master);
+  }
+
+  function onAuditorCodeChange(val) {
+    guildState.auditorCode = String(val || '').trim().slice(0, 20);
+    persistGuildState();
+    renderGuildUI();
+  }
+
+  function getHighestRank() {
+    let highest = null;
+    for (let i = 0; i < GUILD_RANKS.length; i++) {
+      if (guildState.gearsMask & (1 << i)) highest = GUILD_RANKS[i];
+    }
+    return highest;
+  }
+
+  function encodeSafeCode(mask, codeStr) {
+    const hexMask = (mask & 0x7F).toString(16).toUpperCase().padStart(2, '0');
+    let enc = '0';
+    if (codeStr) {
+      try {
+        const bytes = new TextEncoder().encode(codeStr);
+        let bin = '';
+        bytes.forEach(b => { bin += String.fromCharCode(b); });
+        enc = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      } catch (_) { enc = '0'; }
+    }
+    const body = hexMask + '-' + enc;
+    let sum = 17;
+    for (let i = 0; i < body.length; i++) sum = (sum * 31 + body.charCodeAt(i)) % 256;
+    const chk = sum.toString(16).toUpperCase().padStart(2, '0');
+    return 'DB-' + body + '-' + chk;
+  }
+
+  function decodeSafeCode(raw) {
+    const clean = String(raw || '').trim();
+    const parts = clean.split('-');
+    if (parts.length < 4 || parts[0].toUpperCase() !== 'DB') return null;
+    const hexMask = parts[1].toUpperCase();
+    const chk = parts[parts.length - 1].toUpperCase();
+    const enc = parts.slice(2, parts.length - 1).join('-');
+    const body = hexMask + '-' + enc;
+    let sum = 17;
+    for (let i = 0; i < body.length; i++) sum = (sum * 31 + body.charCodeAt(i)) % 256;
+    const expectedChk = sum.toString(16).toUpperCase().padStart(2, '0');
+    if (chk !== expectedChk) return null;
+    const mask = parseInt(hexMask, 16);
+    if (isNaN(mask) || mask < 0 || mask > 127) return null;
+    let auditorCode = '';
+    if (enc && enc !== '0') {
+      try {
+        const b64 = enc.replace(/-/g, '+').replace(/_/g, '/');
+        const pad = b64.length % 4 ? '='.repeat(4 - (b64.length % 4)) : '';
+        const bin = atob(b64 + pad);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        auditorCode = new TextDecoder().decode(bytes).slice(0, 20);
+      } catch (_) { return null; }
+    }
+    return { mask, auditorCode };
+  }
+
+  function renderGuildUI() {
+    const highest = getHighestRank();
+    const rankLabel = highest ? highest.title : 'Новачок Гільдії';
+    const safeCode = encodeSafeCode(guildState.gearsMask, guildState.auditorCode);
+
+    const hBadge = document.getElementById('headerRankBadge');
+    if (hBadge) hBadge.textContent = '🏅 ' + rankLabel;
+
+    const cCode = document.getElementById('guildCardCode');
+    if (cCode) cCode.textContent = guildState.auditorCode || 'не вказано (впиши у шапці)';
+
+    const cRank = document.getElementById('guildCardRank');
+    if (cRank) cRank.textContent = rankLabel;
+
+    const strip = document.getElementById('gearsStrip');
+    if (strip) {
+      strip.innerHTML = GUILD_RANKS.map((r, idx) => {
+        const on = Boolean(guildState.gearsMask & (1 << idx));
+        return `<div class="gear-slot ${on ? 'unlocked' : ''}" title="Епізод ${r.ep}">
+          <span class="g-ep">Еп. ${r.ep}</span>
+          <span class="g-num">${on ? r.code : '⚙️'}</span>
+        </div>`;
+      }).join('');
+    }
+
+    ['safeCodeDisplay', 'modalSafeCodeDisplay', 'gearModalSafeCode'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = safeCode;
+    });
+  }
+
+  function checkAndCelebrateGear(unlockedNow) {
+    if (!unlockedNow) return;
+    const bit = 1 << (CURRENT_EP - 1);
+    const wasAlready = Boolean(guildState.gearsMask & bit);
+    guildState.gearsMask |= bit;
+    persistGuildState();
+    renderGuildUI();
+    if (!isHydrating && !gearCelebratedThisSession) {
+      gearCelebratedThisSession = true;
+      const r = GUILD_RANKS[CURRENT_EP - 1];
+      document.getElementById('gearModalTitle').textContent = `Шестерню Епізоду ${CURRENT_EP} відкрито! Код: ${CURRENT_EP_CODE}`;
+      document.getElementById('gearModalGreet').textContent = guildState.auditorCode
+        ? `Вітаємо, ${guildState.auditorCode}!`
+        : 'Вітаємо з новим званням у Гільдії!';
+      document.getElementById('gearModalRank').textContent = r.title;
+      document.getElementById('gearModalDesc').textContent = 'Нове вміння: ' + r.desc + '. Впиши число ' + CURRENT_EP_CODE + ' у своє Посвідчення Гільдії!';
+      document.getElementById('gearModal').classList.add('open');
+    }
+  }
+
+  function openSafeModal() {
+    renderGuildUI();
+    document.getElementById('modalSafeStatus').textContent = '';
+    document.getElementById('safeModal').classList.add('open');
+  }
+
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
+  }
+
+  function copySafeCode() {
+    const code = encodeSafeCode(guildState.gearsMask, guildState.auditorCode);
+    const showCopied = () => {
+      const s1 = document.getElementById('safeImportStatus');
+      const s2 = document.getElementById('modalSafeStatus');
+      if (s1) { s1.style.color = '#246A47'; s1.textContent = '✅ Сейф-код скопійовано: ' + code; }
+      if (s2) { s2.style.color = '#246A47'; s2.textContent = '✅ Сейф-код скопійовано!'; }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(showCopied).catch(showCopied);
+    } else {
+      showCopied();
+    }
+  }
+
+  function applySafeCodeFromInput(inputId, statusId) {
+    const inp = document.getElementById(inputId);
+    const st = document.getElementById(statusId);
+    const parsed = decodeSafeCode(inp ? inp.value : '');
+    if (!parsed) {
+      if (st) { st.style.color = '#B83B2A'; st.textContent = '❌ Невірний формат Сейф-коду. Перевір літери й цифри!'; }
+      return;
+    }
+    guildState.gearsMask |= parsed.mask;
+    if (parsed.auditorCode) guildState.auditorCode = parsed.auditorCode;
+    const headerInp = document.getElementById('auditorCodeInput');
+    if (headerInp) headerInp.value = guildState.auditorCode;
+    persistGuildState();
+    renderGuildUI();
+    if (inp) inp.value = '';
+    if (st) { st.style.color = '#246A47'; st.textContent = '✅ Посвідчення Гільдії відновлено! Звання та шестерні синхронізовано.'; }
+  }
+
   // Initial load & render
+  syncGuildFromStorage();
   loadProgress();
+  renderGuildUI();
 </script>
 </body>
 </html>
