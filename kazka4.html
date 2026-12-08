@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Хроніки Золотого Сувою · Епізод 4: Таємниця Дубового Банку</title>
+<style>
+  :root {
+    --bg: #FDF8EC;
+    --card: #FFFDF7;
+    --gold: #C99A4B;
+    --gold-light: #F3E5C3;
+    --gold-dark: #8E6723;
+    --ink: #2A241B;
+    --muted: #6A5D4D;
+    --accent: #1E4D3B;
+    --accent-2: #2D6E55;
+    --accent-soft: #E8F3EE;
+    --danger: #A63A3A;
+    --danger-soft: #FBEAEA;
+    --ok: #1E6B47;
+    --ok-soft: #E5F6EC;
+    --warn-soft: #FFF5DD;
+    --shadow: 0 6px 20px rgba(42, 36, 27, 0.08);
+    --radius: 14px;
+  }
+  body.mode-pro {
+    --accent: #1A3A4A;
+    --accent-2: #244C6B;
+    --accent-soft: #E7F0F5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    padding: 12px;
+  }
+  .frame {
+    max-width: 980px;
+    margin: 0 auto;
+    background: var(--card);
+    border: 2px solid var(--gold);
+    border-radius: 18px;
+    padding: 4px;
+    box-shadow: var(--shadow);
+  }
+  .frame-inner {
+    border: 1px solid var(--gold);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 2px solid var(--gold-light);
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+  }
+  .brand-title {
+    margin: 0;
+    font-size: 1.32rem;
+    color: var(--accent);
+    letter-spacing: 0.2px;
+  }
+  .brand-sub {
+    font-size: 0.86rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .age-switch {
+    display: inline-flex;
+    background: var(--gold-light);
+    padding: 4px;
+    border-radius: 999px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .age-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 0.84rem;
+    padding: 7px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .age-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .guild-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(90deg, var(--accent-soft), #FAF2DE);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+  }
+  .guild-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .guild-field input {
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    padding: 5px 9px;
+    font-size: 0.88rem;
+    width: 155px;
+    background: #fff;
+    color: var(--ink);
+  }
+  .rank-pill {
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .safe-btn {
+    margin-left: auto;
+    border: 1px solid var(--gold-dark);
+    background: #fff;
+    color: var(--gold-dark);
+    font-weight: 700;
+    font-size: 0.84rem;
+    padding: 6px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .safe-btn:hover { background: var(--gold-light); }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    border: 1px solid var(--gold);
+    background: #FAF5E6;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 0.88rem;
+    padding: 10px 8px;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: 0.2s;
+    text-align: center;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 4px 10px rgba(30, 77, 59, 0.18);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .card {
+    background: #fff;
+    border: 1px solid var(--gold-light);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .card h3 {
+    margin: 0 0 10px;
+    font-size: 1.06rem;
+    color: var(--accent);
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .stat-box {
+    background: var(--bg);
+    border: 1px solid var(--gold-light);
+    border-radius: 11px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .stat-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .stat-val {
+    font-size: 1.24rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-top: 2px;
+  }
+  .tech-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .token-card {
+    flex: 1 1 260px;
+    background: linear-gradient(135deg, #275342, #18362B);
+    color: #FDF8EC;
+    border: 2px solid var(--gold);
+    border-radius: 13px;
+    padding: 12px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  body.mode-pro .token-card {
+    background: linear-gradient(135deg, #244C6B, #162E40);
+  }
+  .token-badge {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--gold-light);
+  }
+  .token-val {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #F8D589;
+  }
+  .registry-card {
+    flex: 1 1 260px;
+    background: #FAF3E0;
+    border: 1px dashed var(--gold-dark);
+    border-radius: 13px;
+    padding: 12px 15px;
+    font-size: 0.86rem;
+  }
+  .registry-card strong { color: var(--accent); }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-primary:disabled { background: #B9B2A4; cursor: not-allowed; filter: none; }
+  .btn-outline { background: #fff; color: var(--accent); border: 1.5px solid var(--accent); }
+  .btn-outline:hover { background: var(--accent-soft); }
+  .btn-gold { background: var(--gold); color: #fff; }
+  .btn-gold:hover { background: var(--gold-dark); }
+  .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1.5px solid #D99B9B; }
+  .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
+  .event-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .event-row {
+    border: 1px solid var(--gold-light);
+    border-radius: 11px;
+    padding: 12px;
+    background: #FFFDF9;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .event-row.done { background: var(--ok-soft); border-color: #9ED3B5; }
+  .event-row.exp-row { background: #FFF8F0; border-color: #E3C29B; }
+  .event-info { flex: 1 1 280px; }
+  .event-title { font-weight: 700; font-size: 0.94rem; color: var(--ink); }
+  .event-desc { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
+  .visual-wrap {
+    background: #FCF7EA;
+    border: 1px solid var(--gold-light);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+  }
+  .step-pills {
+    display: inline-flex;
+    gap: 6px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .step-pill {
+    border: 1px solid var(--gold);
+    background: #fff;
+    color: var(--ink);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .step-pill.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .hint-box {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 10px 13px;
+    font-size: 0.88rem;
+    margin-top: 10px;
+    text-align: left;
+  }
+  .hint-box.warn {
+    background: var(--warn-soft);
+    border-left-color: var(--gold-dark);
+  }
+  .finish-banner {
+    display: none;
+    background: linear-gradient(135deg, #FFF5D6, #E7F6EC);
+    border: 2px solid var(--gold);
+    border-radius: 13px;
+    padding: 14px 16px;
+    margin-top: 12px;
+    text-align: center;
+  }
+  .finish-banner.show { display: block; }
+  .dtkt-box {
+    background: #F4F8FA;
+    border: 1px solid #C6D8E3;
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 10px;
+  }
+  .case-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .case-chip {
+    border: 1px solid #9CB6C7;
+    background: #fff;
+    color: var(--ink);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .case-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .case-chip.solved { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    margin: 10px 0;
+  }
+  label.field-lbl {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  select, input[type="number"], input[type="text"] {
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 0.9rem;
+    background: #fff;
+    color: var(--ink);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { border-bottom: 1px solid var(--gold-light); padding: 8px 6px; text-align: left; }
+  th { background: #FAF2DE; color: var(--accent); font-weight: 700; }
+  td.num, th.num { text-align: right; }
+  .quiz-card {
+    border: 1px solid var(--gold-light);
+    border-radius: 12px;
+    padding: 13px;
+    margin-bottom: 12px;
+    background: #FFFDF9;
+  }
+  .quiz-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .opt-btn {
+    border: 1px solid var(--gold);
+    background: #fff;
+    padding: 8px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--ink);
+  }
+  .opt-btn:hover { background: var(--gold-light); }
+  .opt-btn.correct { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .opt-btn.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+  .feedback { margin-top: 8px; font-size: 0.86rem; font-weight: 600; }
+  .feedback.ok { color: var(--ok); }
+  .feedback.err { color: var(--danger); }
+  .gears-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 7px;
+    margin: 12px 0;
+  }
+  .gear-cell {
+    border: 1.5px solid var(--gold);
+    border-radius: 10px;
+    padding: 8px 4px;
+    text-align: center;
+    background: #FAF5E6;
+  }
+  .gear-cell.unlocked {
+    background: linear-gradient(180deg, #FFF3CC, #E7F5EC);
+    border-color: var(--accent);
+  }
+  .gear-ep { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+  .gear-num { font-size: 1.05rem; font-weight: 800; color: var(--accent); margin-top: 3px; }
+  .roadmap-list { display: flex; flex-direction: column; gap: 7px; }
+  .rm-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 11px;
+    border-radius: 9px;
+    background: var(--bg);
+    border: 1px solid var(--gold-light);
+    font-size: 0.86rem;
+    flex-wrap: wrap;
+  }
+  .rm-item.current {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(25, 22, 16, 0.58);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    max-width: 480px;
+    width: 100%;
+    background: var(--card);
+    border: 3px double var(--gold);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.28);
+  }
+  .modal-box h3 { margin: 0 0 8px; color: var(--accent); }
+  .code-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #FAF2DE;
+    border: 1px dashed var(--gold-dark);
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    word-break: break-all;
+    margin: 8px 0;
+  }
+  .only-junior { display: block; }
+  .only-pro { display: none; }
+  body.mode-pro .only-junior { display: none; }
+  body.mode-pro .only-pro { display: block; }
+
+  @media (max-width: 720px) {
+    .tabs { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr 1fr; }
+    .gears-grid { grid-template-columns: repeat(4, 1fr); }
+    .safe-btn { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="frame-inner">
+
+    <!-- HEADER -->
+    <header class="top-bar">
+      <div>
+        <h1 class="brand-title">📜 Хроніки Золотого Сувою · Епізод 4</h1>
+        <div class="brand-sub">Таємниця Дубового Банку · Детектор прихованих комісій і банківської маржі</div>
+      </div>
+      <div class="age-switch" role="group" aria-label="Вибір вікового режиму">
+        <button class="age-btn active" id="btnJunior" onclick="setMode('junior')">🌱 8–10 років · Зрозумілий детектор</button>
+        <button class="age-btn" id="btnPro" onclick="setMode('pro')">🎓 11–15+ років · Практикум Дт/Кт</button>
+      </div>
+    </header>
+
+    <!-- GUILD BAR -->
+    <section class="guild-bar">
+      <div class="guild-field">
+        <span>🛡️ Шифр аудитора:</span>
+        <input type="text" id="auditorInput" maxlength="20" placeholder="Наприклад: МАРКО-04" oninput="saveAuditorCode(this.value)">
+      </div>
+      <div class="rank-pill" id="rankBadge">⭐ Новачок Гільдії</div>
+      <button class="safe-btn" onclick="openSafeModal()">🔐 Сейф-код</button>
+    </section>
+
+    <!-- TABS -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="tab1" onclick="switchTab('tab1', this)">🔍 Детектор комісій</button>
+      <button class="tab-btn" data-tab="tab2" onclick="switchTab('tab2', this)">✍️ Режим Зошита</button>
+      <button class="tab-btn" data-tab="tab3" onclick="switchTab('tab3', this)">🕵️ Детектив деталей</button>
+      <button class="tab-btn" data-tab="tab4" onclick="switchTab('tab4', this)">📜 Наскрізний гросбух</button>
+    </nav>
+
+    <!-- TAB 1: COMMISSION DETECTOR & EP4 OPERATIONS -->
+    <section class="tab-panel active" id="tab1">
+
+      <!-- Card-Token & Registry -->
+      <div class="tech-strip">
+        <div class="token-card">
+          <div>
+            <div class="token-badge">Латунна картка-жетон Дубового Банку</div>
+            <div style="font-size:0.84rem;opacity:0.9;">Вільні кошти пекарні на рахунку</div>
+          </div>
+          <div class="token-val"><span id="dispCash">10</span> з.</div>
+        </div>
+        <div class="registry-card">
+          <strong>🔐 Реєстр Золотого Сувою:</strong><br>
+          <span id="registryStatus">Стартове сальдо перенесено з Епізоду 3 (117 = 117). Обираємо чесний кредит для нової вітрини й тістомішалки!</span>
+        </div>
+      </div>
+
+      <!-- Live Balance KPIs -->
+      <div class="grid-3" style="margin-bottom:14px;">
+        <div class="stat-box">
+          <div class="stat-label">Усього Активів (Що маємо)</div>
+          <div class="stat-val" id="sumAssets">117 з.</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Кредит Дубового Банку</div>
+          <div class="stat-val" id="dispDebt">0 з.</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Усього Пасивів (Джерела)</div>
+          <div class="stat-val" id="sumLiab">117 з.</div>
+        </div>
+      </div>
+
+      <!-- Visual Comparison: Crow "0%" vs Oak Bank 10% -->
+      <div class="card">
+        <h3>⚖️ Перевірка Золотим Скельцем: «0%» Ворони проти чесних 10% Дубового Банку</h3>
+        <div class="visual-wrap">
+          <div class="step-pills">
+            <button class="step-pill active" id="detView0" onclick="setDetView(0)">1. Що на вивісці</button>
+            <button class="step-pill" id="detView1" onclick="setDetView(1)">2. Прикласти Золоте Скельце</button>
+            <button class="step-pill" id="detView2" onclick="setDetView(2)">3. Таємниця маржі Дубового Банку</button>
+          </div>
+          <svg id="detSvg" viewBox="0 0 640 235" width="100%" style="max-width:640px;height:auto;" aria-label="Порівняння реальної вартості кредиту"></svg>
+          <div class="hint-box" id="detHint"></div>
+        </div>
+      </div>
+
+      <!-- JUNIOR MODE: 4 Canonical Events + Separate Experiment -->
+      <div class="card only-junior">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <h3 style="margin:0;">🧭 Події Епізоду 4 (Пекарня Борсука Бориса)</h3>
+          <button class="btn btn-outline btn-sm" onclick="resetEp4()">↺ Почати спочатку</button>
+        </div>
+        <div class="event-list">
+          <div class="event-row" id="evRow1">
+            <div class="event-info">
+              <div class="event-title">1. Чесний кредит Дубового Банку (+40 золотих під 10%, 0 комісій)</div>
+              <div class="event-desc">На картку-жетон надійшло +40 (стало 50), на правій шальці з’явився Кредит банку +40. Застава — основа депозиту (50 золотих).</div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="evBtn1" onclick="doJuniorEvent(1)">Оформити кредит</button>
+          </div>
+          <div class="event-row" id="evRow2">
+            <div class="event-info">
+              <div class="event-title">2. Купівля нової вітрини й тістомішалки (−40 золотих)</div>
+              <div class="event-desc">Із картки-жетона списано −40 (залишилося 10), Обладнання зросло з 30 до 70 золотих.</div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="evBtn2" onclick="doJuniorEvent(2)" disabled>Придбати обладнання</button>
+          </div>
+          <div class="event-row" id="evRow3">
+            <div class="event-info">
+              <div class="event-title">3. Зняття накопичених відсотків із депозиту (+22 золоті)</div>
+              <div class="event-desc">Тіло депозиту 50 золотих працює далі, а зароблені 22 золоті переходять на картку-жетон (стає 32).</div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="evBtn3" onclick="doJuniorEvent(3)" disabled>Переказати відсотки</button>
+          </div>
+          <div class="event-row" id="evRow4">
+            <div class="event-info">
+              <div class="event-title">4. Сплата відсотків (−4) та повернення половини кредиту (−20)</div>
+              <div class="event-desc">Із картки йде 24 золоті (залишок 8): Прибуток −4 (стає 63), Кредит банку −20 (залишок 20).</div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="evBtn4" onclick="doJuniorEvent(4)" disabled>Сплатити й закрити етап</button>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;font-size:0.86rem;font-weight:700;color:var(--muted);">
+          🧪 Додатковий експеримент Єнота Семена (не змінює фінальний баланс)
+        </div>
+        <div class="event-row exp-row" style="margin-top:6px;">
+          <div class="event-info">
+            <div class="event-title">Порівняти переплату: пастка Ворони «0%» (4 + 4 + 4) проти Дубового Банку (4)</div>
+            <div class="event-desc">Натисни, щоб побачити, скільки золотих пекарня заощадила завдяки перевірці Реєстром.</div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="runCrowExperiment()">🐦 Перевірити пастку</button>
+        </div>
+        <div class="hint-box" id="juniorActionHint">
+          Порада Софійки: спершу приклади Золоте Скельце на графіку вище, а потім проведи 4 чесні кроки в Реєстрі Золотого Сувою!
+        </div>
+      </div>
+
+      <!-- PRO MODE: Dt/Kt Constructor -->
+      <div class="card only-pro">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <h3 style="margin:0;">📒 Конструктор подвійного запису (Дт / Кт) · Епізод 4</h3>
+          <button class="btn btn-outline btn-sm" onclick="resetEp4()">↺ Скинути операції</button>
+        </div>
+        <div class="dtkt-box">
+          <div class="case-tabs" id="proCaseTabs"></div>
+          <div id="proCaseDesc" style="font-size:0.9rem;font-weight:600;margin-bottom:8px;"></div>
+          <div id="proEntryForm"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <button class="btn btn-primary btn-sm" onclick="checkProCase()">Перевірити і провести у Реєстр</button>
+          </div>
+          <div class="feedback" id="proFeedback"></div>
+        </div>
+      </div>
+
+      <!-- Finish Banner (Hidden until unlocked!) -->
+      <div class="finish-banner" id="finishBanner">
+        <div style="font-size:1.1rem;font-weight:800;color:var(--accent);" id="finishBannerTitle"></div>
+        <div style="font-size:0.9rem;margin-top:4px;" id="finishBannerText"></div>
+        <button class="btn btn-gold btn-sm" style="margin-top:10px;" onclick="openRankModal()">🏅 Відкрити Посвідчення Гільдії</button>
+      </div>
+
+    </section>
+
+    <!-- TAB 2: WORKBOOK MODE -->
+    <section class="tab-panel" id="tab2">
+      <div class="card">
+        <h3>✍️ Режим Зошита: Детектор реальної ставки та прихованих комісій</h3>
+        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--muted);">
+          Підходить для всіх 6 робочих зошитів (А1–А3 та Б1–Б3). Введи умови будь-якої позики на 1 рік — і детектор одразу викриє приховані комісії!
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+          <button class="btn btn-outline btn-sm" onclick="setWbPreset(40,0,8,4)">Ворона «0%» (40 з. · 0% · ком. 12)</button>
+          <button class="btn btn-outline btn-sm" onclick="setWbPreset(40,10,0,0)">Дубовий Банк (40 з. · 10% · ком. 0)</button>
+          <button class="btn btn-outline btn-sm" onclick="setWbPreset(100,5,6,12)">Флот Степана (100 з. · 5% · ком. 18)</button>
+        </div>
+        <div class="form-row">
+          <label class="field-lbl">Сума кредиту (золоті)
+            <input type="number" id="wbLoan" min="1" max="100000" value="40" oninput="renderWorkbook()">
+          </label>
+          <label class="field-lbl">Рекламна ставка (% річних)
+            <input type="number" id="wbNomRate" min="0" max="200" value="0" oninput="renderWorkbook()">
+          </label>
+          <label class="field-lbl">Разові комісії (картка / переказ)
+            <input type="number" id="wbOneFee" min="0" max="100000" value="8" oninput="renderWorkbook()">
+          </label>
+          <label class="field-lbl">Обслуговування за рік (золоті)
+            <input type="number" id="wbYearFee" min="0" max="100000" value="4" oninput="renderWorkbook()">
+          </label>
+        </div>
+
+        <div class="grid-3" style="margin:12px 0;">
+          <div class="stat-box">
+            <div class="stat-label">Номінальні відсотки</div>
+            <div class="stat-val" id="wbNomGold">0.00 з.</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Усього переплата за рік</div>
+            <div class="stat-val" id="wbTotalOver" style="color:var(--danger);">12.00 з.</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Реальна (ефективна) ставка</div>
+            <div class="stat-val" id="wbEffRate" style="color:var(--danger);">30.0%</div>
+          </div>
+        </div>
+
+        <div class="visual-wrap" style="margin-bottom:12px;">
+          <svg id="wbSvg" viewBox="0 0 640 190" width="100%" style="max-width:640px;height:auto;"></svg>
+        </div>
+
+        <div class="hint-box" id="wbVerdictBox"></div>
+      </div>
+
+      <!-- Bank Margin Calculator -->
+      <div class="card">
+        <h3>🏛️ Калькулятор банківської маржі (для зошитів Б1–Б3)</h3>
+        <div class="form-row">
+          <label class="field-lbl">Ставка за депозитами (% річних)
+            <input type="number" id="bmDepRate" min="0" max="100" value="6" oninput="renderMargin()">
+          </label>
+          <label class="field-lbl">Ставка за кредитами (% річних)
+            <input type="number" id="bmCredRate" min="0" max="100" value="10" oninput="renderMargin()">
+          </label>
+          <label class="field-lbl">Обіг коштів (золоті)
+            <input type="number" id="bmVolume" min="1" max="100000" value="200" oninput="renderMargin()">
+          </label>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="stat-box">
+            <div class="stat-label">Банківська маржа (в.п.)</div>
+            <div class="stat-val" id="bmSpread">4.0 в.п.</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Річний дохід маржі з обігу</div>
+            <div class="stat-val" id="bmIncome">8.00 з.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DETECTIVE -->
+    <section class="tab-panel" id="tab3">
+      <div class="card only-junior">
+        <h3>🕵️ Справа № 4 · Детектив деталей (8–10 років)</h3>
+        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--muted);">Обери правильну відповідь А, Б або В — і перевір свою уважність до дрібного шрифту.</p>
+
+        <div class="quiz-card">
+          <div><strong>Завдання 1.</strong> Ворона обіцяє кредит 40 золотих під «0%», але просить 3 окремі доплати по 4 золоті кожна (за картку, за миттєвий переказ і за обслуговування). Скільки золотих насправді доведеться переплатити Вороні?</div>
+          <div class="quiz-opts">
+            <button class="opt-btn" onclick="checkJuniorQuiz(1, this, false)">А) 0 золотих</button>
+            <button class="opt-btn" onclick="checkJuniorQuiz(1, this, false)">Б) 4 золоті</button>
+            <button class="opt-btn" onclick="checkJuniorQuiz(1, this, true)">В) 12 золотих</button>
+          </div>
+          <div class="feedback" id="jqFb1"></div>
+        </div>
+
+        <div class="quiz-card">
+          <div><strong>Завдання 2.</strong> У Дубовому Банку кредит 40 золотих під чесні 10% річних без прихованих доплат коштує 4 золоті на рік. На скільки золотих пропозиція Дубового Банку вигідніша за «0%» Ворони?</div>
+          <div class="quiz-opts">
+            <button class="opt-btn" onclick="checkJuniorQuiz(2, this, true)">А) На 8 золотих</button>
+            <button class="opt-btn" onclick="checkJuniorQuiz(2, false)">Б) На 4 золоті</button>
+            <button class="opt-btn" onclick="checkJuniorQuiz(2, false)">В) Вони однакові</button>
+          </div>
+          <div class="feedback" id="jqFb2"></div>
+        </div>
+
+        <div class="quiz-card">
+          <div><strong>Завдання 3.</strong> Борсук узяв кредит 40 золотих, сплатив 4 золоті відсотків і достроково повернув половину кредиту (20 золотих). Скільки боргу залишилося виплатити Дубовому Банку?</div>
+          <div class="quiz-opts">
+            <button class="opt-btn" onclick="checkJuniorQuiz(3, this, false)">А) 40 золотих</button>
+            <button class="opt-btn" onclick="checkJuniorQuiz(3, this, true)">Б) 20 золотих</button>
+            <button class="opt-btn" onclick="checkJuniorQuiz(3, this, false)">В) 0 золотих</button>
+          </div>
+          <div class="feedback" id="jqFb3"></div>
+        </div>
+      </div>
+
+      <div class="card only-pro">
+        <h3>🕵️ Справа № 4 · Розрахунковий практикум (11–15+ років)</h3>
+        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--muted);">Введи точне число у кожній справі та натисни «Перевірити».</p>
+
+        <div class="quiz-card">
+          <div><strong>Справа 1 · Викриття «0%».</strong> Обчисли реальну (ефективну) ставку (у % річних) у пропозиції Ворони, якщо на кредит 40 золотих строком на 1 рік нараховується 12 золотих прихованих комісій.</div>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+            <input type="number" id="pqIn1" placeholder="Ставка у %...">
+            <button class="btn btn-primary btn-sm" onclick="checkProQuiz(1, 30)">Перевірити</button>
+          </div>
+          <div class="feedback" id="pqFb1"></div>
+        </div>
+
+        <div class="quiz-card">
+          <div><strong>Справа 2 · Формула банку.</strong> Дубовий Банк залучає стандартні вклади під 6% річних, а видає кредити під 10% річних. Чому дорівнює банківська маржа (у відсоткових пунктах)?</div>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+            <input type="number" id="pqIn2" placeholder="Відсоткові пункти...">
+            <button class="btn btn-primary btn-sm" onclick="checkProQuiz(2, 4)">Перевірити</button>
+          </div>
+          <div class="feedback" id="pqFb2"></div>
+        </div>
+
+        <div class="quiz-card">
+          <div><strong>Справа 3 · Аудит угоди флоту.</strong> Кіт-капітан Степан планує позичити 100 золотих на 1 рік під 5% річних (5 золотих), але в примітці є разова комісія за переказ 6 золотих та щомісячне обслуговування 1 золотий/місяць (12 золотих за рік). Якою буде реальна (ефективна) річна ставка (у %)?</div>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+            <input type="number" id="pqIn3" placeholder="Реальна ставка %...">
+            <button class="btn btn-primary btn-sm" onclick="checkProQuiz(3, 23)">Перевірити</button>
+          </div>
+          <div class="feedback" id="pqFb3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MASTER LEDGER & GUILD -->
+    <section class="tab-panel" id="tab4">
+
+      <!-- Guild Certificate Card -->
+      <div class="card">
+        <h3>🛡️ Посвідчення Гільдії Аудиторів Дубового Банку</h3>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:0.9rem;">
+          <div>Шифр аудитора: <strong id="certCode">—</strong></div>
+          <div>Поточний ранг: <strong id="certRank">Новачок Гільдії</strong></div>
+        </div>
+        <div class="gears-grid" id="gearsGrid"></div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#FAF2DE;padding:10px 12px;border-radius:10px;">
+          <div style="font-size:0.84rem;">
+            <strong>Мій актуальний Сейф-код перенесення:</strong>
+            <span id="certSafeCode" style="font-family:monospace;font-weight:700;margin-left:6px;"></span>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="openSafeModal()">🔐 Скопіювати / Відновити</button>
+        </div>
+      </div>
+
+      <!-- Live Transfer Balance -->
+      <div class="card">
+        <h3>⚖️ Поточне сальдо (перенесення в Епізод 5)</h3>
+        <div class="grid-2">
+          <div>
+            <table>
+              <thead><tr><th>Активи (Що маємо)</th><th class="num">Золоті</th></tr></thead>
+              <tbody id="tblAssets"></tbody>
+            </table>
+          </div>
+          <div>
+            <table>
+              <thead><tr><th>Пасиви (Джерела)</th><th class="num">Золоті</th></tr></thead>
+              <tbody id="tblLiab"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pro Analytics Panel -->
+      <div class="card only-pro">
+        <h3>📊 Панель аналітика (11–15+ років)</h3>
+        <div class="grid-3">
+          <div class="stat-box">
+            <div class="stat-label">Частка власного капіталу</div>
+            <div class="stat-val" id="anEquityShare">100.0%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Боргове навантаження</div>
+            <div class="stat-val" id="anDebtShare">0.0%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Покриття боргу депозитом</div>
+            <div class="stat-val" id="anDepCov">Без боргу</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Roadmap (Zero Spoilers!) -->
+      <div class="card">
+        <h3>🗺️ Дорожня карта 7 Епізодів</h3>
+        <div class="roadmap-list" id="roadmapList">
+          <div class="rm-item"><span>Епізод 1 · Залізні Терези Балансу</span><span id="rmStat1">🔒</span></div>
+          <div class="rm-item"><span>Епізод 2 · Пастка порожньої каси</span><span id="rmStat2">🔒</span></div>
+          <div class="rm-item"><span>Епізод 3 · Снігова куля відсотків</span><span id="rmStat3">🔒</span></div>
+          <div class="rm-item current"><span>Епізод 4 · Таємниця Дубового Банку (ти тут)<br><small style="font-weight:400;color:var(--muted);">Кредит, банківська маржа, застава, приховані комісії, реальна ставка та захист Реєстром</small></span><span id="rmStat4">🔒</span></div>
+          <div class="rm-item"><span>Епізод 5 · Невидимий вітер Інфляції</span><span id="rmStat5">🔒</span></div>
+          <div class="rm-item"><span>Епізод 6 · Спільний міст і Податкова скарбничка</span><span id="rmStat6">🔒</span></div>
+          <div class="rm-item">
+            <span>Епізод 7 · Код Скарбниці Мудрої Сови</span>
+            <span id="roadmapCodeSpan" style="font-family:monospace;font-weight:700;">🔒 · 🔒 · 🔒 · 🔒 · 🔒 · 🔒 · 🔒</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+</div>
+
+<!-- SAFE CODE MODAL -->
+<div class="modal-backdrop" id="safeModal" onclick="if(event.target===this) closeSafeModal()">
+  <div class="modal-box">
+    <h3>🔐 Сейф-код перенесення Гільдії</h3>
+    <p style="font-size:0.86rem;color:var(--muted);margin:0 0 8px;">
+      Запиши цей код олівцем у Посвідчення Гільдії, щоб перенести відкриті шестерні та свій Шифр аудитора на інший телефон чи комп’ютер.
+    </p>
+    <div class="code-pill" id="modalSafeCode"></div>
+    <button class="btn btn-gold btn-sm" onclick="copySafeCode()">📋 Скопіювати Сейф-код</button>
+    <hr style="border:none;border-top:1px solid var(--gold-light);margin:14px 0;">
+    <label class="field-lbl">Відновити прогрес із Сейф-коду:
+      <input type="text" id="safeRestoreInput" placeholder="DB-...">
+    </label>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="btn btn-primary btn-sm" onclick="restoreFromSafeCode()">Відновити</button>
+      <button class="btn btn-outline btn-sm" onclick="closeSafeModal()">Закрити</button>
+    </div>
+    <div class="feedback" id="safeFeedback"></div>
+  </div>
+</div>
+
+<!-- RANK CELEBRATION MODAL -->
+<div class="modal-backdrop" id="rankModal" onclick="if(event.target===this) closeRankModal()">
+  <div class="modal-box" style="text-align:center;">
+    <div style="font-size:2.3rem;">⚙️🏅</div>
+    <h3 id="rankModalTitle">Шестерню Епізоду 4 відкрито!</h3>
+    <p id="rankModalBody" style="font-size:0.92rem;"></p>
+    <div style="font-size:0.82rem;color:var(--muted);">Твій оновлений Сейф-код перенесення:</div>
+    <div class="code-pill" id="rankModalSafe"></div>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap;">
+      <button class="btn btn-gold btn-sm" onclick="copySafeCode()">📋 Скопіювати код</button>
+      <button class="btn btn-primary btn-sm" onclick="closeRankModal()">Чудово!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'zs_tom3_master_ledger';
+  const GEAR_VALUES = [75, 80, 117, 133, 153, 170, 150];
+  const RANKS = [
+    'Новачок Гільдії',
+    'Рівень 1 · Учень / Учениця Гільдії',
+    'Рівень 2 · Молодший Аудитор',
+    'Рівень 3 · Аудитор-Аналітик',
+    'Рівень 4 · Аудитор-Детектив',
+    'Рівень 5 · Старший Аудитор',
+    'Рівень 6 · Головний Аудитор',
+    'Рівень 7 · Майстер-Аудитор'
+  ];
+
+  // Starting state from Episode 3 (117 = 117)
+  function getInitialBalance() {
+    return {
+      cash: 10,
+      inventory: 5,
+      equipment: 30,
+      deposit: 72,
+      capital: 50,
+      profit: 67,
+      debt: 0
+    };
+  }
+
+  let bal = getInitialBalance();
+  let mode = 'junior';
+  let detView = 0;
+  let juniorStep = 0; // 0..4
+  let proSolved = [false, false, false, false, false];
+  let activeProCase = 0;
+  let ep4UnlockedNow = false;
+
+  let master = loadMaster();
+
+  function loadMaster() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (!parsed.guild) parsed.guild = { auditorCode: '', gearsMask: 0 };
+        if (!parsed.balances) parsed.balances = {};
+        let mask = typeof parsed.guild.gearsMask === 'number' ? parsed.guild.gearsMask : 0;
+        if (parsed.ep1 && parsed.ep1.codeNumber === 75) mask |= (1 << 0);
+        if (parsed.ep2 && parsed.ep2.codeNumber === 80) mask |= (1 << 1);
+        if (parsed.ep3 && parsed.ep3.codeNumber === 117) mask |= (1 << 2);
+        if (parsed.ep4 && parsed.ep4.codeNumber === 133) mask |= (1 << 3);
+        if (parsed.ep5 && parsed.ep5.codeNumber === 153) mask |= (1 << 4);
+        if (parsed.ep6 && parsed.ep6.codeNumber === 170) mask |= (1 << 5);
+        if (parsed.ep7 && parsed.ep7.codeNumber === 150) mask |= (1 << 6);
+        parsed.guild.gearsMask = mask;
+        return parsed;
+      }
+    } catch (e) {}
+    return { guild: { auditorCode: '', gearsMask: 0 }, balances: {} };
+  }
+
+  function saveMaster() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(master)); } catch (e) {}
+  }
+
+  // Safe-Code: DB-HEX-B64-CHK (% 256, 2-char hex — 100% synced with kazka1-3)
+  function utf8ToB64Url(str) {
+    const bytes = new TextEncoder().encode(str || '');
+    let bin = '';
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') || '0';
+  }
+
+  function b64UrlToUtf8(b64) {
+    if (!b64 || b64 === '0') return '';
+    let s = b64.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    const bin = atob(s);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function computeChk(payload) {
+    let sum = 17;
+    for (let i = 0; i < payload.length; i++) {
+      sum = (sum * 31 + payload.charCodeAt(i)) % 256;
+    }
+    return sum.toString(16).toUpperCase().padStart(2, '0');
+  }
+
+  function generateSafeCode() {
+    const mask = (master.guild.gearsMask || 0) & 127;
+    const hex = mask.toString(16).toUpperCase().padStart(2, '0');
+    const b64 = utf8ToB64Url(master.guild.auditorCode || '');
+    const body = hex + '-' + b64;
+    return 'DB-' + body + '-' + computeChk(body);
+  }
+
+  function parseSafeCode(code) {
+    const clean = (code || '').trim();
+    const parts = clean.split('-');
+    if (parts.length < 4 || parts[0].toUpperCase() !== 'DB') return null;
+    const hex = parts[1].toUpperCase();
+    const chk = parts[parts.length - 1].toUpperCase();
+    const b64 = parts.slice(2, parts.length - 1).join('-');
+    if (!/^[0-9A-F]{2}$/.test(hex)) return null;
+    if (computeChk(hex + '-' + b64) !== chk) return null;
+    try {
+      const mask = parseInt(hex, 16) & 127;
+      const auditorCode = b64UrlToUtf8(b64);
+      return { mask, auditorCode };
+    } catch (e) { return null; }
+  }
+
+  function getHighestRankIndex(mask) {
+    let highest = 0;
+    for (let i = 0; i < 7; i++) {
+      if (mask & (1 << i)) highest = i + 1;
+    }
+    return highest;
+  }
+
+  // Pro Dt/Kt cases (ZERO spoilers of 133!)
+  const PRO_CASES = [
+    {
+      title: 'Кейс 1 · Кредит +40',
+      desc: 'Після відмови від «0%» пастки Ворони пекарня отримала чесний кредит Дубового Банку 40 золотих під 10% річних на картку-жетон.',
+      dt: 'cash', kt: 'debt', amt: 40,
+      apply: () => { bal.cash += 40; bal.debt += 40; },
+      note: 'Проведено в Реєстрі: Дт Картка-жетон 40 / Кт Кредит банку 40.'
+    },
+    {
+      title: 'Кейс 2 · Обладнання 40',
+      desc: 'Пекарня оплатила з картки-жетона нову скляну вітрину й тістомішалку Бобра Гната вартістю 40 золотих.',
+      dt: 'equipment', kt: 'cash', amt: 40,
+      apply: () => { bal.equipment += 40; bal.cash -= 40; },
+      note: 'Обмін активів: Обладнання зросло з 30 до 70 золотих (Дт Обладнання 40 / Кт Картка-жетон 40).'
+    },
+    {
+      title: 'Кейс 3 · Відсотки +22',
+      desc: 'Борсук переказав 22 золоті накопичених відсотків із депозиту на картку-жетон (тіло вкладу 50 золотих лишається працювати далі).',
+      dt: 'cash', kt: 'deposit', amt: 22,
+      apply: () => { bal.cash += 22; bal.deposit -= 22; },
+      note: 'Кошти на картці зросли до 32 золотих, а депозит 50 золотих працює далі як надійна основа й гарантія.'
+    },
+    {
+      title: 'Кейс 4 · Сплата 10% (−4)',
+      desc: 'Надійшов час сплатити чесні річні відсотки Дубовому Банку (10% від 40 = 4 золоті) із картки-жетона. Зменш прибуток на суму витрат за відсотками.',
+      dt: 'profit', kt: 'cash', amt: 4,
+      apply: () => { bal.profit -= 4; bal.cash -= 4; },
+      note: 'Витрати на відсотки зменшили прибуток із 67 до 63 золотих (Дт Витрати / Прибуток 4 / Кт Картка-жетон 4).'
+    },
+    {
+      title: 'Кейс 5 · Повернення −20',
+      desc: 'Борсук достроково повертає половину тіла кредиту Дубовому Банку (20 золотих) із картки-жетона.',
+      dt: 'debt', kt: 'cash', amt: 20,
+      apply: () => { bal.debt -= 20; bal.cash -= 20; },
+      note: 'Блискуче! Борг скоротився вдвічі (до 20), а баланс Епізоду 4 ідеально зійшовся!'
+    }
+  ];
+
+  const ACCOUNTS = [
+    { id: 'cash', name: 'Каса / Картка-жетон' },
+    { id: 'inventory', name: 'Запаси (борошно)' },
+    { id: 'equipment', name: 'Обладнання (піч, вітрина, тістомішалка)' },
+    { id: 'deposit', name: 'Депозит у Дубовому Банку' },
+    { id: 'capital', name: 'Власний капітал' },
+    { id: 'profit', name: 'Прибуток (Витрати / Дохід)' },
+    { id: 'debt', name: 'Кредит Дубового Банку' }
+  ];
+
+  // Visual SVG: Crow vs Oak Bank vs Margin
+  window.setDetView = function(v) {
+    detView = v;
+    [0, 1, 2].forEach(i => document.getElementById('detView' + i).classList.toggle('active', i === v));
+    renderDetSvg();
+  };
+
+  function renderDetSvg() {
+    const svg = document.getElementById('detSvg');
+    const hint = document.getElementById('detHint');
+    if (detView === 0) {
+      svg.innerHTML = `
+        <rect x="40" y="26" width="250" height="180" rx="14" fill="#FFF4F2" stroke="#C9736B" stroke-width="2.5"/>
+        <text x="165" y="56" text-anchor="middle" font-size="14" font-weight="800" fill="#A63A3A">🐦 Стенд Ворони</text>
+        <text x="165" y="106" text-anchor="middle" font-size="38" font-weight="900" fill="#A63A3A">0%</text>
+        <text x="165" y="136" text-anchor="middle" font-size="12.5" font-weight="700" fill="#6A5D4D">«Бери 40 — віддавай 40!»</text>
+        <text x="165" y="182" text-anchor="middle" font-size="9" fill="#9A8C7A">*дрібний шрифт унизу аркуша...</text>
+
+        <rect x="350" y="26" width="250" height="180" rx="14" fill="#EFF7F3" stroke="#1E4D3B" stroke-width="2.5"/>
+        <text x="475" y="56" text-anchor="middle" font-size="14" font-weight="800" fill="#1E4D3B">🦉 Дубовий Банк</text>
+        <text x="475" y="106" text-anchor="middle" font-size="38" font-weight="900" fill="#1E4D3B">10%</text>
+        <text x="475" y="136" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2A241B">Кредит 40 з. · Відсотки 4 з.</text>
+        <text x="475" y="168" text-anchor="middle" font-size="12" font-weight="700" fill="#1E6B47">Комісії: 0 золотих ✓</text>
+      `;
+      hint.innerHTML = '<strong>Спочатку дія:</strong> на вивісці «0%» Ворони виглядає привабливіше за «10%» Дубового Банку. Натисни кнопку <strong>«2. Прикласти Золоте Скельце»</strong>, щоб перевірити дрібний шрифт!';
+    } else if (detView === 1) {
+      svg.innerHTML = `
+        <text x="175" y="22" text-anchor="middle" font-size="14" font-weight="800" fill="#A63A3A">🐦 Пастка Ворони: 12 золотих (30%!)</text>
+        <rect x="115" y="38" width="120" height="150" rx="10" fill="#fff" stroke="#C9736B" stroke-width="2"/>
+        <rect x="120" y="142" width="110" height="42" rx="4" fill="#D9746B"/>
+        <text x="175" y="167" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">Картка: +4 з.</text>
+        <rect x="120" y="96" width="110" height="42" rx="4" fill="#C4534A"/>
+        <text x="175" y="121" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">Переказ: +4 з.</text>
+        <rect x="120" y="50" width="110" height="42" rx="4" fill="#A63A3A"/>
+        <text x="175" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">Договір: +4 з.</text>
+        <text x="175" y="212" text-anchor="middle" font-size="13.5" font-weight="800" fill="#A63A3A">Переплата: 12 з. (30% річних)</text>
+
+        <text x="465" y="22" text-anchor="middle" font-size="14" font-weight="800" fill="#1E4D3B">🦉 Дубовий Банк: 4 золоті (10%)</text>
+        <rect x="405" y="38" width="120" height="150" rx="10" fill="#fff" stroke="#1E4D3B" stroke-width="2"/>
+        <rect x="410" y="142" width="110" height="42" rx="4" fill="#2D6E55"/>
+        <text x="465" y="167" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">Чесні 10%: +4 з.</text>
+        <text x="465" y="98" text-anchor="middle" font-size="12" font-weight="700" fill="#1E6B47">0 прихованих</text>
+        <text x="465" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#1E6B47">комісій ✓</text>
+        <text x="465" y="212" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1E4D3B">Переплата: 4 з. (економія 8 з.!)</text>
+
+        <circle cx="320" cy="115" r="34" fill="#FAF2DE" stroke="#C99A4B" stroke-width="2"/>
+        <text x="320" y="111" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6A5D4D">Економія</text>
+        <text x="320" y="129" text-anchor="middle" font-size="15" font-weight="800" fill="#1E6B47">+8 з.</text>
+      `;
+      hint.innerHTML = '<strong>Ось і терміни — приховані комісії та реальна ставка!</strong> Три купки по 4 зірочки-монетки (4 + 4 + 4 = 12 золотих) перетворюють «0%» на <strong>30% річних</strong> (12 ÷ 40). Чесний кредит Дубового Банку заощаджує 8 золотих!';
+    } else {
+      svg.innerHTML = `
+        <rect x="30" y="55" width="165" height="115" rx="12" fill="#EFF7F3" stroke="#1E4D3B" stroke-width="2"/>
+        <text x="112" y="88" text-anchor="middle" font-size="13" font-weight="800" fill="#1E4D3B">Вкладники</text>
+        <text x="112" y="118" text-anchor="middle" font-size="24" font-weight="900" fill="#2D6E55">6%</text>
+        <text x="112" y="146" text-anchor="middle" font-size="11.5" fill="#6A5D4D">Ставка за вкладами</text>
+
+        <rect x="235" y="40" width="170" height="145" rx="14" fill="#FAF2DE" stroke="#C99A4B" stroke-width="2.5"/>
+        <text x="320" y="72" text-anchor="middle" font-size="13.5" font-weight="800" fill="#8E6723">🦉 Дубовий Банк</text>
+        <text x="320" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#6A5D4D">Банківська маржа</text>
+        <text x="320" y="138" text-anchor="middle" font-size="26" font-weight="900" fill="#1E4D3B">4 в.п.</text>
+        <text x="320" y="164" text-anchor="middle" font-size="11" fill="#6A5D4D">(10% − 6% = 4%)</text>
+
+        <rect x="445" y="55" width="165" height="115" rx="12" fill="#EDF3F8" stroke="#244C6B" stroke-width="2"/>
+        <text x="527" y="88" text-anchor="middle" font-size="13" font-weight="800" fill="#244C6B">Підприємці</text>
+        <text x="527" y="118" text-anchor="middle" font-size="24" font-weight="900" fill="#1A3A4A">10%</text>
+        <text x="527" y="146" text-anchor="middle" font-size="11.5" fill="#6A5D4D">Ставка за кредитами</text>
+
+        <line x1="197" y1="112" x2="232" y2="112" stroke="#C99A4B" stroke-width="3"/>
+        <line x1="408" y1="112" x2="443" y2="112" stroke="#C99A4B" stroke-width="3"/>
+      `;
+      hint.innerHTML = '<strong>Таємниця Дубового Банку — банківська маржа:</strong> банк приймає стандартні вклади під 6%, видає чесні кредити під 10%, а різницю (4 відсоткові пункти) спрямовує на роботу Скарбниці, охорону та Реєстр Золотого Сувою без жодних прихованих доплат!';
+    }
+  }
+
+  // Junior Events
+  window.doJuniorEvent = function(step) {
+    if (step === 1 && juniorStep === 0) {
+      bal.cash += 40; bal.debt += 40; juniorStep = 1;
+      markDone(1, 2);
+      document.getElementById('registryStatus').textContent = 'Кредит +40 золотих завірено шифром-печаткою у Реєстрі Золотого Сувою (ставка 10%, комісії 0).';
+      document.getElementById('juniorActionHint').textContent = 'На картці-жетоні вже 50 золотих! Тепер купуємо нову скляну вітрину й тістомішалку за 40 золотих.';
+    } else if (step === 2 && juniorStep === 1) {
+      bal.cash -= 40; bal.equipment += 40; juniorStep = 2;
+      markDone(2, 3);
+      document.getElementById('registryStatus').textContent = 'Обладнання пекарні зросло з 30 до 70 золотих! На картці залишилося 10 золотих.';
+      document.getElementById('juniorActionHint').textContent = 'Чудово! Тепер знімемо 22 золоті накопичених відсотків із депозиту (а 50 золотих вкладу лишаться працювати далі).';
+    } else if (step === 3 && juniorStep === 2) {
+      bal.deposit -= 22; bal.cash += 22; juniorStep = 3;
+      markDone(3, 4);
+      document.getElementById('registryStatus').textContent = 'Переказ +22 золотих відсотків виконано! На картці-жетоні 32 золоті, на депозиті — 50 золотих.';
+      document.getElementById('juniorActionHint').textContent = 'Останній крок: сплати чесні 4 золоті відсотків і достроково поверни половину кредиту (20 золотих)!';
+    } else if (step === 4 && juniorStep === 3) {
+      bal.cash -= 24; bal.profit -= 4; bal.debt -= 20; juniorStep = 4;
+      markDone(4, null);
+      document.getElementById('registryStatus').textContent = 'Відсотки сплачено (−4), половину кредиту повернуто (−20). Аудит Епізоду 4 успішно завершено!';
+      document.getElementById('juniorActionHint').textContent = 'Ідеальна рівність! Пекарня оновила обладнання, зберегла депозит 50 золотих і уникла прихованих комісій.';
+    }
+    updateAllUI();
+  };
+
+  function markDone(cur, next) {
+    document.getElementById('evRow' + cur).classList.add('done');
+    const btn = document.getElementById('evBtn' + cur);
+    btn.disabled = true;
+    btn.textContent = '✓ Проведено';
+    if (next) document.getElementById('evBtn' + next).disabled = false;
+  }
+
+  window.runCrowExperiment = function() {
+    setDetView(1);
+    const h = document.getElementById('juniorActionHint');
+    h.className = 'hint-box warn';
+    h.innerHTML = '<strong>🐦 Експеримент Єнота Семена:</strong> якби Борсук підписав «0%» Ворони, то віддав би <strong>12 золотих</strong> (4 + 4 + 4), і Прибуток зменшився б до 55 замість 63! Дубовий Банк заощадив пекарні <strong>8 золотих</strong>.';
+  };
+
+  // Pro Dt/Kt Constructor
+  function renderProCaseTabs() {
+    const wrap = document.getElementById('proCaseTabs');
+    wrap.innerHTML = PRO_CASES.map((c, idx) => `
+      <button class="case-chip ${idx === activeProCase ? 'active' : ''} ${proSolved[idx] ? 'solved' : ''}"
+        onclick="selectProCase(${idx})">${proSolved[idx] ? '✓ ' : ''}${c.title}</button>
+    `).join('');
+
+    const c = PRO_CASES[activeProCase];
+    document.getElementById('proCaseDesc').textContent = c.desc;
+    const accOpts = ACCOUNTS.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+
+    const form = document.getElementById('proEntryForm');
+    if (proSolved[activeProCase]) {
+      form.innerHTML = `<div class="hint-box" style="margin:0;">✓ Цей кейс уже проведено у Реєстрі Золотого Сувою.</div>`;
+    } else {
+      form.innerHTML = `
+        <div class="form-row">
+          <label class="field-lbl">Дебет (Дт)
+            <select id="proDt">${accOpts}</select>
+          </label>
+          <label class="field-lbl">Кредит (Кт)
+            <select id="proKt">${accOpts}</select>
+          </label>
+          <label class="field-lbl">Сума (золоті)
+            <input type="number" id="proAmt" placeholder="0">
+          </label>
+        </div>
+      `;
+    }
+    document.getElementById('proFeedback').textContent = '';
+  }
+
+  window.selectProCase = function(idx) {
+    activeProCase = idx;
+    renderProCaseTabs();
+  };
+
+  window.checkProCase = function() {
+    const c = PRO_CASES[activeProCase];
+    const fb = document.getElementById('proFeedback');
+    if (proSolved[activeProCase]) return;
+    if (activeProCase > 0 && !proSolved[activeProCase - 1]) {
+      fb.className = 'feedback err';
+      fb.textContent = 'Спочатку проведи попередній кейс по черзі, щоб зберегти хронологію Реєстру.';
+      return;
+    }
+    const dt = document.getElementById('proDt').value;
+    const kt = document.getElementById('proKt').value;
+    const amt = Number(document.getElementById('proAmt').value);
+    if (dt === c.dt && kt === c.kt && amt === c.amt) {
+      c.apply();
+      proSolved[activeProCase] = true;
+      fb.className = 'feedback ok';
+      fb.textContent = '✓ ' + c.note;
+      document.getElementById('registryStatus').textContent = c.note;
+      if (activeProCase < PRO_CASES.length - 1) activeProCase++;
+      renderProCaseTabs();
+      updateAllUI();
+    } else {
+      fb.className = 'feedback err';
+      fb.textContent = 'Перевір рахунки та суму! Пам’ятай: актив зростає по Дт, зобов’язання зростає по Кт і зменшується по Дт, а витрати зменшують прибуток по Дт.';
+    }
+  };
+
+  window.resetEp4 = function() {
+    bal = getInitialBalance();
+    juniorStep = 0;
+    proSolved = [false, false, false, false, false];
+    activeProCase = 0;
+    ep4UnlockedNow = false;
+    const labels = ['Оформити кредит', 'Придбати обладнання', 'Переказати відсотки', 'Сплатити й закрити етап'];
+    [1, 2, 3, 4].forEach((i, idx) => {
+      document.getElementById('evRow' + i).classList.remove('done');
+      const b = document.getElementById('evBtn' + i);
+      b.disabled = (i !== 1);
+      b.textContent = labels[idx];
+    });
+    const h = document.getElementById('juniorActionHint');
+    h.className = 'hint-box';
+    h.textContent = 'Порада Софійки: спершу приклади Золоте Скельце на графіку вище, а потім проведи 4 чесні кроки в Реєстрі Золотого Сувою!';
+    document.getElementById('registryStatus').textContent = 'Стартове сальдо перенесено з Епізоду 3 (117 = 117). Обираємо чесний кредит для нової вітрини й тістомішалки!';
+    renderProCaseTabs();
+    updateAllUI();
+  };
+
+  // Workbook: Real Rate Detector + Margin
+  window.setWbPreset = function(loan, nom, one, yr) {
+    document.getElementById('wbLoan').value = loan;
+    document.getElementById('wbNomRate').value = nom;
+    document.getElementById('wbOneFee').value = one;
+    document.getElementById('wbYearFee').value = yr;
+    renderWorkbook();
+  };
+
+  window.renderWorkbook = function() {
+    const loan = Math.max(1, Number(document.getElementById('wbLoan').value) || 40);
+    const nomRate = Math.max(0, Number(document.getElementById('wbNomRate').value) || 0);
+    const oneFee = Math.max(0, Number(document.getElementById('wbOneFee').value) || 0);
+    const yearFee = Math.max(0, Number(document.getElementById('wbYearFee').value) || 0);
+
+    const nomGold = loan * (nomRate / 100);
+    const hiddenFees = oneFee + yearFee;
+    const totalOver = nomGold + hiddenFees;
+    const effRate = (totalOver / loan) * 100;
+
+    document.getElementById('wbNomGold').textContent = nomGold.toFixed(2) + ' з.';
+    document.getElementById('wbTotalOver').textContent = totalOver.toFixed(2) + ' з.';
+    document.getElementById('wbEffRate').textContent = effRate.toFixed(1) + '%';
+
+    const verdict = document.getElementById('wbVerdictBox');
+    if (hiddenFees > 0) {
+      verdict.className = 'hint-box warn';
+      verdict.innerHTML = `<strong>🔍 Детектор виявив приховані комісії (+${hiddenFees.toFixed(2)} з.)!</strong> Хоча на вивісці вказано <strong>${nomRate}%</strong>, реальна (ефективна) ставка становить <strong>${effRate.toFixed(1)}%</strong> річних (усього до повернення: <strong>${(loan + totalOver).toFixed(2)} золотих</strong>).`;
+    } else {
+      verdict.className = 'hint-box';
+      verdict.innerHTML = `<strong>✅ Прозора угода без прихованих комісій!</strong> Реальна ставка точно збігається з номінальною (<strong>${effRate.toFixed(1)}%</strong>), а повна сума повернення становить <strong>${(loan + totalOver).toFixed(2)} золотих</strong>.`;
+    }
+
+    // SVG Horizontal Bar Comparison
+    const maxRate = Math.max(10, effRate, nomRate) * 1.15;
+    const barMaxW = 390;
+    const wNom = (nomRate / maxRate) * barMaxW;
+    const wEff = (effRate / maxRate) * barMaxW;
+    const wFeePart = Math.max(0, wEff - wNom);
+
+    document.getElementById('wbSvg').innerHTML = `
+      <text x="20" y="55" font-size="13" font-weight="700" fill="#2A241B">Рекламна ставка</text>
+      <rect x="175" y="34" width="${Math.max(4, wNom)}" height="32" rx="6" fill="#2D6E55"/>
+      <text x="${185 + Math.max(4, wNom)}" y="55" font-size="13" font-weight="800" fill="#1E4D3B">${nomRate.toFixed(1)}%</text>
+
+      <text x="20" y="122" font-size="13" font-weight="700" fill="#2A241B">Реальна ставка</text>
+      <rect x="175" y="101" width="${Math.max(0, wNom)}" height="32" rx="6" fill="#2D6E55"/>
+      ${wFeePart > 0 ? `<rect x="${175 + wNom}" y="101" width="${wFeePart}" height="32" rx="6" fill="#C4534A"/>` : ''}
+      <text x="${185 + Math.max(4, wEff)}" y="122" font-size="13" font-weight="800" fill="${hiddenFees > 0 ? '#A63A3A' : '#1E4D3B'}">${effRate.toFixed(1)}%</text>
+
+      <rect x="175" y="158" width="12" height="12" rx="2" fill="#2D6E55"/>
+      <text x="193" y="168" font-size="11.5" font-weight="600" fill="#2A241B">Відсотки за договором</text>
+      <rect x="360" y="158" width="12" height="12" rx="2" fill="#C4534A"/>
+      <text x="378" y="168" font-size="11.5" font-weight="600" fill="#2A241B">Приховані комісії (+${hiddenFees.toFixed(1)} з.)</text>
+    `;
+  };
+
+  window.renderMargin = function() {
+    const dep = Math.max(0, Number(document.getElementById('bmDepRate').value) || 0);
+    const cred = Math.max(0, Number(document.getElementById('bmCredRate').value) || 0);
+    const vol = Math.max(0, Number(document.getElementById('bmVolume').value) || 0);
+    const spread = cred - dep;
+    const inc = vol * (spread / 100);
+    document.getElementById('bmSpread').textContent = spread.toFixed(1) + ' в.п.';
+    document.getElementById('bmIncome').textContent = inc.toFixed(2) + ' з.';
+  };
+
+  // Detective Quizzes
+  window.checkJuniorQuiz = function(num, btn, isCorrect) {
+    const parent = btn.parentElement;
+    Array.from(parent.children).forEach(b => b.classList.remove('correct', 'wrong'));
+    const fb = document.getElementById('jqFb' + num);
+    if (isCorrect) {
+      btn.classList.add('correct');
+      fb.className = 'feedback ok';
+      const msgs = {
+        1: '✓ Точно! Три купки по 4 золоті: 4 + 4 + 4 = 12 золотих переплати.',
+        2: '✓ Вірно! 12 − 4 = 8 золотих економії в Дубовому Банку.',
+        3: '✓ Молодець! 40 − 20 = 20 золотих залишилося виплатити банку.'
+      };
+      fb.textContent = msgs[num];
+    } else {
+      btn.classList.add('wrong');
+      fb.className = 'feedback err';
+      fb.textContent = 'Спробуй ще раз! Перевір підрахунок на графіку у першій вкладці.';
+    }
+  };
+
+  window.checkProQuiz = function(num, expected) {
+    const val = Number(document.getElementById('pqIn' + num).value);
+    const fb = document.getElementById('pqFb' + num);
+    if (val === expected) {
+      fb.className = 'feedback ok';
+      const msgs = {
+        1: '✓ Точно! 12 ÷ 40 × 100% = 30% реальної річної ставки.',
+        2: '✓ Вірно! 10% − 6% = 4 відсоткові пункти банківської маржі.',
+        3: '✓ Бездоганно! 5 + 6 + 12 = 23 золоті переплати → 23 ÷ 100 × 100% = 23%!'
+      };
+      fb.textContent = msgs[num];
+    } else {
+      fb.className = 'feedback err';
+      fb.textContent = 'Поки не збігається. Перевір розрахунок у Детекторі реальної ставки на другій вкладці!';
+    }
+  };
+
+  // UI Sync
+  function updateAllUI() {
+    const totalAssets = bal.cash + bal.inventory + bal.equipment + bal.deposit;
+    const totalLiab = bal.capital + bal.profit + bal.debt;
+
+    document.getElementById('dispCash').textContent = bal.cash;
+    document.getElementById('dispDebt').textContent = bal.debt + ' з.';
+    document.getElementById('sumAssets').textContent = totalAssets + ' з.';
+    document.getElementById('sumLiab').textContent = totalLiab + ' з.';
+
+    document.getElementById('tblAssets').innerHTML = `
+      <tr><td>Каса / Картка-жетон</td><td class="num">${bal.cash}</td></tr>
+      <tr><td>Запаси (борошно)</td><td class="num">${bal.inventory}</td></tr>
+      <tr><td>Обладнання (піч, вітрина, тістомішалка)</td><td class="num"><strong>${bal.equipment}</strong></td></tr>
+      <tr><td>Депозит у Дубовому Банку</td><td class="num">${bal.deposit}</td></tr>
+      <tr><th>Разом Активи</th><th class="num">${totalAssets}</th></tr>
+    `;
+    document.getElementById('tblLiab').innerHTML = `
+      <tr><td>Власний капітал</td><td class="num">${bal.capital}</td></tr>
+      <tr><td>Прибуток</td><td class="num">${bal.profit}</td></tr>
+      <tr><td>Кредит Дубового Банку</td><td class="num"><strong>${bal.debt}</strong></td></tr>
+      <tr><th>Разом Пасиви</th><th class="num">${totalLiab}</th></tr>
+    `;
+
+    // Pro Analytics
+    const eqShare = totalAssets > 0 ? (((bal.capital + bal.profit) / totalAssets) * 100).toFixed(1) : '0.0';
+    const debtShare = totalAssets > 0 ? ((bal.debt / totalAssets) * 100).toFixed(1) : '0.0';
+    document.getElementById('anEquityShare').textContent = eqShare + '%';
+    document.getElementById('anDebtShare').textContent = debtShare + '%';
+    document.getElementById('anDepCov').textContent = bal.debt > 0 ? ((bal.deposit / bal.debt).toFixed(2) + 'x') : 'Без боргу';
+
+    // Guild UI
+    const mask = master.guild.gearsMask || 0;
+    const rankIdx = getHighestRankIndex(mask);
+    const rankText = RANKS[rankIdx];
+    document.getElementById('rankBadge').textContent = '⭐ ' + rankText;
+    document.getElementById('certRank').textContent = rankText;
+    document.getElementById('certCode').textContent = master.guild.auditorCode || 'Не вказано';
+    document.getElementById('auditorInput').value = master.guild.auditorCode || '';
+
+    const safeCode = generateSafeCode();
+    document.getElementById('certSafeCode').textContent = safeCode;
+    document.getElementById('modalSafeCode').textContent = safeCode;
+    document.getElementById('rankModalSafe').textContent = safeCode;
+
+    let gearsHtml = '';
+    let codeParts = [];
+    for (let i = 0; i < 7; i++) {
+      const unlocked = !!(mask & (1 << i));
+      const val = unlocked ? GEAR_VALUES[i] : '🔒';
+      codeParts.push(val);
+      gearsHtml += `
+        <div class="gear-cell ${unlocked ? 'unlocked' : ''}">
+          <div class="gear-ep">Еп. ${i + 1}</div>
+          <div class="gear-num">${val}</div>
+        </div>
+      `;
+      const rmEl = document.getElementById('rmStat' + (i + 1));
+      if (rmEl) rmEl.textContent = unlocked ? ('⚙️ ' + GEAR_VALUES[i]) : '🔒';
+    }
+    document.getElementById('gearsGrid').innerHTML = gearsHtml;
+    document.getElementById('roadmapCodeSpan').textContent = codeParts.join(' · ');
+
+    // Check Ep 4 Completion (133 = 133: Cash 8, Inv 5, Equip 70, Dep 50 | Cap 50, Prof 63, Debt 20)
+    if (totalAssets === GEAR_VALUES[3] && totalLiab === GEAR_VALUES[3] && bal.equipment === 70 && bal.deposit === 50 && bal.debt === 20) {
+      const wasUnlocked = !!(master.guild.gearsMask & (1 << 3));
+      master.guild.gearsMask = (master.guild.gearsMask || 0) | (1 << 3);
+      master.balances = master.balances || {};
+      master.balances.ep4 = { ...bal, total: totalAssets };
+      master.ep4 = {
+        leftTotal: totalAssets,
+        rightTotal: totalLiab,
+        balanced: true,
+        cash: bal.cash,
+        inv: bal.inventory,
+        equip: bal.equipment,
+        deposit: bal.deposit,
+        capital: bal.capital,
+        profit: bal.profit,
+        debt: bal.debt,
+        codeNumber: GEAR_VALUES[3],
+        updatedAt: new Date().toISOString()
+      };
+      saveMaster();
+
+      const banner = document.getElementById('finishBanner');
+      document.getElementById('finishBannerTitle').textContent = '🎉 Шестерню Епізоду 4 відкрито! Код шестерні: ' + totalAssets;
+      document.getElementById('finishBannerText').textContent =
+        'Баланс зійшовся (' + totalAssets + ' = ' + totalLiab + '), приховані комісії викрито, а чесний кредит допоміг оновити пекарню! Твоє звання: ' + RANKS[4] + '.';
+      banner.classList.add('show');
+
+      if (!ep4UnlockedNow) {
+        ep4UnlockedNow = true;
+        if (!wasUnlocked) {
+          setTimeout(() => {
+            updateAllUI();
+            openRankModal();
+          }, 150);
+        }
+      }
+    } else {
+      document.getElementById('finishBanner').classList.remove('show');
+    }
+  }
+
+  // Mode, Tabs, Modals
+  window.setMode = function(m) {
+    mode = m;
+    document.body.classList.toggle('mode-pro', m === 'pro');
+    document.getElementById('btnJunior').classList.toggle('active', m === 'junior');
+    document.getElementById('btnPro').classList.toggle('active', m === 'pro');
+  };
+
+  window.switchTab = function(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  };
+
+  window.saveAuditorCode = function(val) {
+    master.guild.auditorCode = val.trim();
+    saveMaster();
+    updateAllUI();
+  };
+
+  window.openSafeModal = function() {
+    document.getElementById('safeFeedback').textContent = '';
+    document.getElementById('safeRestoreInput').value = '';
+    document.getElementById('safeModal').classList.add('open');
+  };
+  window.closeSafeModal = function() {
+    document.getElementById('safeModal').classList.remove('open');
+  };
+
+  window.copySafeCode = function() {
+    const code = generateSafeCode();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).catch(() => {});
+    }
+    const fb = document.getElementById('safeFeedback');
+    if (fb) {
+      fb.className = 'feedback ok';
+      fb.textContent = '✓ Сейф-код скопійовано: ' + code;
+    }
+  };
+
+  window.restoreFromSafeCode = function() {
+    const inp = document.getElementById('safeRestoreInput').value;
+    const parsed = parseSafeCode(inp);
+    const fb = document.getElementById('safeFeedback');
+    if (!parsed) {
+      fb.className = 'feedback err';
+      fb.textContent = 'Код не пройшов перевірку контрольної суми. Перевір усі символи формату DB-XX-...-XX.';
+      return;
+    }
+    master.guild.gearsMask = (master.guild.gearsMask || 0) | parsed.mask;
+    if (parsed.auditorCode) master.guild.auditorCode = parsed.auditorCode;
+    saveMaster();
+    updateAllUI();
+    fb.className = 'feedback ok';
+    fb.textContent = '✓ Прогрес Гільдії успішно відновлено!';
+  };
+
+  window.openRankModal = function() {
+    document.getElementById('rankModalTitle').textContent = '⚙️ Шестерню Епізоду 4 відкрито: ' + GEAR_VALUES[3] + '!';
+    document.getElementById('rankModalBody').innerHTML =
+      '<div style="display:inline-block;background:var(--accent);color:#fff;padding:5px 14px;border-radius:999px;font-weight:700;margin:6px 0;">⭐ ' + RANKS[4] + '</div><br>' +
+      'Вміння Гільдії: <em>Розпізнає хитрощі в угодах і знаходить приховані доплати.</em>';
+    document.getElementById('rankModal').classList.add('open');
+  };
+  window.closeRankModal = function() {
+    document.getElementById('rankModal').classList.remove('open');
+  };
+
+  // Init
+  renderDetSvg();
+  renderProCaseTabs();
+  renderWorkbook();
+  renderMargin();
+  updateAllUI();
+})();
+</script>
+</body>
+</html>
