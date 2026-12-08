@@ -1365,7 +1365,7 @@
 
         <button class="op-btn" onclick="applyOp('payDebt')">
           <span class="op-title">5. Повернути борг Потапу (−10)</span>
-          <span class="op-desc">Віддали 10 із каси — і борг зменшився на 10. Фініш: 75 = 75!</span>
+          <span class="op-desc">Віддали 10 із каси — і борг зменшився на 10. Перевір, яке число відкриє першу шестерню!</span>
         </button>
 
         <button class="op-btn crow-btn" onclick="applyOp('crow')">
@@ -1801,7 +1801,7 @@
 
     <div class="carryover-box">
       <h3>📊 Поточне сальдо пекарні → Старт Епізоду 2</h3>
-      <p style="margin:0 0 10px; font-size:13px; color:#5A4B38;">Цифри оновлюються автоматично з твоїх проводок на вкладці «Терези Балансу». Еталонний фініш Епізоду 1: <strong>75 = 75</strong> (перше число Коду Скарбниці Мудрої Сови!).</p>
+      <p style="margin:0 0 10px; font-size:13px; color:#5A4B38;">Цифри оновлюються автоматично з твоїх проводок на вкладці «Терези Балансу». Проведи всі 5 подій без помилок Ворони, щоб відкрити перше число Коду Скарбниці Мудрої Сови!</p>
       <div class="carry-grid">
         <div class="carry-item"><span class="lbl">Каса</span><span class="num" id="coCash">0</span></div>
         <div class="carry-item"><span class="lbl">Запаси</span><span class="num" id="coInv">0</span></div>
@@ -1884,7 +1884,7 @@
         <div class="road-num">7</div>
         <div>
           <div class="road-title">Епізод 7 · Код Скарбниці Мудрої Сови (фінал Тому 3)</div>
-          <div class="road-desc">Фінальний річний аудит, 3 фінансові коефіцієнти, введення Коду Скарбниці та місток до Тому 4.</div>
+          <div class="road-desc">Фінальний річний аудит, 3 фінансові коефіцієнти, введення 7 чисел Коду Скарбниці (<span id="roadmapCodeSpan">🔒 · 🔒 · 🔒 · 🔒 · 🔒 · 🔒 · 🔒</span>) та іменний диплом «Майстер-Аудитор Дубового Банку».</div>
         </div>
       </div>
     </div>
@@ -2063,7 +2063,7 @@
       short: 'Кейс 5 · Борг',
       steps: [
         {
-          text: '<strong>Кейс 5:</strong> Борсук повернув частину боргу Ведмедю Потапу — <strong>10 золотих</strong> із каси. Після цієї проводки баланс Епізоду 1 має скласти 75 = 75!',
+          text: '<strong>Кейс 5:</strong> Борсук повернув частину боргу Ведмедю Потапу — <strong>10 золотих</strong> із каси. Проведи фінальну дію й відкрий першу шестерню!',
           dt: 'debt', kt: 'cash', sum: 10,
           hint: 'Борг постачальнику зменшується (Дебет Борг постачальнику), а готівка в касі зменшується (Кредит Каса).',
           apply: () => { state.debt -= 10; state.cash -= 10; },
@@ -3125,6 +3125,11 @@
           <span class="g-num">${on ? r.code : '⚙️'}</span>
         </div>`;
       }).join('');
+    }
+
+    const rmCode = document.getElementById('roadmapCodeSpan');
+    if (rmCode) {
+      rmCode.textContent = GUILD_RANKS.map((r, idx) => (guildState.gearsMask & (1 << idx)) ? r.code : '🔒').join(' · ');
     }
 
     ['safeCodeDisplay', 'modalSafeCodeDisplay', 'gearModalSafeCode'].forEach(id => {
