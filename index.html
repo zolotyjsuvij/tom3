@@ -12,7 +12,7 @@
   }
   * { box-sizing: border-box; }
   body {
-    margin: 0; padding: 14px 12px 44px;
+    margin: 0; padding: 12px 10px 44px;
     background: radial-gradient(circle at top, #FFFDF7 0%, #F4E7C8 100%);
     color: var(--ink); font-family: Georgia, "Times New Roman", serif; line-height: 1.5;
   }
@@ -23,16 +23,25 @@
   }
   header {
     background: linear-gradient(135deg, var(--emerald) 0%, var(--emerald-dark) 100%);
-    color: var(--bg); padding: 22px 18px 18px; text-align: center;
+    color: var(--bg); padding: 20px 16px 18px; text-align: center;
     border-bottom: 3px solid var(--gold);
   }
+  .hero-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 18px; max-width: 820px; margin: 0 auto 14px;
+  }
+  .hero-cover {
+    width: 112px; border-radius: 10px; border: 2px solid var(--gold);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); flex-shrink: 0;
+  }
+  .hero-text { flex: 1 1 280px; text-align: center; }
   .kicker {
     font-family: system-ui, -apple-system, sans-serif; font-size: 11px;
     font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
     color: #E8C987; margin-bottom: 6px;
   }
-  header h1 { margin: 0 0 6px; font-size: clamp(22px, 4.8vw, 30px); color: #FFFDF7; }
-  header p { margin: 0 auto 14px; max-width: 720px; font-size: 14px; color: #DCE9E2; font-style: italic; }
+  header h1 { margin: 0 0 6px; font-size: clamp(21px, 4.8vw, 29px); color: #FFFDF7; }
+  header p { margin: 0 auto; max-width: 620px; font-size: 13.5px; color: #DCE9E2; font-style: italic; }
   .guild-bar {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
     padding: 9px 12px; background: rgba(255, 253, 247, 0.12);
@@ -53,34 +62,83 @@
     font-weight: 700; padding: 6px 12px; border-radius: 9px; cursor: pointer; font-size: 12.5px;
   }
   .safe-btn:hover { background: rgba(201, 154, 75, 0.4); }
-  .content { padding: 18px 18px 24px; }
+  .content { padding: 16px 16px 24px; }
   .progress-strip {
     background: var(--mint); border: 1.5px solid var(--gold); border-radius: 12px;
-    padding: 12px 16px; margin-bottom: 18px; display: flex; flex-wrap: wrap;
+    padding: 12px 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap;
     align-items: center; justify-content: space-between; gap: 10px;
     font-family: system-ui, -apple-system, sans-serif;
   }
   .gears-mini { display: flex; flex-wrap: wrap; gap: 6px; }
   .g-chip {
     padding: 4px 9px; border-radius: 8px; border: 1px dashed var(--gold);
-    background: #FFFDF7; font-size: 12.5px; font-weight: 700; color: var(--muted);
+    background: #FFFDF7; font-size: 12px; font-weight: 700; color: var(--muted);
   }
   .g-chip.on { background: linear-gradient(135deg, #FFF3CC, #E5F6EC); border: 1.5px solid var(--emerald); color: var(--emerald); }
-  .map-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 14px; margin-bottom: 18px; }
+
+  /* Interactive Visual Map */
+  .map-section {
+    margin-bottom: 20px; text-align: center;
+  }
+  .map-hint {
+    font-family: system-ui, sans-serif; font-size: 13px; color: var(--muted);
+    margin: 0 0 10px;
+  }
+  .map-stage {
+    position: relative; width: 100%; max-width: 680px; margin: 0 auto;
+    border: 3px double var(--gold); border-radius: 14px; overflow: hidden;
+    box-shadow: 0 8px 24px rgba(30, 77, 59, 0.16); background: var(--emerald-dark);
+  }
+  .map-stage img {
+    display: block; width: 100%; height: auto;
+  }
+  .map-pin {
+    position: absolute; transform: translate(-50%, -50%);
+    width: 38px; height: 38px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #FFE7A3, #C99A4B);
+    border: 2.5px solid #FFFDF7; color: #1F170A;
+    font-family: system-ui, sans-serif; font-weight: 900; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+    text-decoration: none; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    z-index: 2;
+  }
+  .map-pin:hover, .map-pin:focus {
+    transform: translate(-50%, -50%) scale(1.18);
+    box-shadow: 0 6px 18px rgba(255, 215, 110, 0.8);
+    z-index: 5;
+  }
+  .map-pin.done {
+    background: radial-gradient(circle at 30% 30%, #3A8F68, #1E4D3B);
+    color: #FFFDF7; border-color: #F5D590;
+  }
+  .pin-label {
+    position: absolute; top: 108%; left: 50%; transform: translateX(-50%);
+    background: rgba(19, 51, 38, 0.92); color: #FDF8EC;
+    border: 1px solid var(--gold); border-radius: 6px;
+    padding: 2px 7px; font-size: 11px; font-weight: 700; white-space: nowrap;
+    pointer-events: none; box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+  @media (max-width: 520px) {
+    .map-pin { width: 32px; height: 32px; font-size: 13px; }
+    .pin-label { font-size: 9.5px; padding: 1px 5px; }
+  }
+
+  .map-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 13px; margin-bottom: 18px; }
   .stop-card {
     background: var(--bg); border: 2px solid var(--gold-light); border-radius: 14px;
-    padding: 15px 16px; text-decoration: none; color: inherit; display: flex;
+    padding: 14px 15px; text-decoration: none; color: inherit; display: flex;
     flex-direction: column; justify-content: space-between;
     transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
   }
-  .stop-card:hover { transform: translateY(-3px); border-color: var(--emerald); box-shadow: 0 8px 20px rgba(30, 77, 59, 0.12); }
+  .stop-card:hover { transform: translateY(-2px); border-color: var(--emerald); box-shadow: 0 8px 20px rgba(30, 77, 59, 0.12); }
   .stop-card.done { background: linear-gradient(180deg, #FFFDF7, #ECF7F0); border-color: var(--ok); }
   .stop-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-family: system-ui, sans-serif; }
   .stop-num { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--bronze); }
   .stop-gear { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #F4E9CE; color: var(--muted); }
   .stop-card.done .stop-gear { background: var(--emerald); color: #FFFDF7; }
-  .stop-title { font-size: 17px; font-weight: 700; color: var(--emerald); margin: 0 0 6px; }
-  .stop-desc { font-size: 13.5px; color: var(--muted); margin: 0 0 12px; font-family: system-ui, sans-serif; }
+  .stop-title { font-size: 16.5px; font-weight: 700; color: var(--emerald); margin: 0 0 6px; }
+  .stop-desc { font-size: 13px; color: var(--muted); margin: 0 0 12px; font-family: system-ui, sans-serif; }
   .stop-foot {
     display: flex; justify-content: space-between; align-items: center;
     font-family: system-ui, sans-serif; font-size: 12px; font-weight: 700;
@@ -91,7 +149,7 @@
     background: linear-gradient(135deg, #1E4D3B, #16382B); color: #FDF8EC;
     border: 2px solid var(--gold); border-radius: 14px; padding: 16px 18px; text-align: center;
   }
-  .tom4-teaser h3 { margin: 0 0 6px; color: #F5D590; font-size: 17px; }
+  .tom4-teaser h3 { margin: 0 0 6px; color: #F5D590; font-size: 16.5px; }
   .tom4-teaser p { margin: 0; font-size: 13.5px; color: #DCE9E2; }
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(20, 26, 22, 0.6); display: none;
@@ -112,9 +170,14 @@
 <body>
 <div class="shell">
   <header>
-    <div class="kicker">Хроніки Золотого Сувою · Том 3 · Інтерактивна карта</div>
-    <h1>Таємниця Залізних Терезів та Коду Скарбниці</h1>
-    <p>Обери зупинку Сонячного Лісу, щоб пройти розслідування, відкрити всі 7 латунних шестерень і здобути звання Майстра-Аудитора Дубового Банку</p>
+    <div class="hero-row">
+      <img src="cover.jpg" alt="Обкладинка Том 3" class="hero-cover" onerror="this.style.display='none'">
+      <div class="hero-text">
+        <div class="kicker">Хроніки Золотого Сувою · Том 3 · Інтерактивна карта</div>
+        <h1>Таємниця Залізних Терезів та Коду Скарбниці</h1>
+        <p>Натисни на будь-яку зупинку на карті Сонячного Лісу, щоб пройти розслідування, відкрити всі 7 латунних шестерень і здобути звання Майстра-Аудитора Дубового Банку</p>
+      </div>
+    </div>
     <div class="guild-bar">
       <label class="guild-field">
         <span>🪪 Шифр аудитора:</span>
@@ -124,18 +187,31 @@
       <button class="safe-btn" onclick="openSafeModal()">🔐 Сейф-код</button>
     </div>
   </header>
+
   <div class="content">
     <div class="progress-strip">
       <div><strong>Кодові шестерні Скарбниці:</strong> <span id="unlockedCount">0</span> / 7</div>
       <div class="gears-mini" id="gearsMini"></div>
     </div>
+
+    <!-- INTERACTIVE ILLUSTRATED MAP -->
+    <div class="map-section">
+      <p class="map-hint">🗺️ <strong>Клікабельна карта маршруту:</strong> натисни на золотий значок зупинки (1–7), щоб перейти прямо до тренажера!</p>
+      <div class="map-stage" id="mapStage">
+        <img src="map.jpg" alt="Карта семи зупинок Сонячного Лісу">
+        <div id="mapPins"></div>
+      </div>
+    </div>
+
     <div class="map-grid" id="mapGrid"></div>
+
     <div class="tom4-teaser">
       <h3>⛵ Попереду — Том 4: «Представництво, Довіреність та Трасти»</h3>
       <p>Збери всі 7 чисел Коду Скарбниці в Епізоді 7, щоб отримати диплом Майстра-Аудитора та підготуватися до Морської Торгової Гільдії Кота-капітана Степана!</p>
     </div>
   </div>
 </div>
+
 <div class="modal-backdrop" id="safeModal" onclick="if(event.target===this) closeSafeModal()">
   <div class="modal-box">
     <h3>🔐 Сейф-код перенесення Гільдії</h3>
@@ -151,18 +227,20 @@
     <div class="fb" id="safeFb"></div>
   </div>
 </div>
+
 <script>
 (function() {
   const STORAGE_KEY = 'zs_tom3_master_ledger';
   const STOPS = [
-    { ep: 1, file: 'kazka1.html', icon: '⚖️', code: 75,  rank: 'Учень Гільдії',     title: 'Залізні Терези Балансу',               desc: 'Активи = Капітал + Борги, подвійний запис і викриття пастки Ворони Дрібний Шрифт.' },
-    { ep: 2, file: 'kazka2.html', icon: '📅', code: 80,  rank: 'Молодший Аудитор',  title: 'Пастка порожньої каси',                desc: 'Прибуток проти готівки, дебіторка Лиса Патрикія, аванси та платіжний календар.' },
-    { ep: 3, file: 'kazka3.html', icon: '❄️', code: 117, rank: 'Аудитор-Аналітик',  title: 'Снігова куля відсотків',               desc: 'Латунна картка-жетон, депозит у Дубовому Банку, капіталізація та Правило 72.' },
-    { ep: 4, file: 'kazka4.html', icon: '🔍', code: 133, rank: 'Аудитор-Детектив',  title: 'Таємниця Дубового Банку',              desc: 'Детектор прихованих комісій «0%», банківська маржа, застава та реальна ставка.' },
-    { ep: 5, file: 'kazka5.html', icon: '⏳', code: 153, rank: 'Старший Аудитор',   title: 'Невидимий вітер Інфляції',             desc: 'Машина часу цін у крамниці Білочки Асі, купівельна спроможність і реальна дохідність.' },
-    { ep: 6, file: 'kazka6.html', icon: '🌉', code: 170, rank: 'Головний Аудитор',  title: 'Спільний міст і Податкова скарбничка', desc: 'Конструктор P&L, амортизація обладнання, чесні податки та бюджет громади.' },
-    { ep: 7, file: 'kazka7.html', icon: '🔑', code: 150, rank: 'Майстер-Аудитор',   title: 'Код Скарбниці Мудрої Сови',            desc: 'Фінальний річний аудит, 3 коефіцієнти здоров’я, 7 віконець замка та диплом.' }
+    { ep: 1, file: 'kazka1.html', icon: '⚖️', code: 75,  x: 27, y: 78, short: 'Пекарня',     rank: 'Учень Гільдії',    title: 'Залізні Терези Балансу',               desc: 'Активи = Капітал + Борги, подвійний запис і викриття пастки Ворони Дрібний Шрифт.' },
+    { ep: 2, file: 'kazka2.html', icon: '📅', code: 80,  x: 54, y: 66, short: 'Календар',    rank: 'Молодший Аудитор', title: 'Пастка порожньої каси',                desc: 'Прибуток проти готівки, дебіторка Лиса Патрикія, аванси та платіжний календар.' },
+    { ep: 3, file: 'kazka3.html', icon: '❄️', code: 117, x: 28, y: 52, short: 'Дубовий Банк',rank: 'Аудитор-Аналітик', title: 'Снігова куля відсотків',               desc: 'Латунна картка-жетон, депозит у Дубовому Банку, капіталізація та Правило 72.' },
+    { ep: 4, file: 'kazka4.html', icon: '🔍', code: 133, x: 49, y: 49, short: 'Ярмарок',     rank: 'Аудитор-Детектив', title: 'Таємниця Дубового Банку',              desc: 'Детектор прихованих комісій «0%», банківська маржа, застава та реальна ставка.' },
+    { ep: 5, file: 'kazka5.html', icon: '⏳', code: 153, x: 76, y: 62, short: 'Крамниця',    rank: 'Старший Аудитор',  title: 'Невидимий вітер Інфляції',             desc: 'Машина часу цін у крамниці Білочки Асі, купівельна спроможність і реальна дохідність.' },
+    { ep: 6, file: 'kazka6.html', icon: '🌉', code: 170, x: 67, y: 37, short: 'Міст Гната',  rank: 'Головний Аудитор', title: 'Спільний міст і Податкова скарбничка', desc: 'Конструктор P&L, амортизація обладнання, чесні податки та бюджет громади.' },
+    { ep: 7, file: 'kazka7.html', icon: '🔑', code: 150, x: 50, y: 20, short: 'Скарбниця',   rank: 'Майстер-Аудитор',  title: 'Код Скарбниці Мудрої Сови',            desc: 'Фінальний річний аудит, 3 коефіцієнти здоров’я, 7 віконець замка та диплом.' }
   ];
+
   function loadMaster() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -211,6 +289,7 @@
     if (!/^[0-9A-F]{2}$/.test(hex) || computeChk(hex + '-' + b64) !== chk) return null;
     try { return { mask: parseInt(hex, 16) & 127, auditorCode: b64UrlToUtf8(b64) }; } catch (e) { return null; }
   }
+
   function render() {
     const mask = master.guild.gearsMask || 0;
     document.getElementById('auditorInput').value = master.guild.auditorCode || '';
@@ -219,10 +298,20 @@
     document.getElementById('rankBadge').textContent = '🏅 ' + highest;
     document.getElementById('unlockedCount').textContent = count;
     document.getElementById('modalSafeCode').textContent = genSafeCode();
+
     document.getElementById('gearsMini').innerHTML = STOPS.map((s, i) => {
       const on = !!(mask & (1 << i));
       return `<span class="g-chip ${on ? 'on' : ''}">Еп.${s.ep}: ${on ? s.code : '🔒'}</span>`;
     }).join('');
+
+    document.getElementById('mapPins').innerHTML = STOPS.map((s, i) => {
+      const on = !!(mask & (1 << i));
+      return `<a class="map-pin ${on ? 'done' : ''}" href="${s.file}" style="left:${s.x}%; top:${s.y}%;" title="Епізод ${s.ep}: ${s.title}">
+        ${on ? '✓' : s.ep}
+        <span class="pin-label">${s.ep}. ${s.short}${on ? ' · ' + s.code : ''}</span>
+      </a>`;
+    }).join('');
+
     document.getElementById('mapGrid').innerHTML = STOPS.map((s, i) => {
       const on = !!(mask & (1 << i));
       return `<a class="stop-card ${on ? 'done' : ''}" href="${s.file}">
@@ -235,6 +324,7 @@
       </a>`;
     }).join('');
   }
+
   window.saveAuditor = function(v) { master.guild.auditorCode = v.trim(); saveMaster(); render(); };
   window.openSafeModal = function() { document.getElementById('safeFb').textContent = ''; document.getElementById('safeModal').classList.add('open'); };
   window.closeSafeModal = function() { document.getElementById('safeModal').classList.remove('open'); };
