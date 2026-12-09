@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Хроніки Золотого Сувою · Том 3 · Інтерактивна карта 7 зупинок</title>
+<style>
+  :root {
+    --bg: #FDF8EC; --card: #FFFDF7; --emerald: #1E4D3B; --emerald-dark: #133326;
+    --bronze: #9E6B1E; --gold: #C99A4B; --gold-light: #F3E5C3; --mint: #F2F7F4;
+    --ink: #242019; --muted: #665B4C; --ok: #1E6B47; --err: #A63A3A;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 14px 12px 44px;
+    background: radial-gradient(circle at top, #FFFDF7 0%, #F4E7C8 100%);
+    color: var(--ink); font-family: Georgia, "Times New Roman", serif; line-height: 1.5;
+  }
+  .shell {
+    max-width: 960px; margin: 0 auto; background: var(--card);
+    border: 4px double var(--gold); border-radius: 18px; overflow: hidden;
+    box-shadow: 0 10px 30px rgba(42, 34, 20, 0.14);
+  }
+  header {
+    background: linear-gradient(135deg, var(--emerald) 0%, var(--emerald-dark) 100%);
+    color: var(--bg); padding: 22px 18px 18px; text-align: center;
+    border-bottom: 3px solid var(--gold);
+  }
+  .kicker {
+    font-family: system-ui, -apple-system, sans-serif; font-size: 11px;
+    font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
+    color: #E8C987; margin-bottom: 6px;
+  }
+  header h1 { margin: 0 0 6px; font-size: clamp(22px, 4.8vw, 30px); color: #FFFDF7; }
+  header p { margin: 0 auto 14px; max-width: 720px; font-size: 14px; color: #DCE9E2; font-style: italic; }
+  .guild-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
+    padding: 9px 12px; background: rgba(255, 253, 247, 0.12);
+    border: 1px solid rgba(232, 201, 135, 0.55); border-radius: 12px;
+    font-family: system-ui, -apple-system, sans-serif; font-size: 13px;
+  }
+  .guild-field { display: inline-flex; align-items: center; gap: 6px; color: #F3E5C3; font-weight: 600; }
+  .guild-field input {
+    border: 1px solid rgba(232, 201, 135, 0.8); border-radius: 8px; padding: 5px 9px;
+    font-size: 13px; font-weight: 700; width: 150px; background: #FFFDF7; color: #1D150A;
+  }
+  .rank-pill {
+    background: rgba(201, 154, 75, 0.28); border: 1px solid #E8C987; color: #FFFDF7;
+    font-weight: 700; padding: 5px 12px; border-radius: 999px; font-size: 12.5px;
+  }
+  .safe-btn {
+    border: 1px solid #E8C987; background: rgba(255, 253, 247, 0.16); color: #FFFDF7;
+    font-weight: 700; padding: 6px 12px; border-radius: 9px; cursor: pointer; font-size: 12.5px;
+  }
+  .safe-btn:hover { background: rgba(201, 154, 75, 0.4); }
+  .content { padding: 18px 18px 24px; }
+  .progress-strip {
+    background: var(--mint); border: 1.5px solid var(--gold); border-radius: 12px;
+    padding: 12px 16px; margin-bottom: 18px; display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between; gap: 10px;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .gears-mini { display: flex; flex-wrap: wrap; gap: 6px; }
+  .g-chip {
+    padding: 4px 9px; border-radius: 8px; border: 1px dashed var(--gold);
+    background: #FFFDF7; font-size: 12.5px; font-weight: 700; color: var(--muted);
+  }
+  .g-chip.on { background: linear-gradient(135deg, #FFF3CC, #E5F6EC); border: 1.5px solid var(--emerald); color: var(--emerald); }
+  .map-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .stop-card {
+    background: var(--bg); border: 2px solid var(--gold-light); border-radius: 14px;
+    padding: 15px 16px; text-decoration: none; color: inherit; display: flex;
+    flex-direction: column; justify-content: space-between;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .stop-card:hover { transform: translateY(-3px); border-color: var(--emerald); box-shadow: 0 8px 20px rgba(30, 77, 59, 0.12); }
+  .stop-card.done { background: linear-gradient(180deg, #FFFDF7, #ECF7F0); border-color: var(--ok); }
+  .stop-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-family: system-ui, sans-serif; }
+  .stop-num { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--bronze); }
+  .stop-gear { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #F4E9CE; color: var(--muted); }
+  .stop-card.done .stop-gear { background: var(--emerald); color: #FFFDF7; }
+  .stop-title { font-size: 17px; font-weight: 700; color: var(--emerald); margin: 0 0 6px; }
+  .stop-desc { font-size: 13.5px; color: var(--muted); margin: 0 0 12px; font-family: system-ui, sans-serif; }
+  .stop-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: system-ui, sans-serif; font-size: 12px; font-weight: 700;
+    color: var(--bronze); border-top: 1px dashed var(--gold-light); padding-top: 8px;
+  }
+  .stop-card.done .stop-foot { color: var(--ok); }
+  .tom4-teaser {
+    background: linear-gradient(135deg, #1E4D3B, #16382B); color: #FDF8EC;
+    border: 2px solid var(--gold); border-radius: 14px; padding: 16px 18px; text-align: center;
+  }
+  .tom4-teaser h3 { margin: 0 0 6px; color: #F5D590; font-size: 17px; }
+  .tom4-teaser p { margin: 0; font-size: 13.5px; color: #DCE9E2; }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(20, 26, 22, 0.6); display: none;
+    align-items: center; justify-content: center; padding: 16px; z-index: 999;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box { max-width: 460px; width: 100%; background: var(--card); border: 3px double var(--gold); border-radius: 16px; padding: 20px; font-family: system-ui, sans-serif; }
+  .modal-box h3 { margin: 0 0 8px; color: var(--emerald); font-family: Georgia, serif; }
+  .code-pill { font-family: ui-monospace, Menlo, Consolas, monospace; background: #FAF2DE; border: 1px dashed var(--bronze); padding: 8px 10px; border-radius: 8px; font-size: 14px; font-weight: 700; word-break: break-all; margin: 8px 0; }
+  .btn { border: none; border-radius: 8px; padding: 8px 13px; font-weight: 700; font-size: 13px; cursor: pointer; background: var(--emerald); color: #fff; }
+  .btn-gold { background: var(--gold); color: #1F170A; }
+  .btn-out { background: #fff; color: var(--emerald); border: 1.5px solid var(--emerald); }
+  .fb { margin-top: 8px; font-size: 12.5px; font-weight: 600; }
+  .fb.ok { color: var(--ok); }
+  .fb.err { color: var(--err); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="kicker">Хроніки Золотого Сувою · Том 3 · Інтерактивна карта</div>
+    <h1>Таємниця Залізних Терезів та Коду Скарбниці</h1>
+    <p>Обери зупинку Сонячного Лісу, щоб пройти розслідування, відкрити всі 7 латунних шестерень і здобути звання Майстра-Аудитора Дубового Банку</p>
+    <div class="guild-bar">
+      <label class="guild-field">
+        <span>🪪 Шифр аудитора:</span>
+        <input type="text" id="auditorInput" maxlength="20" placeholder="Напр.: МАРКО-07" oninput="saveAuditor(this.value)">
+      </label>
+      <span class="rank-pill" id="rankBadge">🏅 Новачок Гільдії</span>
+      <button class="safe-btn" onclick="openSafeModal()">🔐 Сейф-код</button>
+    </div>
+  </header>
+  <div class="content">
+    <div class="progress-strip">
+      <div><strong>Кодові шестерні Скарбниці:</strong> <span id="unlockedCount">0</span> / 7</div>
+      <div class="gears-mini" id="gearsMini"></div>
+    </div>
+    <div class="map-grid" id="mapGrid"></div>
+    <div class="tom4-teaser">
+      <h3>⛵ Попереду — Том 4: «Представництво, Довіреність та Трасти»</h3>
+      <p>Збери всі 7 чисел Коду Скарбниці в Епізоді 7, щоб отримати диплом Майстра-Аудитора та підготуватися до Морської Торгової Гільдії Кота-капітана Степана!</p>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="safeModal" onclick="if(event.target===this) closeSafeModal()">
+  <div class="modal-box">
+    <h3>🔐 Сейф-код перенесення Гільдії</h3>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 8px;">Перенось свій прогрес між телефоном, планшетом і комп’ютером без реєстрації.</p>
+    <div class="code-pill" id="modalSafeCode"></div>
+    <button class="btn btn-gold" onclick="copySafeCode()">📋 Скопіювати Сейф-код</button>
+    <hr style="border:none;border-top:1px solid var(--gold-light);margin:14px 0;">
+    <input type="text" id="safeRestoreInput" placeholder="Встав код DB-XX-...-XX" style="width:100%;padding:8px;border:1px solid var(--gold);border-radius:8px;margin-bottom:8px;">
+    <div style="display:flex;gap:8px;">
+      <button class="btn" onclick="restoreSafe()">Відновити</button>
+      <button class="btn btn-out" onclick="closeSafeModal()">Закрити</button>
+    </div>
+    <div class="fb" id="safeFb"></div>
+  </div>
+</div>
+<script>
+(function() {
+  const STORAGE_KEY = 'zs_tom3_master_ledger';
+  const STOPS = [
+    { ep: 1, file: 'kazka1.html', icon: '⚖️', code: 75,  rank: 'Учень Гільдії',     title: 'Залізні Терези Балансу',               desc: 'Активи = Капітал + Борги, подвійний запис і викриття пастки Ворони Дрібний Шрифт.' },
+    { ep: 2, file: 'kazka2.html', icon: '📅', code: 80,  rank: 'Молодший Аудитор',  title: 'Пастка порожньої каси',                desc: 'Прибуток проти готівки, дебіторка Лиса Патрикія, аванси та платіжний календар.' },
+    { ep: 3, file: 'kazka3.html', icon: '❄️', code: 117, rank: 'Аудитор-Аналітик',  title: 'Снігова куля відсотків',               desc: 'Латунна картка-жетон, депозит у Дубовому Банку, капіталізація та Правило 72.' },
+    { ep: 4, file: 'kazka4.html', icon: '🔍', code: 133, rank: 'Аудитор-Детектив',  title: 'Таємниця Дубового Банку',              desc: 'Детектор прихованих комісій «0%», банківська маржа, застава та реальна ставка.' },
+    { ep: 5, file: 'kazka5.html', icon: '⏳', code: 153, rank: 'Старший Аудитор',   title: 'Невидимий вітер Інфляції',             desc: 'Машина часу цін у крамниці Білочки Асі, купівельна спроможність і реальна дохідність.' },
+    { ep: 6, file: 'kazka6.html', icon: '🌉', code: 170, rank: 'Головний Аудитор',  title: 'Спільний міст і Податкова скарбничка', desc: 'Конструктор P&L, амортизація обладнання, чесні податки та бюджет громади.' },
+    { ep: 7, file: 'kazka7.html', icon: '🔑', code: 150, rank: 'Майстер-Аудитор',   title: 'Код Скарбниці Мудрої Сови',            desc: 'Фінальний річний аудит, 3 коефіцієнти здоров’я, 7 віконець замка та диплом.' }
+  ];
+  function loadMaster() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (!p.guild) p.guild = { auditorCode: '', gearsMask: 0 };
+        let mask = typeof p.guild.gearsMask === 'number' ? p.guild.gearsMask : 0;
+        STOPS.forEach((s, i) => {
+          const epObj = p['ep' + s.ep];
+          if (epObj && epObj.codeNumber === s.code) mask |= (1 << i);
+        });
+        p.guild.gearsMask = mask;
+        return p;
+      }
+    } catch (e) {}
+    return { guild: { auditorCode: '', gearsMask: 0 } };
+  }
+  let master = loadMaster();
+  function saveMaster() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(master)); } catch (e) {} }
+  function utf8ToB64Url(str) {
+    const bytes = new TextEncoder().encode(str || ''); let bin = '';
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') || '0';
+  }
+  function b64UrlToUtf8(b64) {
+    if (!b64 || b64 === '0') return '';
+    let s = b64.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+    const bin = atob(s); const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function computeChk(payload) {
+    let sum = 17; for (let i = 0; i < payload.length; i++) sum = (sum * 31 + payload.charCodeAt(i)) % 256;
+    return sum.toString(16).toUpperCase().padStart(2, '0');
+  }
+  function genSafeCode() {
+    const hex = ((master.guild.gearsMask || 0) & 127).toString(16).toUpperCase().padStart(2, '0');
+    const body = hex + '-' + utf8ToB64Url(master.guild.auditorCode || '');
+    return 'DB-' + body + '-' + computeChk(body);
+  }
+  function parseSafeCode(code) {
+    const parts = (code || '').trim().split('-');
+    if (parts.length < 4 || parts[0].toUpperCase() !== 'DB') return null;
+    const hex = parts[1].toUpperCase(), chk = parts[parts.length - 1].toUpperCase();
+    const b64 = parts.slice(2, parts.length - 1).join('-');
+    if (!/^[0-9A-F]{2}$/.test(hex) || computeChk(hex + '-' + b64) !== chk) return null;
+    try { return { mask: parseInt(hex, 16) & 127, auditorCode: b64UrlToUtf8(b64) }; } catch (e) { return null; }
+  }
+  function render() {
+    const mask = master.guild.gearsMask || 0;
+    document.getElementById('auditorInput').value = master.guild.auditorCode || '';
+    let highest = 'Новачок Гільдії', count = 0;
+    STOPS.forEach((s, i) => { if (mask & (1 << i)) { count++; highest = `Рівень ${s.ep} · ${s.rank}`; } });
+    document.getElementById('rankBadge').textContent = '🏅 ' + highest;
+    document.getElementById('unlockedCount').textContent = count;
+    document.getElementById('modalSafeCode').textContent = genSafeCode();
+    document.getElementById('gearsMini').innerHTML = STOPS.map((s, i) => {
+      const on = !!(mask & (1 << i));
+      return `<span class="g-chip ${on ? 'on' : ''}">Еп.${s.ep}: ${on ? s.code : '🔒'}</span>`;
+    }).join('');
+    document.getElementById('mapGrid').innerHTML = STOPS.map((s, i) => {
+      const on = !!(mask & (1 << i));
+      return `<a class="stop-card ${on ? 'done' : ''}" href="${s.file}">
+        <div>
+          <div class="stop-top"><span class="stop-num">${s.icon} Зупинка ${s.ep} · ${s.rank}</span><span class="stop-gear">${on ? '⚙️ ' + s.code : '🔒 Закрито'}</span></div>
+          <h2 class="stop-title">${s.title}</h2>
+          <p class="stop-desc">${s.desc}</p>
+        </div>
+        <div class="stop-foot"><span>${on ? '✓ Шестерню відкрито' : 'Відкрити тренажер'}</span><span>Перейти →</span></div>
+      </a>`;
+    }).join('');
+  }
+  window.saveAuditor = function(v) { master.guild.auditorCode = v.trim(); saveMaster(); render(); };
+  window.openSafeModal = function() { document.getElementById('safeFb').textContent = ''; document.getElementById('safeModal').classList.add('open'); };
+  window.closeSafeModal = function() { document.getElementById('safeModal').classList.remove('open'); };
+  window.copySafeCode = function() {
+    const c = genSafeCode(); if (navigator.clipboard) navigator.clipboard.writeText(c).catch(() => {});
+    const fb = document.getElementById('safeFb'); fb.className = 'fb ok'; fb.textContent = '✓ Скопійовано: ' + c;
+  };
+  window.restoreSafe = function() {
+    const p = parseSafeCode(document.getElementById('safeRestoreInput').value);
+    const fb = document.getElementById('safeFb');
+    if (!p) { fb.className = 'fb err'; fb.textContent = 'Невірний формат Сейф-коду DB-XX-...-XX.'; return; }
+    master.guild.gearsMask = (master.guild.gearsMask || 0) | p.mask;
+    if (p.auditorCode) master.guild.auditorCode = p.auditorCode;
+    saveMaster(); render(); fb.className = 'fb ok'; fb.textContent = '✓ Прогрес Гільдії відновлено!';
+  };
+  render();
+})();
+</script>
+</body>
+</html>
