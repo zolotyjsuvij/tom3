@@ -1791,7 +1791,7 @@
     const fb = document.getElementById('safeFeedback');
     if (!parsed) {
       fb.className = 'feedback err';
-      fb.textContent = 'Код не пройшов перевірку контрольної суми. Перевір усі символи формату DB-XX-...-XXX.';
+      fb.textContent = 'Код не пройшов перевірку контрольної суми. Перевір усі символи формату DB-XX-...-XX.';
       return;
     }
     master.guild.gearsMask = (master.guild.gearsMask || 0) | parsed.mask;
