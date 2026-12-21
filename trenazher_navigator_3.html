@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Золотий Сувій · Тренажер-навігатор № 3: Докази, Адмінпроцедура та Судовий ланцюг</title>
+  <style>
+    :root {
+      --emerald: #1E4D3B;
+      --emerald-light: #2A6850;
+      --bronze: #9E6B1E;
+      --gold: #C99A4B;
+      --parchment: #FDF8EC;
+      --mint: #F2F7F4;
+      --white: #FFFFFF;
+      --ink: #1F2421;
+      --muted: #5A645E;
+      --ok-bg: #E6F4EC;
+      --ok-border: #2E7D52;
+      --ok-text: #164E31;
+      --err-bg: #FDECEC;
+      --err-border: #C53030;
+      --err-text: #8B1E1E;
+      --warn-bg: #FEF6E4;
+      --warn-border: #C99A4B;
+      --warn-text: #7C5112;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: var(--parchment);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #163A2C, var(--emerald));
+      color: var(--parchment);
+      padding: 26px 20px;
+      text-align: center;
+      border-bottom: 4px solid var(--gold);
+    }
+    header .series-tag {
+      font-size: 0.82rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    header h1 { margin: 0 0 8px; font-size: 1.55rem; font-weight: 700; }
+    header p { margin: 0 auto; max-width: 780px; color: #DFECE5; font-size: 0.94rem; }
+    .container { max-width: 980px; margin: 24px auto; padding: 0 16px 48px; }
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      background: var(--emerald);
+      color: var(--parchment);
+      padding: 14px 18px;
+      border-radius: 10px;
+      border: 2px solid var(--gold);
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .metric-item span { display: block; font-size: 0.78rem; color: #DFECE5; text-transform: uppercase; letter-spacing: 0.06em; }
+    .metric-item strong { color: #F5D590; font-size: 1.15rem; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      font-family: Georgia, serif;
+      padding: 11px 12px;
+      border: 1.5px solid var(--gold);
+      background: var(--white);
+      color: var(--emerald);
+      font-weight: 700;
+      font-size: 0.88rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn:hover { background: var(--mint); }
+    .tab-btn.active {
+      background: var(--emerald);
+      color: var(--parchment);
+      border-color: var(--emerald);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--white);
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 3px 10px rgba(30, 77, 59, 0.06);
+    }
+    .card h2, .card h3 { color: var(--emerald); margin-top: 0; }
+    .badge {
+      display: inline-block;
+      background: var(--mint);
+      color: var(--emerald);
+      border: 1px solid var(--gold);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .opt-btn {
+      font-family: Georgia, serif;
+      text-align: left;
+      padding: 12px 14px;
+      border: 1.5px solid #D4C39A;
+      border-radius: 8px;
+      background: var(--parchment);
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--emerald); background: var(--mint); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); font-weight: 700; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--ok-bg); color: var(--ok-text); border-left: 4px solid var(--ok-border); }
+    .feedback.err { background: var(--err-bg); color: var(--err-text); border-left: 4px solid var(--err-border); }
+    .btn {
+      font-family: Georgia, serif;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--gold);
+      background: var(--bronze);
+      color: var(--white);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { background: #835715; }
+    .step-box {
+      background: var(--mint);
+      border-left: 4px solid var(--emerald);
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="series-tag">Екосистема «Золотий Сувій» · Том 6 · Інтерактивний симулятор</div>
+    <h1>Тренажер-навігатор № 3: Докази, Адмінпроцедура та Судовий ланцюг</h1>
+    <p>Гілка 0 (досудова фіксація та ЗУ № 2073-IX) · Гілка ЦПК (позов → апеляція → касація → ст. 435 ЦПК) · Гілка КУпАП (протокол ст. 251 → 10-денне оскарження → КАСУ)</p>
+  </header>
+
+  <div class="container">
+    <div class="metrics-bar">
+      <div class="metric-item"><span>Бали рішень</span><strong id="score">0 / 9</strong></div>
+      <div class="metric-item"><span>Доказова сила</span><strong id="evidence">Середня (50%)</strong></div>
+      <div class="metric-item"><span>Час і ресурс</span><strong id="resource">Оптимально</strong></div>
+      <div class="metric-item"><button class="btn" onclick="resetAll()">Скинути прогрес</button></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('branch0', this)">Гілка 0. Докази та ЗУ № 2073-IX</button>
+      <button class="tab-btn" onclick="switchTab('branchCpk', this)">Гілка 1. Судовий ланцюг ЦПК</button>
+      <button class="tab-btn" onclick="switchTab('branchKupap', this)">Гілка 2. КУпАП та КАСУ</button>
+    </div>
+
+    <div id="branch0" class="panel active"></div>
+    <div id="branchCpk" class="panel"></div>
+    <div id="branchKupap" class="panel"></div>
+  </div>
+
+  <script>
+    const branch0Cases = [
+      {
+        q: "Крок 1 (Досудова фіксація). Контрагент усно відмовляється повернути кошти й не хоче підписувати акт недоліків. Ваша дія?",
+        opts: [
+          "Зробити односторонній акт, фото/відеофіксацію та направити письмову претензію з описом вкладення (або з КЕП)",
+          "Чекати ще місяць без жодної фіксації",
+          "Видалити переписку, щоб почати спочатку"
+        ],
+        ans: 0,
+        ev: "+20%",
+        exp: "Правильно! Письмова фіксація (претензія, переписка, фото/відео, односторонній акт) формує належну доказову базу до суду (ст. 81, 116 ЦПК)."
+      },
+      {
+        q: "Крок 2 (Адмінпроцедура, ЗУ № 2073-IX). Чиновник готує рішення, яке зачіпає ваші права, але не дає вам висловитися й ознайомитися з матеріалами справи. Що робити?",
+        opts: [
+          "Погодитися мовчки, бо «владі видніше»",
+          "Заявити письмове клопотання про право бути вислуханим (ст. 49 ЗУ № 2073-IX) та доступ до матеріалів справи",
+          "Відразу подати скаргу сусідам"
+        ],
+        ans: 1,
+        ev: "+15%",
+        exp: "Правильно! ЗУ «Про адміністративну процедуру» № 2073-IX гарантує право бути вислуханим (принцип Audi alteram partem) та мотивованість адміністративного акта."
+      },
+      {
+        q: "Крок 3 (Забезпечення доказів). Є реальний ризик, що ключовий доказ (вебсторінка, листування або стан майна) знищать до початку суду. Ваш інструмент?",
+        opts: [
+          "Сподіватися на усні спогади знайомих",
+          "Подати заяву про забезпечення доказів до суду (ст. 116 ЦПК України)",
+          "Просто переповісти зміст у чаті"
+        ],
+        ans: 1,
+        ev: "+15%",
+        exp: "Правильно! Забезпечення доказів (ст. 116 ЦПК) дозволяє зафіксувати їх до втрати або знищення."
+      }
+    ];
+
+    const branchCpkCases = [
+      {
+        q: "Етап 1 (Позов vs Відзив). Відповідач подав відзив із запереченнями без жодних документів, посилаючись лише на чутки. Який головний аргумент позивача?",
+        opts: [
+          "Audi alteram partem — вимагати заслухати тільки свідків",
+          "Actori incumbit probatio (ст. 81 ЦПК) — кожна сторона має довести обставини належними й допустимими доказами",
+          "Відмовитися від позову через емоції"
+        ],
+        ans: 1,
+        ev: "+15%",
+        exp: "Правильно! П’ять непрямих підозр або чуток не замінюють доказів (Справа Семпронія, Логіка 6А; ст. 76–81 ЦПК)."
+      },
+      {
+        q: "Етап 2 (Мирова угода або рішення). Сторони знайшли взаємовигідний компроміс під час розгляду справи. Як закріпити його у ЦПК?",
+        opts: [
+          "Потиснути руки й просто не приходити на засідання",
+          "Укласти мирову угоду та подати її на затвердження ухвалою суду",
+          "Записати обіцянку на серветці"
+        ],
+        ans: 1,
+        ev: "+10%",
+        exp: "Правильно! Затверджена судом мирова угода економить час і ресурс та має силу виконавчого документа у разі невиконання."
+      },
+      {
+        q: "Етап 3 (Виконання рішення). Суд виніс рішення на вашу користь, воно набрало законної сили, але боржник не виконує. Наступний крок?",
+        opts: [
+          "Чекати необмежений час",
+          "Отримати виконавчий лист та ініціювати примусове виконання; за потреби — питання розстрочки чи відстрочки (ст. 435 ЦПК)",
+          "Писати нову позовну заяву про те саме"
+        ],
+        ans: 1,
+        ev: "+15%",
+        exp: "Правильно! Отримання виконавчого листа й робота з виконавчою службою / приватним виконавцем доводить захист до реального результату."
+      }
+    ];
+
+    const branchKupapCases = [
+      {
+        q: "Етап 1 (Протокол ст. 251 КУпАП). Під час складання протоколу ви не згодні з обставинами, а у графі «пояснення» інспектор просить нічого не писати. Ваша дія?",
+        opts: [
+          "Підписати порожній бланк",
+          "Письмово зазначити «Не згоден», коротко викласти факти, клопотати про докази (ст. 251, 268 КУпАП) та отримати копію",
+          "Відмовитися читати протокол"
+        ],
+        ans: 1,
+        ev: "+15%",
+        exp: "Правильно! Ваші письмові зауваження в протоколі та копія на руках — основа подальшого захисту."
+      },
+      {
+        q: "Етап 2 (Строк оскарження). Винесено постанову про адмінправопорушення. Який загальний строк її оскарження?",
+        opts: [
+          "10 днів із дня винесення постанови (з урахуванням правил поновлення строку)",
+          "3 роки",
+          "Постанови взагалі не оскаржуються"
+        ],
+        ans: 0,
+        ev: "+15%",
+        exp: "Правильно! Загальний строк оскарження постанови у справі про адміністративне правопорушення становить 10 днів."
+      },
+      {
+        q: "Етап 3 (Судовий контроль КАСУ). За яким кодексом подається позов для скасування постанови поліції чи іншого суб’єкта владних повноважень?",
+        opts: [
+          "Кодекс адміністративного судочинства України (КАСУ)",
+          "Уніфікований вексельний закон",
+          "Тільки усна скарга"
+        ],
+        ans: 0,
+        ev: "+15%",
+        exp: "Правильно! Оскарження рішень суб’єктів владних повноважень у справах про адмінправопорушення розглядається за правилами КАСУ."
+      }
+    ];
+
+    let score = 0;
+    let evPct = 50;
+    const answered = new Set();
+
+    function renderBranch(list, containerId, prefix, badgeText) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = list.map((item, idx) => {
+        const id = `${prefix}_${idx}`;
+        return `
+          <div class="card" id="card_${id}">
+            <span class="badge">${badgeText}</span>
+            <p><strong>${item.q}</strong></p>
+            <div class="options">
+              ${item.opts.map((opt, oIdx) => `
+                <button class="opt-btn" onclick="answer('${id}', ${oIdx}, ${item.ans}, '${prefix}', ${idx}, this)">${opt}</button>
+              `).join("")}
+            </div>
+            <div class="feedback" id="fb_${id}"></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function getList(prefix) {
+      if (prefix === "b0") return branch0Cases;
+      if (prefix === "cpk") return branchCpkCases;
+      return branchKupapCases;
+    }
+
+    function answer(id, chosen, correct, prefix, idx, btn) {
+      if (answered.has(id)) return;
+      answered.add(id);
+      const item = getList(prefix)[idx];
+      const card = document.getElementById(`card_${id}`);
+      card.querySelectorAll(".opt-btn").forEach((b, i) => {
+        b.disabled = true;
+        if (i === correct) b.classList.add("correct");
+      });
+      const fb = document.getElementById(`fb_${id}`);
+      if (chosen === correct) {
+        score++;
+        evPct = Math.min(100, evPct + 6);
+        fb.className = "feedback show ok";
+      } else {
+        btn.classList.add("wrong");
+        evPct = Math.max(20, evPct - 5);
+        fb.className = "feedback show err";
+      }
+      document.getElementById("score").textContent = `${score} / 9`;
+      document.getElementById("evidence").textContent = `${evPct >= 80 ? "Висока" : evPct >= 50 ? "Середня" : "Низька"} (${evPct}%)`;
+      document.getElementById("resource").textContent = score >= 6 ? "Ефективно" : "Потребує уваги";
+      fb.textContent = item.exp;
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function resetAll() {
+      score = 0;
+      evPct = 50;
+      answered.clear();
+      document.getElementById("score").textContent = "0 / 9";
+      document.getElementById("evidence").textContent = "Середня (50%)";
+      document.getElementById("resource").textContent = "Оптимально";
+      renderBranch(branch0Cases, "branch0", "b0", "Гілка 0 · Досудова фіксація / ЗУ № 2073-IX");
+      renderBranch(branchCpkCases, "branchCpk", "cpk", "Гілка 1 · ЦПК України");
+      renderBranch(branchKupapCases, "branchKupap", "kupap", "Гілка 2 · КУпАП / КАСУ");
+    }
+
+    resetAll();
+  </script>
+</body>
+</html>
