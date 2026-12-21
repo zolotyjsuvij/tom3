@@ -1,1 +1,687 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Золотий Сувій · Тренажер-навігатор № 1 (v6.2)</title>
+  <style>
+    :root {
+      --emerald: #1E4D3B;
+      --emerald-light: #2A6850;
+      --bronze: #9E6B1E;
+      --gold: #C99A4B;
+      --parchment: #FDF8EC;
+      --mint: #F2F7F4;
+      --white: #FFFFFF;
+      --ink: #1F2421;
+      --muted: #5A645E;
+      --ok-bg: #E6F4EC;
+      --ok-border: #2E7D52;
+      --ok-text: #164E31;
+      --err-bg: #FDECEC;
+      --err-border: #C53030;
+      --err-text: #8B1E1E;
+      --warn-bg: #FEF6E4;
+      --warn-border: #C99A4B;
+      --warn-text: #7C5112;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: var(--parchment);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #163A2C, var(--emerald));
+      color: var(--parchment);
+      padding: 28px 20px;
+      text-align: center;
+      border-bottom: 4px solid var(--gold);
+    }
+    header .series-tag {
+      font-size: 0.82rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    header h1 { margin: 0 0 8px; font-size: 1.65rem; font-weight: 700; }
+    header p { margin: 0 auto; max-width: 760px; color: #DFECE5; font-size: 0.96rem; }
+    .container { max-width: 980px; margin: 24px auto; padding: 0 16px 48px; }
+    .score-bar {
+      display: flex;
+      justify-content: space-between;
 
+
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--emerald);
+      color: var(--parchment);
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: 2px solid var(--gold);
+      margin-bottom: 18px;
+    }
+    .score-bar strong { color: #F5D590; font-size: 1.08rem; }
+    .btn {
+      font-family: Georgia, serif;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--gold);
+      background: var(--bronze);
+      color: var(--white);
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:hover { background: #835715; }
+    .btn-secondary { background: var(--emerald-light); border-color: var(--gold); }
+    .btn-secondary:hover { background: #183E30; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      font-family: Georgia, serif;
+      padding: 11px 12px;
+      border: 1.5px solid var(--gold);
+      background: var(--white);
+      color: var(--emerald);
+      font-weight: 700;
+      font-size: 0.88rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn:hover { background: var(--mint); }
+    .tab-btn.active {
+      background: var(--emerald);
+      color: var(--parchment);
+      border-color: var(--emerald);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--white);
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+
+
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 3px 10px rgba(30, 77, 59, 0.06);
+    }
+    .card h2, .card h3 { color: var(--emerald); margin-top: 0; }
+    .badge {
+      display: inline-block;
+      background: var(--mint);
+      color: var(--emerald);
+      border: 1px solid var(--gold);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .opt-btn {
+      font-family: Georgia, serif;
+      text-align: left;
+      padding: 11px 14px;
+      border: 1.5px solid #D4C39A;
+      border-radius: 8px;
+      background: var(--parchment);
+      color: var(--ink);
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: 0.15s;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--emerald); background: var(--mint); }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); font-weight: 700; }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
+    .feedback {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--ok-bg); color: var(--ok-text); border-left: 4px solid var(--ok-border); }
+    .feedback.err { background: var(--err-bg); color: var(--err-text); border-left: 4px solid var(--err-border); }
+    .alert-red {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border: 2px solid var(--err-border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-top: 14px;
+    }
+
+
+    .alert-red h4 { margin: 0 0 8px; color: #741616; }
+    .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 14px 0; }
+    .field-group { display: flex; flex-direction: column; gap: 5px; }
+    .field-group label { font-size: 0.88rem; font-weight: 700; color: var(--emerald); }
+    .field-group input, .field-group textarea, .field-group select {
+      font-family: Georgia, serif;
+      padding: 9px 11px;
+      border: 1.5px solid #C9B78F;
+      border-radius: 8px;
+      background: var(--parchment);
+      font-size: 0.92rem;
+    }
+    .preview-doc {
+      background: #FFFDF8;
+      border: 2px double var(--gold);
+      border-radius: 8px;
+      padding: 20px;
+      margin-top: 16px;
+      white-space: pre-wrap;
+      font-size: 0.92rem;
+    }
+    .kep-stamp {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: 2px solid var(--emerald);
+      background: var(--mint);
+      border-radius: 8px;
+      font-family: "Courier New", monospace;
+      font-size: 0.84rem;
+      color: var(--emerald);
+    }
+    .check-grid { display: grid; gap: 10px; margin: 14px 0; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #DECFA8;
+      border-radius: 8px;
+      background: var(--parchment);
+      cursor: pointer;
+    }
+    .verdict-box { padding: 16px; border-radius: 10px; margin-top: 14px; font-size: 0.95rem; }
+    .v-valid { background: var(--ok-bg); color: var(--ok-text); border: 1.5px solid var(--ok-border); }
+    .v-void { background: var(--err-bg); color: var(--err-text); border: 1.5px solid var(--err-border); }
+    .v-warn { background: var(--warn-bg); color: var(--warn-text); border: 1.5px solid var(--warn-border); }
+    .meta-note { font-size: 0.84rem; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="series-tag">Екосистема «Золотий Сувій» · Інтерактивний симулятор</div>
+    <h1>Тренажер-навігатор № 1 (v6.2)</h1>
+    <p>Людина і Персонажі-Документи · Заява вільної форми за ДСТУ 4163:2020 та КЕП · Форми правочинів · Обов’язкові реквізити та аудит довіреності (ЦКУ / УВЗ)</p>
+  </header>
+
+
+
+  <div class="container">
+    <div class="score-bar">
+      <div>Бали у кейсах: <strong id="score">0</strong> / <span id="total">16</span> · Стандарт діловодства: <strong id="dstuBadge"></strong></div>
+      <button class="btn" onclick="resetAll()">Скинути прогрес</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('tab1', this)">1. Людина і Документи (5)</button>
+      <button class="tab-btn" onclick="switchTab('tab2', this)">2. Заява ДСТУ + КЕП</button>
+      <button class="tab-btn" onclick="switchTab('tab3', this)">3. Форми правочинів (5)</button>
+      <button class="tab-btn" onclick="switchTab('tab4', this)">4. Довіреність: кейси (6)</button>
+      <button class="tab-btn" onclick="switchTab('tab5', this)">5. Аудит довіреності</button>
+    </div>
+
+    <!-- TAB 1: Person & Document-Characters -->
+    <div id="tab1" class="panel active"></div>
+
+    <!-- TAB 2: DSTU 4163:2020 Statement Builder + Red Warning + KEP -->
+    <div id="tab2" class="panel">
+      <div class="card">
+        <span class="badge">Модуль «Власне перо» · Діловодство</span>
+        <h2>Стартова діагностика форми звернення</h2>
+        <p><strong>Головне запитання перед тим, як брати перо:</strong> «Чи встановлена <em>законом</em> обов’язкова форма бланка для цієї ситуації?»</p>
+        <div class="options">
+          <button class="opt-btn" id="btnFreeForm" onclick="selectFormMode('free')">Ні — закон дозволяє вільну письмову форму (ст. 40 Конституції, ЗУ «Про звернення громадян», ДСТУ 4163:2020)</button>
+          <button class="opt-btn" id="btnForcedForm" onclick="selectFormMode('forced')">Працівник установи наполягає: «Пишіть лише на нашому готовому бланку!»</button>
+        </div>
+
+        <div id="forcedWarning" class="alert-red" style="display:none;">
+          <h4>УВАГА! ЧЕРВОНИЙ ПРАПОРЕЦЬ: ПІДВОДНІ КАМЕНІ НАВ’ЯЗАНОГО БЛАНКА</h4>
+          <ul>
+            <li><strong>Позиція прохача замість носія права:</strong> готові шаблони часто починаються словами «Прошу дозволити...» там, де у вас є пряме право вимоги за законом.</li>
+            <li><strong>Прихована відмова від претензій:</strong> дрібним шрифтом наприкінці бланка може міститися фраза «претензій не маю» або «зі зміненими умовами згоден».</li>
+            <li><strong>Надмірний збір персональних даних:</strong> зайві графи (копія РНОКПП, паспортні дані родичів, згода на безстрокову передачу даних третім особам).</li>
+            <li><strong>Обмежене поле для фактів і доказів:</strong> 3 рядки на бланку не дозволяють викласти формулу «Факт → Норма → Вимога» та перелік додатків.</li>
+          </ul>
+          <p><strong>План Б (Компас Бобра Гната):</strong> якщо конкретна форма бланка НЕ затверджена законом або підзаконним актом для цієї процедури, ви маєте повне право подати власну заяву вільної форми за ДСТУ 4163:2020!</p>
+          <button class="btn btn-secondary" onclick="selectFormMode('free')">Перейти в Конструктор «Власне перо» (вільна форма)</button>
+        </div>
+      </div>
+
+      <div id="freeFormBuilder" class="card" style="display:none;">
+        <span class="badge">Конструктор заяви вільної форми · ДСТУ 4163:2020</span>
+        <h3>Зберіть власну заяву та оберіть спосіб підписання</h3>
+        <div class="field-grid">
+          <div class="field-group">
+            <label for="f_to">Адресат (кому подається документ)</label>
+            <input id="f_to" value="Керівнику Лісової Установи / Постачальнику послуг" oninput="renderStatement()" />
+          </div>
+          <div class="field-group">
+            <label for="f_from">Автор (ПІБ, адреса для листування, e-mail)</label>
+            <input id="f_from" value="Іваненко Оксана, м. Київ, вул. Сонячна, 10" oninput="renderStatement()" />
+          </div>
+          <div class="field-group">
+
+
+            <label for="f_type">Назва виду документа</label>
+            <select id="f_type" onchange="renderStatement()">
+              <option value="ЗАЯВА">ЗАЯВА</option>
+              <option value="ВИМОГА">ВИМОГА</option>
+              <option value="ПРЕТЕНЗІЯ">ПРЕТЕНЗІЯ</option>
+              <option value="ЗАПИТ НА ІНФОРМАЦІЮ">ЗАПИТ НА ІНФОРМАЦІЮ</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="f_date">Дата складання</label>
+            <input id="f_date" type="date" onchange="renderStatement()" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="f_fact">1. ФАКТ (що саме відбулося, дати, номери договорів/чеків)</label>
+          <textarea id="f_fact" rows="2" oninput="renderStatement()">01.12.2026 мною було придбано товар неналежної якості (чек № 145) та зафіксовано дефект у день виявлення.</textarea>
+        </div>
+        <div class="field-group" style="margin-top:10px;">
+          <label for="f_norm">2. НОРМА (на які чинні норми права спираємось)</label>
+          <textarea id="f_norm" rows="2" oninput="renderStatement()">На підставі ст. 678, 708 Цивільного кодексу України, ЗУ «Про захист прав споживачів» та ЗУ «Про звернення громадян».</textarea>
+        </div>
+        <div class="field-group" style="margin-top:10px;">
+          <label for="f_req">3. ВИМОГА (чітка дія та строк відповіді)</label>
+          <textarea id="f_req" rows="2" oninput="renderStatement()">ВИМАГАЮ у встановлений законом строк замінити товар на належний або повернути сплачені кошти та надати письмову відповідь.</textarea>
+        </div>
+        <div class="field-group" style="margin-top:10px;">
+          <label for="f_att">Додатки (копії доказів)</label>
+          <input id="f_att" value="1. Копія фіскального чека № 145 на 1 арк. 2. Фотофіксація недоліку на 1 арк." oninput="renderStatement()" />
+        </div>
+
+        <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <button class="btn btn-secondary" onclick="setSignMode('paper')">Власноручний підпис (2 примірники + реєстрація)</button>
+          <button class="btn" onclick="applySimulatedKEP()">Накласти електронний підпис КЕП (симуляція)</button>
+        </div>
+
+        <div id="stmtPreview" class="preview-doc"></div>
+        <div id="signResult"></div>
+        <p class="meta-note" id="dstuFooterNote"></p>
+      </div>
+    </div>
+
+    <!-- TAB 3: Forms of Transactions -->
+    <div id="tab3" class="panel"></div>
+
+    <!-- TAB 4: Power of Attorney Cases -->
+    <div id="tab4" class="panel"></div>
+
+    <!-- TAB 5: Power of Attorney Interactive Auditor -->
+    <div id="tab5" class="panel">
+      <div class="card">
+        <span class="badge">Інтерактивний аудитор · ст. 244–250 ЦК України</span>
+        <h2>Аудит-конструктор довіреності</h2>
+        <p>Позначте параметри вашого проєкту довіреності, щоб миттєво перевірити, чи є документ дійсним, нікчемним або припиненим:</p>
+        <div class="check-grid">
+          <label class="check-item"><input type="checkbox" id="c_date" checked onchange="evaluatePoA()"> <span><strong>Дата вчинення (видачі)</strong> вказана чітко (число, місяць, рік) — <em>абсолютний імператив ч. 3 ст. 247 ЦКУ</em></span></label>
+
+
+          <label class="check-item"><input type="checkbox" id="c_parties" checked onchange="evaluatePoA()"> <span><strong>Ідентифікація довірителя та представника</strong> (ПІБ/найменування, РНОКПП/ЄДРПОУ, паспортні дані/адреса)</span></label>
+          <label class="check-item"><input type="checkbox" id="c_scope" checked onchange="evaluatePoA()"> <span><strong>Конкретний обсяг повноважень</strong> (чіткий перелік дій без розмитого «робити все»)</span></label>
+          <label class="check-item"><input type="checkbox" id="c_sign" checked onchange="evaluatePoA()"> <span><strong>Підпис довірителя</strong> (власноручний підпис фізособи або керівника юрособи — ст. 246 ЦКУ)</span></label>
+          <label class="check-item"><input type="checkbox" id="c_term" onchange="evaluatePoA()"> <span><strong>Строк дії</strong> прямо зазначений у тексті довіреності (якщо НЕ зазначений — довіреність є безстроковою до припинення)</span></label>
+          <label class="check-item"><input type="checkbox" id="c_notary_req" onchange="evaluatePoA()"> <span>Основний правочин вимагає <strong>нотаріальної форми</strong> АБО це довіреність у порядку <strong>передоручення</strong> (ч. 1–2 ст. 245 ЦКУ)</span></label>
+          <label class="check-item"><input type="checkbox" id="c_notary_done" onchange="evaluatePoA()"> <span>Довіреність <strong>посвідчена нотаріально</strong> (або прирівняною посадовою особою за ч. 3 ст. 245 ЦКУ)</span></label>
+          <label class="check-item"><input type="checkbox" id="c_no_revoke" onchange="evaluatePoA()"> <span>У тексті є пункт <strong>«Довіритель відмовляється від права скасувати цю довіреність»</strong></span></label>
+          <label class="check-item"><input type="checkbox" id="c_terminated" onchange="evaluatePoA()"> <span>Настала обставина автоматичного припинення за <strong>ст. 248 ЦКУ</strong> (смерть довірителя/представника, скасування, ліквідація юрособи або закінчення строку)</span></label>
+        </div>
+        <div id="poa-verdict" class="verdict-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Конфігураційний блок нормативів (винесено окремо для швидкого оновлення при зміні ДСТУ/законів)
+    const DSTU_CONFIG = {
+      standard: "ДСТУ 4163:2020",
+      title: "Уніфікована система організаційно-розпорядчої документації",
+      eLaws: "ЗУ «Про електронні документи та електронний документообіг», ЗУ «Про електронну ідентифікацію та електронні довірчі послуги»",
+      adminLaw: "ЗУ «Про адміністративну процедуру» № 2073-IX"
+    };
+
+    document.getElementById("dstuBadge").textContent = DSTU_CONFIG.standard;
+    document.getElementById("dstuFooterNote").textContent =
+      `Актуальний стандарт реквізитів: ${DSTU_CONFIG.standard} (${DSTU_CONFIG.title}). Електронна сила КЕП: ${DSTU_CONFIG.eLaws}.`;
+
+    const quizTab1 = [
+      {
+        q: "Ситуація 1. Марко їде у потязі до Полтави. Провідник просить підтвердити право на поїздку. Який «ігровий персонаж-документ» потрібен?",
+        opts: ["Персонаж «Пасажир» — проїзний квиток (та документ посвідчення особи для іменного квитка)", "Довіреність на управління майном", "Витяг про право власності на квартиру", "Ідентифікаційний код усіх родичів"],
+        ans: 0,
+        exp: "Правильно! Людина завжди головна, а для кожної життєвої ролі («гри») використовується лише цільовий інструмент-документ: у потязі — квиток пасажира (ст. 910 ЦКУ)."
+      },
+      {
+        q: "Ситуація 2. У звичайному торговому центрі охоронець вимагає залишити оригінал паспорта в заставу, щоб взяти візок для покупок. Як діяти?",
+        opts: ["Віддати паспорт — інакше не пустять", "Відмовити: вилучення паспорта у заставу заборонене, діє принцип мінімізації даних", "Сфотографувати паспорт і РНОКПП на телефон охоронця", "Підписати чистий аркуш замість паспорта"],
+        ans: 1,
+        exp: "Правильно! Забирати паспорт у заставу незаконно. Жодна приватна охорона не має права вимагати документи, які не потрібні для законної мети (ст. 32 Конституції України, ЗУ «Про захист персональних даних»)."
+      },
+      {
+        q: "Ситуація 3. Софійка (15 років) хоче записатися до міської бібліотеки та брати книги додому. Яка роль і документ тут доречні?",
+        opts: ["Персонаж «Читач» — читацький квиток бібліотеки", "Нотаріальна довіреність від сусідів", "Вексель на пред’явника", "Трудова книжка"],
+        ans: 0,
+        exp: "Правильно! Для бібліотеки людина вмикає роль «Читача» із читацьким квитком — це простий цільовий документ без передачі зайвих прав чи даних."
+      },
+      {
+        q: "Ситуація 4. В установі Дарі дають бланк «Заява на отримання довідки», де дрібним шрифтом дописано: «Даю безстрокову згоду на передачу моїх даних будь-яким партнерам». Що робити?",
+        opts: ["Підписати не дивлячись, бо «всі так підписують»", "Викреслити зайву згоду або подати заяву вільної форми за ДСТУ 4163:2020 («Власне перо»)", "Піти додому без довідки", "Поставити чужий підпис"],
+        ans: 1,
+        exp: "Правильно! Принцип «Власного пера»: ти — автор свого волевиявлення. Не підписуй нав’язані умови, якщо закон дозволяє вільну форму заяви."
+      },
+      {
+        q: "Ситуація 5. Чи втрачає Людина свої природні права (гідність, свободу, ім’я), якщо тимчасово загубила пластикову ID-картку?",
+        opts: ["Так, без пластику людини юридично не існує", "Ні! Людина первинна, а документ — лише інструмент-перепустка, який можна відновити", "Права переходять до того, хто знайшов картку", "Потрібно наново доводити своє народження у суді щодня"],
+
+        ans: 1,
+        exp: "Правильно! Головне правило Спецкниги А: Людина — первинна, документ — її зручний інструмент. Втрата документа не скасовує саму людину та її права."
+      }
+    ];
+
+    const quizTab3 = [
+      {
+        q: "Кейс 1. Громадянин А. позичає сусіду Б. 4 500 грн строком на 2 місяці. Яка форма правочину вимагається законом?",
+        opts: ["Усна (оскільки сума невелика)", "Проста письмова (для позики фізосіб понад 10 НМДГ — 170 грн; для інших угод фізосіб — понад 20 НМДГ — 340 грн)", "Обов’язково нотаріальна", "Лише електронна з КЕП"],
+        ans: 1,
+        exp: "Правильно: проста письмова форма (ст. 208 та ст. 1047 ЦКУ). При її недотриманні сторони втрачають право посилатися на показання свідків (ст. 218 ЦКУ)."
+      },
+      {
+        q: "Кейс 2. Покупець купує каву та круасан у кав’ярні й відразу оплачує їх на касі. Яка форма правочину застосовується?",
+        opts: ["Усна форма (ст. 206 ЦКУ)", "Проста письмова форма з підписанням двостороннього договору", "Нотаріальна форма", "Лише електронний договір"],
+        ans: 0,
+        exp: "Правильно: усна форма. За ч. 1 ст. 206 ЦКУ усно вчиняються правочини, які повністю виконуються сторонами у момент їх вчинення (чек підтверджує оплату)."
+      },
+      {
+        q: "Кейс 3. Сторони уклали договір купівлі-продажу квартири у простій письмовій формі без нотаріуса і розрахувалися. Який статус договору?",
+        opts: ["Дійсний, бо є підписи обох сторін", "Оспорюваний лише за заявою нотаріуса", "Нікчемний (недійсний у силу закону без рішення суду)", "Дійсний після сплати комунальних послуг"],
+        ans: 2,
+        exp: "Правильно: нікчемний! За ст. 657 та ч. 1 ст. 220 ЦКУ договір купівлі-продажу нерухомості підлягає обов’язковому нотаріальному посвідченню; без цього він нікчемний."
+      },
+      {
+        q: "Кейс 4. Сторони домовилися про штраф (неустойку) за прострочення ремонту усно під час телефонної розмови. Чи дійсна така умова?",
+        opts: ["Так, якщо є свідки", "Ні — правочин щодо забезпечення виконання зобов’язання (неустойка, порука) є нікчемним без письмової форми", "Так, якщо сума до 10 000 грн", "Дійсна лише між друзями"],
+        ans: 1,
+        exp: "Правильно: нікчемна умова! Згідно зі ст. 547 ЦКУ правочин щодо забезпечення виконання зобов’язання (неустойка, порука, завдаток, застава) вчиняється виключно у письмовій формі, інакше він є нікчемним."
+      },
+      {
+        q: "Кейс 5. Клієнт оформив замовлення в інтернет-магазині та підтвердив договір одноразовим ідентифікатором (SMS-кодом) або підписав КЕП. До якої форми це прирівнюється?",
+        opts: ["До усної форми", "До простої письмової форми (ст. 205, 207 ЦКУ)", "До нотаріальної форми", "Не має жодної юридичної сили"],
+        ans: 1,
+        exp: "Правильно: електронна форма з належним електронним підписом (КЕП/УЕП) або одноразовим ідентифікатором прирівнюється до простої письмової форми (ст. 205, 207 ЦКУ, ЗУ «Про електронну комерцію»)."
+      }
+    ];
+
+    const quizTab4 = [
+      {
+        q: "Кейс 1. У нотаріальній довіреності на продаж авто є ПІБ, паспортні дані, чіткі повноваження та підпис, але забули вказати дату її вчинення. Який статус документа?",
+        opts: ["Дійсна 3 роки за замовчуванням", "Нікчемна (ч. 3 ст. 247 ЦКУ)", "Дійсна з дня пред’явлення у сервісному центрі", "Оспорювана"],
+        ans: 1,
+        exp: "Правильно: нікчемна! Ч. 3 ст. 247 ЦКУ прямо встановлює: довіреність, у якій не вказана дата її вчинення, є нікчемною."
+      },
+      {
+        q: "Кейс 2. У довіреності вказана дата видачі (10.05.2026), але НЕ вказано строк її дії. Чи є така довіреність дійсною?",
+        opts: ["Ні, вона нікчемна без строку", "Дійсна лише 1 місяць", "Так, вона зберігає чинність до припинення її дії (безстрокова)", "Дійсна 1 рік"],
+        ans: 2,
+        exp: "Правильно: дійсна! За ч. 1 ст. 247 ЦКУ, якщо строк довіреності не встановлений, вона зберігає чинність до припинення її дії (скасування тощо)."
+      },
+      {
+        q: "Кейс 3. Представник за нотаріальною довіреністю вирішив передати повноваження іншій особі (передоручення) і оформив нову довіреність у простій письмовій формі без нотаріуса. Чи має вона силу?",
+        opts: ["Так, якщо основна довіреність дозволяє передоручення", "Ні — довіреність у порядку передоручення підлягає обов’язковому нотаріальному посвідченню", "Так, на строк до 10 днів", "Дійсна після повідомлення довірителя"],
+        ans: 1,
+
+
+        exp: "Правильно: нікчемна! За ч. 2 ст. 245 ЦКУ довіреність, що видається у порядку передоручення, підлягає обов’язковому нотаріальному посвідченню (крім випадків ч. 4 ст. 245 ЦКУ)."
+      },
+      {
+        q: "Кейс 4. Довіреність видана строком на 3 роки. Через 4 місяці довіритель помер. Чи може представник укласти договір за цією довіреністю наступного дня?",
+        opts: ["Так, бо 3 роки ще не минули", "Ні — представництво за довіреністю автоматично припиняється у разі смерті довірителя", "Так, якщо спадкоємці не знають", "Тільки для купівлі техніки"],
+        ans: 1,
+        exp: "Правильно: ні! За п. 6 ч. 1 ст. 248 ЦКУ представництво за довіреністю припиняється автоматично внаслідок смерті особи, яка видала довіреність."
+      },
+      {
+        q: "Кейс 5. У тексті довіреності записано: «Довіритель відмовляється від права скасувати цю довіреність протягом 2 років». Чи діє ця заборона?",
+        opts: ["Так, це свобода договору", "Ні — відмова від права на скасування довіреності є нікчемною", "Діє лише для юридичних осіб", "Діє при нотаріальному посвідченні"],
+        ans: 1,
+        exp: "Правильно: нікчемна умова! За ч. 2 ст. 249 ЦКУ особа, яка видала довіреність, має право в будь-який час скасувати її, а відмова від цього права є нікчемною."
+      },
+      {
+        q: "Кейс 6 (Місток ЦКУ ↔ УВЗ). Лис підписав документ від імені Бобра БЕЗ довіреності. У чому різниця між звичайним договором і векселем?",
+        opts: ["Різниці немає — в обох випадках відповідає Бобер", "У договорі угода зобов’язує Бобра лише за його наступного схвалення (ст. 241 ЦКУ), а у векселі Лис автоматично відповідає особисто (ст. 8 УВЗ)", "Вексель стає недійсним, а договір — дійсним", "Обидва документи треба просто переписати олівцем"],
+        ans: 1,
+        exp: "Правильно! Це знаменитий Правовий Місток № 5 серії «Золотий Сувій»: ст. 241 ЦКУ (схвалення принципалом) проти суворої особистої відповідальності псевдопредставника за ст. 8 УВЗ!"
+      }
+    ];
+
+    let score = 0;
+    const answered = new Set();
+
+    function renderQuiz(list, containerId, prefix, badgeLabel) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = list.map((item, idx) => {
+        const qId = `${prefix}_${idx}`;
+        return `
+          <div class="card" id="card_${qId}">
+            <span class="badge">${badgeLabel}</span>
+            <p><strong>${item.q}</strong></p>
+            <div class="options">
+              ${item.opts.map((opt, oIdx) => `
+                <button class="opt-btn" onclick="checkAnswer('${qId}', ${oIdx}, ${item.ans}, ${idx}, '${prefix}', this)">${opt}</button>
+              `).join("")}
+            </div>
+            <div class="feedback" id="fb_${qId}"></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function getQuizList(prefix) {
+      if (prefix === "t1") return quizTab1;
+      if (prefix === "t3") return quizTab3;
+      return quizTab4;
+    }
+
+    function checkAnswer(qId, chosen, correct, idx, prefix, btn) {
+      if (answered.has(qId)) return;
+      answered.add(qId);
+      const item = getQuizList(prefix)[idx];
+      const card = document.getElementById(`card_${qId}`);
+
+
+      const buttons = card.querySelectorAll(".opt-btn");
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === correct) b.classList.add("correct");
+      });
+      const fb = document.getElementById(`fb_${qId}`);
+      if (chosen === correct) {
+        score++;
+        document.getElementById("score").textContent = score;
+        fb.className = "feedback show ok";
+      } else {
+        btn.classList.add("wrong");
+        fb.className = "feedback show err";
+      }
+      fb.textContent = item.exp;
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function selectFormMode(mode) {
+      const warn = document.getElementById("forcedWarning");
+      const builder = document.getElementById("freeFormBuilder");
+      if (mode === "forced") {
+        warn.style.display = "block";
+        builder.style.display = "none";
+      } else {
+        warn.style.display = "none";
+        builder.style.display = "block";
+        renderStatement();
+      }
+    }
+
+    function getStatementText() {
+      const to = document.getElementById("f_to").value.trim();
+      const from = document.getElementById("f_from").value.trim();
+      const type = document.getElementById("f_type").value;
+      const dateVal = document.getElementById("f_date").value || new Date().toISOString().slice(0, 10);
+      const fact = document.getElementById("f_fact").value.trim();
+      const norm = document.getElementById("f_norm").value.trim();
+      const req = document.getElementById("f_req").value.trim();
+      const att = document.getElementById("f_att").value.trim();
+      return (
+`                                          Кому: ${to}
+                                          Від: ${from}
+
+                              ${type}
+                 (складено у вільній формі за ${DSTU_CONFIG.standard})
+
+1. Обставини (Факт):
+${fact}
+
+
+
+2. Правове обґрунтування (Норма):
+${norm}
+
+3. Вимога:
+${req}
+
+Додатки: ${att}
+
+Дата: ${dateVal}                                    Підпис: ______________`
+      );
+    }
+
+    function renderStatement() {
+      document.getElementById("stmtPreview").textContent = getStatementText();
+    }
+
+    function setSignMode(mode) {
+      if (mode === "paper") {
+        document.getElementById("signResult").innerHTML = `
+          <div class="verdict-box v-valid">
+            <strong>ОБРАНО ПАПЕРОВУ ФОРМУ («ВЛАСНЕ ПЕРО»):</strong><br>
+            1) Роздрукуйте або напишіть заяву у <strong>2 ідентичних примірниках</strong>.<br>
+            2) Поставте власноручний підпис і дату.<br>
+            3) Подайте обидва примірники до канцелярії та отримайте на СВОЄМУ примірнику <strong>штамп про прийняття, вхідний номер, дату та підпис працівника</strong> (або надішліть цінним листом з описом вкладення та повідомленням про вручення).
+          </div>`;
+      }
+    }
+
+    async function applySimulatedKEP() {
+      const text = getStatementText();
+      const ts = new Date().toISOString();
+      let hexHash = "";
+      try {
+        const data = new TextEncoder().encode(text + "|" + ts);
+        const buf = await crypto.subtle.digest("SHA-256", data);
+        hexHash = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+      } catch (e) {
+        let h = 2166136261;
+        for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+        hexHash = ("00000000" + (h >>> 0).toString(16)).slice(-8).toUpperCase() + "-SIMULATED-KEP";
+      }
+      const author = document.getElementById("f_from").value.split(",")[0] || "Власник ключа";
+      document.getElementById("signResult").innerHTML = `
+        <div class="kep-stamp">
+          <strong>[НАВЧАЛЬНА СИМУЛЯЦІЯ КЕП / ДІЯ.ПІДПИС]</strong><br>
+          Підписант (CN): ${author}<br>
+          Позначка часу (UTC): ${ts}<br>
+          Алгоритм цілісності (SHA-256): ${hexHash}<br>
+          Статус: Підпис валідний у межах симулятора. У реальному житті накладіть справжній КЕП (Дія.Підпис / Приват24 / АЦСК) та збережіть файл .p7s / .asice разом із протоколом перевірки.
+        </div>`;
+    }
+
+    function evaluatePoA() {
+      const hasDate = document.getElementById("c_date").checked;
+
+
+      const hasParties = document.getElementById("c_parties").checked;
+      const hasScope = document.getElementById("c_scope").checked;
+      const hasSign = document.getElementById("c_sign").checked;
+      const hasTerm = document.getElementById("c_term").checked;
+      const notaryReq = document.getElementById("c_notary_req").checked;
+      const notaryDone = document.getElementById("c_notary_done").checked;
+      const noRevoke = document.getElementById("c_no_revoke").checked;
+      const terminated = document.getElementById("c_terminated").checked;
+      const box = document.getElementById("poa-verdict");
+
+      if (terminated) {
+        box.className = "verdict-box v-void";
+        box.innerHTML = "<strong>ВИСНОВОК: ДОВІРЕНІСТЬ ПРИПИНИЛА ДІЮ (ст. 248 ЦК України).</strong><br>Використовувати такий документ заборонено — представник зобов’язаний негайно повернути його (ч. 3 ст. 248 ЦКУ).";
+        return;
+      }
+      if (!hasDate) {
+        box.className = "verdict-box v-void";
+        box.innerHTML = "<strong>ВИСНОВОК: ДОВІРЕНІСТЬ НІКЧЕМНА (ч. 3 ст. 247 ЦК України).</strong><br>Без дати вчинення (видачі) довіреність є недійсною в силу закону без рішення суду.";
+        return;
+      }
+      if (notaryReq && !notaryDone) {
+        box.className = "verdict-box v-void";
+        box.innerHTML = "<strong>ВИСНОВОК: ДОВІРЕНІСТЬ НІКЧЕМНА (ст. 220, ч. 1–2 ст. 245 ЦК України).</strong><br>Не дотримано обов’язкової нотаріальної форми для відповідного правочину або передоручення.";
+        return;
+      }
+      if (!hasSign || !hasParties || !hasScope) {
+        box.className = "verdict-box v-warn";
+        box.innerHTML = "<strong>ВИСНОВОК: ДЕФЕКТ РЕКВІЗИТІВ — ДОКУМЕНТ НЕПРАЦЕЗДАТНИЙ.</strong><br>Відсутність підпису довірителя (ст. 246 ЦКУ), ідентифікації сторін або чіткого обсягу повноважень призведе до відмови третіх осіб у прийнятті довіреності.";
+        return;
+      }
+      let extra = hasTerm
+        ? "Строк дії обмежений періодом/датою, зазначеними у тексті."
+        : "Строк дії НЕ вказано — за ч. 1 ст. 247 ЦКУ довіреність є <strong>дійсною та безстроковою</strong> до моменту її припинення чи скасування.";
+      if (noRevoke) {
+        box.className = "verdict-box v-warn";
+        box.innerHTML = `<strong>ВИСНОВОК: ДОВІРЕНІСТЬ ДІЙСНА, АЛЕ ПУНКТ ПРО «ЗАБОРОНУ СКАСУВАННЯ» Є НІКЧЕМНИМ (ч. 2 ст. 249 ЦКУ).</strong><br>Довіритель усе одно має право скасувати її у будь-який момент. ${extra}`;
+        return;
+      }
+      box.className = "verdict-box v-valid";
+      box.innerHTML = `<strong>ВИСНОВОК: ДОВІРЕНІСТЬ ДІЙСНА.</strong><br>Усі критичні реквізити за ст. 244–247 ЦК України дотримано. ${extra}`;
+    }
+
+    function resetAll() {
+      score = 0;
+      answered.clear();
+      document.getElementById("score").textContent = "0";
+      renderQuiz(quizTab1, "tab1", "t1", "Людина і Персонажі-Документи");
+      renderQuiz(quizTab3, "tab3", "t3", "Форми правочинів · ЦКУ");
+      renderQuiz(quizTab4, "tab4", "t4", "Довіреність і Представництво · ЦКУ / УВЗ");
+    }
+
+    document.getElementById("f_date").value = new Date().toISOString().slice(0, 10);
+    resetAll();
+    evaluatePoA();
+  </script>
+
+
+</body>
+</html>
+
+        
