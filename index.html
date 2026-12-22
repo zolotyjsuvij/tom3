@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Хроніки Золотого Сувою · Том 3 · Інтерактивна карта та Конструктори</title>
+<title>Хроніки Золотого Сувою · Том 3 · Інтерактивна карта 7 зупинок</title>
 <style>
   :root {
     --bg: #FDF8EC; --card: #FFFDF7; --emerald: #1E4D3B; --emerald-dark: #133326;
@@ -124,7 +124,7 @@
     .pin-label { font-size: 9.5px; padding: 1px 5px; }
   }
 
-  .map-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 13px; margin-bottom: 22px; }
+  .map-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 13px; margin-bottom: 18px; }
   .stop-card {
     background: var(--bg); border: 2px solid var(--gold-light); border-radius: 14px;
     padding: 14px 15px; text-decoration: none; color: inherit; display: flex;
@@ -145,81 +145,6 @@
     color: var(--bronze); border-top: 1px dashed var(--gold-light); padding-top: 8px;
   }
   .stop-card.done .stop-foot { color: var(--ok); }
-
-  /* Constructors & Legal Navigators Section */
-  .tools-section {
-    background: var(--mint); border: 2px solid var(--gold); border-radius: 16px;
-    padding: 18px 16px 16px; margin-bottom: 20px;
-  }
-  .tools-head {
-    text-align: center; margin-bottom: 14px;
-  }
-  .tools-kicker {
-    font-family: system-ui, -apple-system, sans-serif; font-size: 11px;
-    font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
-    color: var(--bronze); margin-bottom: 4px;
-  }
-  .tools-head h2 {
-    margin: 0 0 4px; font-size: 19px; color: var(--emerald);
-  }
-  .tools-head p {
-    margin: 0; font-family: system-ui, sans-serif; font-size: 13px; color: var(--muted);
-  }
-  .featured-tool {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 14px; text-decoration: none;
-    background: linear-gradient(135deg, var(--emerald) 0%, var(--emerald-dark) 100%);
-    color: var(--bg); border: 2px solid var(--gold); border-radius: 14px;
-    padding: 16px 18px; margin-bottom: 14px;
-    box-shadow: 0 6px 18px rgba(30, 77, 59, 0.18);
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
-  }
-  .featured-tool:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(30, 77, 59, 0.28);
-  }
-  .featured-info { flex: 1 1 320px; }
-  .featured-badge {
-    display: inline-block; font-family: system-ui, sans-serif; font-size: 11px;
-    font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase;
-    background: rgba(201, 154, 75, 0.26); border: 1px solid #E8C987;
-    color: #F5D590; padding: 3px 10px; border-radius: 999px; margin-bottom: 7px;
-  }
-  .featured-info h3 { margin: 0 0 5px; font-size: 18px; color: #FFFDF7; }
-  .featured-info p {
-    margin: 0; font-family: system-ui, sans-serif; font-size: 13px; color: #DCE9E2;
-  }
-  .featured-cta {
-    font-family: system-ui, sans-serif; font-size: 13px; font-weight: 800;
-    background: linear-gradient(135deg, #E8C987, #C99A4B); color: #1D150A;
-    padding: 10px 16px; border-radius: 10px; white-space: nowrap;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
-  }
-  .tools-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px;
-  }
-  .tool-card {
-    background: var(--card); border: 1.5px solid var(--gold); border-radius: 12px;
-    padding: 13px 14px; text-decoration: none; color: inherit;
-    display: flex; flex-direction: column; justify-content: space-between;
-    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-  }
-  .tool-card:hover {
-    transform: translateY(-2px); border-color: var(--emerald);
-    box-shadow: 0 6px 16px rgba(30, 77, 59, 0.12);
-  }
-  .tool-tag {
-    font-family: system-ui, sans-serif; font-size: 11px; font-weight: 800;
-    color: var(--bronze); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px;
-  }
-  .tool-card h3 { margin: 0 0 5px; font-size: 15.5px; color: var(--emerald); }
-  .tool-card p { margin: 0 0 10px; font-family: system-ui, sans-serif; font-size: 12.5px; color: var(--muted); }
-  .tool-foot {
-    font-family: system-ui, sans-serif; font-size: 12px; font-weight: 700;
-    color: var(--emerald); border-top: 1px dashed var(--gold-light); padding-top: 7px;
-    display: flex; justify-content: space-between;
-  }
-
   .tom4-teaser {
     background: linear-gradient(135deg, #1E4D3B, #16382B); color: #FDF8EC;
     border: 2px solid var(--gold); border-radius: 14px; padding: 16px 18px; text-align: center;
@@ -279,62 +204,6 @@
     </div>
 
     <div class="map-grid" id="mapGrid"></div>
-
-    <!-- SPECIAL BOOK A CONSTRUCTOR & NAVIGATOR TRAINERS -->
-    <section class="tools-section">
-      <div class="tools-head">
-        <div class="tools-kicker">Практичні інструменти серії «Золотий Сувій»</div>
-        <h2>Конструктор «Це ти чи не ти?» та Тренажери-навігатори</h2>
-        <p>Готові інтерактивні інструменти для заяв, застережень, платіжних інструкцій, договорів і перевірки довіреностей</p>
-      </div>
-
-      <a class="featured-tool" href="konstruktor_v7.html">
-        <div class="featured-info">
-          <span class="featured-badge">Спецкнига А · Квест і Конструктор</span>
-          <h3>🗝️ «Це ти чи не ти?» · Квест 10 Ключів і Конструктор</h3>
-          <p>10 рівнів-розслідувань у «Чесному режимі», двоколонкова заява за ДСТУ 4163:2020 (чистий PDF A4 + КЕП), «Цільовий замок», «Слово-місток», «Призначення платежу» та Аудит довіреності.</p>
-        </div>
-        <span class="featured-cta">Відкрити конструктор →</span>
-      </a>
-
-      <div class="tools-grid">
-        <a class="tool-card" href="trenazher_navigator_1.html">
-          <div>
-            <div class="tool-tag">Навігатор № 1</div>
-            <h3>Людина, Документи і Довіреність</h3>
-            <p>Кейси щодо ролей-документів, заяв вільної форми, форм правочинів та реквізитів довіреності.</p>
-          </div>
-          <div class="tool-foot"><span>Пройти тренажер</span><span>→</span></div>
-        </a>
-
-        <a class="tool-card" href="trenazher_navigator_2.html">
-          <div>
-            <div class="tool-tag">Навігатор № 2</div>
-            <h3>Архітектура Переговорів та Договору</h3>
-            <p>Оферта, акцепт, істотні умови договору та стрес-тести проти недобросовісних пасток.</p>
-          </div>
-          <div class="tool-foot"><span>Пройти тренажер</span><span>→</span></div>
-        </a>
-
-        <a class="tool-card" href="trenazher_navigator_3.html">
-          <div>
-            <div class="tool-tag">Навігатор № 3</div>
-            <h3>Докази, Адмінпроцедура та Суд</h3>
-            <p>Фіксація доказів, адміністративна скарга та дерево рішень за ЦПК України і КУпАП.</p>
-          </div>
-          <div class="tool-foot"><span>Пройти тренажер</span><span>→</span></div>
-        </a>
-
-        <a class="tool-card" href="vchytel.html" style="border-color:var(--emerald);background:linear-gradient(180deg,#FFFDF7,#ECF7F0);">
-          <div>
-            <div class="tool-tag" style="color:var(--emerald);">Для вчителя</div>
-            <h3>👩‍🏫 Кабінет вчителя</h3>
-            <p>Журнал отриманих робіт учнів, автоматичний розбір кожної відповіді, аналітика класу та план додаткової роботи.</p>
-          </div>
-          <div class="tool-foot"><span>Відкрити кабінет</span><span>→</span></div>
-        </a>
-      </div>
-    </section>
 
     <div class="tom4-teaser">
       <h3>⛵ Попереду — Том 4: «Представництво, Довіреність та Трасти»</h3>
