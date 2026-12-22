@@ -335,19 +335,22 @@
         if (i === correct) b.classList.add("correct");
       });
       const fb = document.getElementById(`fb_${id}`);
+      const isColon = /^Правильно:\s*/i.test(item.exp);
+      const bodyExp = item.exp.replace(/^Правильно[!:]\s*/i, "");
       if (chosen === correct) {
         score++;
         evPct = Math.min(100, evPct + 6);
         fb.className = "feedback show ok";
+        fb.textContent = (isColon ? "Правильно: " : "Правильно! ") + bodyExp;
       } else {
         btn.classList.add("wrong");
         evPct = Math.max(20, evPct - 5);
         fb.className = "feedback show err";
+        fb.textContent = (isColon ? "Неправильно. Правильна відповідь — " : "Неправильно. ") + bodyExp;
       }
       document.getElementById("score").textContent = `${score} / 9`;
       document.getElementById("evidence").textContent = `${evPct >= 80 ? "Висока" : evPct >= 50 ? "Середня" : "Низька"} (${evPct}%)`;
       document.getElementById("resource").textContent = score >= 6 ? "Ефективно" : "Потребує уваги";
-      fb.textContent = item.exp;
     }
 
     function switchTab(tabId, btn) {

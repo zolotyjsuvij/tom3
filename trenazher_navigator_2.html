@@ -335,15 +335,18 @@
         if (i === correct) b.classList.add("correct");
       });
       const fb = document.getElementById(`fb_${qId}`);
+      const isColon = /^Правильно:\s*/i.test(item.exp);
+      const bodyExp = item.exp.replace(/^Правильно[!:]\s*/i, "");
       if (chosen === correct) {
         score++;
         document.getElementById("score").textContent = score;
         fb.className = "feedback show ok";
+        fb.textContent = (isColon ? "Правильно: " : "Правильно! ") + bodyExp;
       } else {
         btn.classList.add("wrong");
         fb.className = "feedback show err";
+        fb.textContent = (isColon ? "Неправильно. Правильна відповідь — " : "Неправильно. ") + bodyExp;
       }
-      fb.textContent = item.exp;
     }
 
     function evaluateContract() {
