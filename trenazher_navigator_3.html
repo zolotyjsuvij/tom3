@@ -159,21 +159,98 @@
       border-radius: 8px;
       margin-bottom: 12px;
     }
+  
+    .student-card {
+      background: var(--white);
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .student-card input {
+      font-family: Georgia, serif;
+      padding: 8px 10px;
+      border: 1.5px solid #C9B78F;
+      border-radius: 8px;
+      background: var(--parchment);
+      font-size: 0.9rem;
+      flex: 1 1 180px;
+    }
+    .teacher-send-card {
+      background: linear-gradient(135deg, #F2F7F4, #FDF8EC);
+      border: 2px solid var(--emerald);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-top: 18px;
+    }
+    .teacher-send-card h3 { margin: 0 0 6px; color: var(--emerald); }
+    .zvit-link-box {
+      font-family: "Courier New", monospace;
+      font-size: 0.78rem;
+      background: #FFFFFF;
+      border: 1px dashed var(--bronze);
+      border-radius: 8px;
+      padding: 8px 10px;
+      word-break: break-all;
+      margin: 8px 0;
+    }
+    .honest-footer {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .honest-footer a, .honest-footer button {
+      background: none;
+      border: none;
+      color: var(--emerald);
+      text-decoration: underline;
+      cursor: pointer;
+      font-family: Georgia, serif;
+      font-size: 0.82rem;
+      margin: 0 8px;
+    }
+    .pin-backdrop {
+      position: fixed; inset: 0; background: rgba(20,26,22,0.58);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000;
+    }
+    .pin-backdrop.open { display: flex; }
+    .pin-box {
+      max-width: 390px; width: 100%; background: #FFF;
+      border: 2px solid var(--gold); border-radius: 12px; padding: 18px;
+    }
+    .pin-box h3 { margin-top: 0; color: var(--emerald); }
+    .pin-box input {
+      width: 100%; padding: 8px 10px; border: 1.5px solid #C9B78F;
+      border-radius: 8px; font-family: Georgia, serif; margin: 8px 0;
+    }
+
   </style>
 </head>
 <body>
   <header>
-    <div class="series-tag">Екосистема «Золотий Сувій» · Том 6 · Інтерактивний симулятор</div>
+    <div class="series-tag">Сімейна освітньо-правова серія «Золотий Сувій»</div>
     <h1>Тренажер-навігатор № 3: Докази, Адмінпроцедура та Судовий ланцюг</h1>
     <p>Гілка 0 (досудова фіксація та ЗУ № 2073-IX) · Гілка ЦПК (позов → апеляція → касація → ст. 435 ЦПК) · Гілка КУпАП (протокол ст. 251 → 10-денне оскарження → КАСУ)</p>
   </header>
 
   <div class="container">
+    
+    <div class="student-card">
+      <strong style="color:var(--emerald);font-size:0.9rem;">Картка учня (Чесний режим):</strong>
+      <input id="stName" placeholder="Ім’я та прізвище учня" oninput="saveStudentMeta()" />
+      <input id="stClass" placeholder="Клас (напр. 8-А)" style="max-width:160px;" oninput="saveStudentMeta()" />
+    </div>
+
     <div class="metrics-bar">
       <div class="metric-item"><span>Бали рішень</span><strong id="score">0 / 9</strong></div>
       <div class="metric-item"><span>Доказова сила</span><strong id="evidence">Середня (50%)</strong></div>
       <div class="metric-item"><span>Час і ресурс</span><strong id="resource">Оптимально</strong></div>
-      <div class="metric-item"><button class="btn" onclick="resetAll()">Скинути прогрес</button></div>
+      <div class="metric-item"><span>Режим</span><strong>🔒 Чесний</strong></div>
     </div>
 
     <div class="tabs">
@@ -185,6 +262,37 @@
     <div id="branch0" class="panel active"></div>
     <div id="branchCpk" class="panel"></div>
     <div id="branchKupap" class="panel"></div>
+
+    <div id="teacherSendCard" class="teacher-send-card" style="display:none;">
+      <h3>📤 Відправити роботу вчителю</h3>
+      <p style="margin:0 0 8px;font-size:0.88rem;color:var(--muted);">Усі відповіді зафіксовано в «Чесному режимі» (без скасування й повторних спроб). Надішліть посилання вчителю — у Кабінеті вчителя одразу відкриється розбір і план доопрацювання.</p>
+      <div class="zvit-link-box" id="zvitLinkBox"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+        <button class="btn btn-secondary" onclick="shareTeacherReport()">📤 Поділитися посиланням</button>
+        <button class="btn" onclick="copyTeacherReport(false)">Скопіювати посилання</button>
+        <button class="btn" style="background:#FFF;color:var(--emerald);border:1.5px solid var(--emerald);" onclick="copyTeacherReport(true)">Скопіювати код звіту</button>
+      </div>
+      <div id="shareMsg" style="margin-top:6px;font-size:0.84rem;color:var(--ok-text);font-weight:700;"></div>
+    </div>
+
+    <div class="honest-footer">
+      <a href="index.html">← На головну карту</a> ·
+      <a href="vchytel.html">Кабінет вчителя</a> ·
+      <button onclick="openPinModal()">Для вчителя: очистити для нового учня</button>
+    </div>
+
+    <div id="pinModal" class="pin-backdrop" onclick="if(event.target===this) closePinModal()">
+      <div class="pin-box">
+        <h3>Перезапуск для нового учня</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin:0;">Учні не можуть скидати прогрес самостійно. Введіть PIN-код учителя:</p>
+        <input id="pinField" type="password" inputmode="numeric" placeholder="PIN-код учителя" />
+        <div id="pinErr" style="font-size:0.82rem;color:#8B1E1E;margin-bottom:8px;"></div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-secondary" onclick="confirmPinReset()">Очистити</button>
+          <button class="btn" style="background:#FFF;color:var(--emerald);" onclick="closePinModal()">Скасувати</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -296,83 +404,196 @@
       }
     ];
 
-    let score = 0;
-    let evPct = 50;
-    const answered = new Set();
 
+    const HONEST_KEY = "zs_nav3_honest_v1";
+    const TRAINER_ID = "nav3";
+    const TOTAL_Q = 9;
+    const TEACHER_PIN = "2026";
+
+    function utf8ToB64Url(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+    function zsSign(b64) {
+      let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+      const s = b64 + "|ZS-HONEST-2026";
+      for (let i = 0; i < s.length; i++) {
+        const ch = s.charCodeAt(i);
+        h1 ^= ch; h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (ch + i); h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return ((h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0")).toUpperCase().slice(0, 10);
+    }
+    function loadHonest() {
+      try {
+        const raw = localStorage.getItem(HONEST_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.a) && p.a.length === TOTAL_Q) return p;
+        }
+      } catch (e) {}
+      return { n: "", c: "", a: Array(TOTAL_Q).fill(-1), ts: null };
+    }
+    let honest = loadHonest();
+    function saveHonest() { try { localStorage.setItem(HONEST_KEY, JSON.stringify(honest)); } catch (e) {} }
+
+    function syncStudentCardUI() {
+      const nEl = document.getElementById("stName");
+      const cEl = document.getElementById("stClass");
+      const hasAny = honest.a.some(x => x !== -1);
+      if (nEl) { nEl.value = honest.n; nEl.disabled = hasAny; }
+      if (cEl) { cEl.value = honest.c; cEl.disabled = hasAny; }
+    }
+    function saveStudentMeta() {
+      if (honest.a.some(x => x !== -1)) return;
+      honest.n = (document.getElementById("stName").value || "").trim();
+      honest.c = (document.getElementById("stClass").value || "").trim();
+      saveHonest();
+    }
+    function ensureStudentName() {
+      if (honest.a.some(x => x !== -1)) return true;
+      saveStudentMeta();
+      if (!honest.n || honest.n.length < 2) {
+        alert("Спочатку введіть ім’я та прізвище учня у верхній картці!");
+        document.getElementById("stName").focus();
+        return false;
+      }
+      if (!honest.c) honest.c = "Без класу";
+      saveHonest();
+      return true;
+    }
+    function getTeacherReport() {
+      const payload = { v: 1, t: TRAINER_ID, n: honest.n || "Учень", c: honest.c || "Без класу", ts: honest.ts || Date.now(), a: honest.a };
+      const b64 = utf8ToB64Url(JSON.stringify(payload));
+      const token = b64 + "." + zsSign(b64);
+      let url = "vchytel.html?zvit=" + token;
+      try { url = new URL("vchytel.html?zvit=" + token, window.location.href).href; } catch (e) {}
+      return { token, url };
+    }
+    function updateTeacherPanel() {
+      const done = honest.a.filter(x => x !== -1).length;
+      const card = document.getElementById("teacherSendCard");
+      if (!card) return;
+      if (done === 0) { card.style.display = "none"; return; }
+      card.style.display = "block";
+      document.getElementById("zvitLinkBox").textContent = getTeacherReport().url;
+    }
+    function copyRaw(txt, label) {
+      const msg = document.getElementById("shareMsg");
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(() => { msg.textContent = label; }).catch(() => { msg.textContent = label; });
+      } else {
+        const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+        msg.textContent = label;
+      }
+    }
+    function copyTeacherReport(asToken) {
+      const r = getTeacherReport();
+      copyRaw(asToken ? r.token : r.url, asToken ? "✓ Код звіту скопійовано!" : "✓ Посилання для вчителя скопійовано!");
+    }
+    async function shareTeacherReport() {
+      const r = getTeacherReport();
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "Робота учня · Золотий Сувій", text: "Робота учня " + honest.n + " (" + honest.c + "). Розбір у Кабінеті вчителя:", url: r.url });
+          return;
+        } catch (e) {}
+      }
+      copyTeacherReport(false);
+    }
+    function openPinModal() {
+      document.getElementById("pinField").value = "";
+      document.getElementById("pinErr").textContent = "";
+      document.getElementById("pinModal").classList.add("open");
+    }
+    function closePinModal() { document.getElementById("pinModal").classList.remove("open"); }
+    function confirmPinReset() {
+      if (document.getElementById("pinField").value.trim() !== TEACHER_PIN) {
+        document.getElementById("pinErr").textContent = "Невірний PIN-код учителя.";
+        return;
+      }
+      localStorage.removeItem(HONEST_KEY);
+      window.location.reload();
+    }
+
+    function getGlobalIdx(prefix, idx) {
+      if (prefix === "b0") return idx;
+      if (prefix === "cpk") return 3 + idx;
+      return 6 + idx;
+    }
+    function formatFeedback(item, ok) {
+      const isColon = /^Правильно:\s*/i.test(item.exp);
+      const bodyExp = item.exp.replace(/^Правильно[!:]\s*/i, "");
+      return ok
+        ? (isColon ? "Правильно: " : "Правильно! ") + bodyExp
+        : (isColon ? "Неправильно. Правильна відповідь — " : "Неправильно. ") + bodyExp;
+    }
+    function recomputeMetrics() {
+      const allItems = [...branch0Cases, ...branchCpkCases, ...branchKupapCases];
+      let sc = 0, ev = 50, done = 0;
+      honest.a.forEach((ch, i) => {
+        if (ch !== -1) {
+          done++;
+          if (ch === allItems[i].ans) { sc++; ev = Math.min(100, ev + 6); }
+          else { ev = Math.max(20, ev - 5); }
+        }
+      });
+      document.getElementById("score").textContent = `${sc} / 9`;
+      document.getElementById("evidence").textContent = `${ev >= 80 ? "Висока" : ev >= 50 ? "Середня" : "Низька"} (${ev}%)`;
+      document.getElementById("resource").textContent = done === 0 ? "Оптимально" : (sc >= 6 ? "Ефективно" : "Потребує уваги");
+    }
     function renderBranch(list, containerId, prefix, badgeText) {
       const el = document.getElementById(containerId);
       el.innerHTML = list.map((item, idx) => {
-        const id = `${prefix}_${idx}`;
+        const gIdx = getGlobalIdx(prefix, idx);
+        const saved = honest.a[gIdx];
+        const done = saved !== -1;
+        const ok = done && saved === item.ans;
         return `
-          <div class="card" id="card_${id}">
+          <div class="card">
             <span class="badge">${badgeText}</span>
             <p><strong>${item.q}</strong></p>
             <div class="options">
-              ${item.opts.map((opt, oIdx) => `
-                <button class="opt-btn" onclick="answer('${id}', ${oIdx}, ${item.ans}, '${prefix}', ${idx}, this)">${opt}</button>
-              `).join("")}
+              ${item.opts.map((opt, oIdx) => {
+                let c = "opt-btn";
+                if (done) {
+                  if (oIdx === item.ans) c += " correct";
+                  else if (oIdx === saved) c += " wrong";
+                }
+                return `<button class="${c}" ${done ? "disabled" : ""} onclick="answer('${prefix}', ${idx}, ${oIdx})">${opt}</button>`;
+              }).join("")}
             </div>
-            <div class="feedback" id="fb_${id}"></div>
+            <div class="feedback ${done ? (ok ? "show ok" : "show err") : ""}">${done ? formatFeedback(item, ok) : ""}</div>
           </div>
         `;
       }).join("");
     }
-
-    function getList(prefix) {
-      if (prefix === "b0") return branch0Cases;
-      if (prefix === "cpk") return branchCpkCases;
-      return branchKupapCases;
+    function answer(prefix, idx, chosen) {
+      const gIdx = getGlobalIdx(prefix, idx);
+      if (honest.a[gIdx] !== -1) return;
+      if (!ensureStudentName()) return;
+      honest.a[gIdx] = chosen;
+      if (honest.a.every(x => x !== -1)) honest.ts = Date.now();
+      saveHonest();
+      renderAllBranches();
     }
-
-    function answer(id, chosen, correct, prefix, idx, btn) {
-      if (answered.has(id)) return;
-      answered.add(id);
-      const item = getList(prefix)[idx];
-      const card = document.getElementById(`card_${id}`);
-      card.querySelectorAll(".opt-btn").forEach((b, i) => {
-        b.disabled = true;
-        if (i === correct) b.classList.add("correct");
-      });
-      const fb = document.getElementById(`fb_${id}`);
-      const isColon = /^Правильно:\s*/i.test(item.exp);
-      const bodyExp = item.exp.replace(/^Правильно[!:]\s*/i, "");
-      if (chosen === correct) {
-        score++;
-        evPct = Math.min(100, evPct + 6);
-        fb.className = "feedback show ok";
-        fb.textContent = (isColon ? "Правильно: " : "Правильно! ") + bodyExp;
-      } else {
-        btn.classList.add("wrong");
-        evPct = Math.max(20, evPct - 5);
-        fb.className = "feedback show err";
-        fb.textContent = (isColon ? "Неправильно. Правильна відповідь — " : "Неправильно. ") + bodyExp;
-      }
-      document.getElementById("score").textContent = `${score} / 9`;
-      document.getElementById("evidence").textContent = `${evPct >= 80 ? "Висока" : evPct >= 50 ? "Середня" : "Низька"} (${evPct}%)`;
-      document.getElementById("resource").textContent = score >= 6 ? "Ефективно" : "Потребує уваги";
-    }
-
     function switchTab(tabId, btn) {
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       document.getElementById(tabId).classList.add("active");
       btn.classList.add("active");
     }
-
-    function resetAll() {
-      score = 0;
-      evPct = 50;
-      answered.clear();
-      document.getElementById("score").textContent = "0 / 9";
-      document.getElementById("evidence").textContent = "Середня (50%)";
-      document.getElementById("resource").textContent = "Оптимально";
+    function renderAllBranches() {
+      syncStudentCardUI();
+      recomputeMetrics();
       renderBranch(branch0Cases, "branch0", "b0", "Гілка 0 · Досудова фіксація / ЗУ № 2073-IX");
       renderBranch(branchCpkCases, "branchCpk", "cpk", "Гілка 1 · ЦПК України");
       renderBranch(branchKupapCases, "branchKupap", "kupap", "Гілка 2 · КУпАП / КАСУ");
+      updateTeacherPanel();
     }
-
-    resetAll();
+    renderAllBranches();
   </script>
 </body>
 </html>

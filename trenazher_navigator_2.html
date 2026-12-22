@@ -170,19 +170,96 @@
     .v-valid { background: var(--ok-bg); color: var(--ok-text); border: 1.5px solid var(--ok-border); }
     .v-void { background: var(--err-bg); color: var(--err-text); border: 1.5px solid var(--err-border); }
     .v-warn { background: var(--warn-bg); color: var(--warn-text); border: 1.5px solid var(--warn-border); }
+  
+    .student-card {
+      background: var(--white);
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .student-card input {
+      font-family: Georgia, serif;
+      padding: 8px 10px;
+      border: 1.5px solid #C9B78F;
+      border-radius: 8px;
+      background: var(--parchment);
+      font-size: 0.9rem;
+      flex: 1 1 180px;
+    }
+    .teacher-send-card {
+      background: linear-gradient(135deg, #F2F7F4, #FDF8EC);
+      border: 2px solid var(--emerald);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-top: 18px;
+    }
+    .teacher-send-card h3 { margin: 0 0 6px; color: var(--emerald); }
+    .zvit-link-box {
+      font-family: "Courier New", monospace;
+      font-size: 0.78rem;
+      background: #FFFFFF;
+      border: 1px dashed var(--bronze);
+      border-radius: 8px;
+      padding: 8px 10px;
+      word-break: break-all;
+      margin: 8px 0;
+    }
+    .honest-footer {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .honest-footer a, .honest-footer button {
+      background: none;
+      border: none;
+      color: var(--emerald);
+      text-decoration: underline;
+      cursor: pointer;
+      font-family: Georgia, serif;
+      font-size: 0.82rem;
+      margin: 0 8px;
+    }
+    .pin-backdrop {
+      position: fixed; inset: 0; background: rgba(20,26,22,0.58);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000;
+    }
+    .pin-backdrop.open { display: flex; }
+    .pin-box {
+      max-width: 390px; width: 100%; background: #FFF;
+      border: 2px solid var(--gold); border-radius: 12px; padding: 18px;
+    }
+    .pin-box h3 { margin-top: 0; color: var(--emerald); }
+    .pin-box input {
+      width: 100%; padding: 8px 10px; border: 1.5px solid #C9B78F;
+      border-radius: 8px; font-family: Georgia, serif; margin: 8px 0;
+    }
+
   </style>
 </head>
 <body>
   <header>
-    <div class="series-tag">Екосистема «Золотий Сувій» · Інтерактивний симулятор</div>
+    <div class="series-tag">Сімейна освітньо-правова серія «Золотий Сувій»</div>
     <h1>Тренажер-навігатор № 2: Архітектура Переговорів та Договору</h1>
     <p>Добровільність (ст. 203, 627 ЦКУ) · Запрошення, Оферта, Зустрічна оферта, Акцепт · Конструктор істотних умов · Стрес-тести контрагента</p>
   </header>
 
   <div class="container">
+    
+    <div class="student-card">
+      <strong style="color:var(--emerald);font-size:0.9rem;">Картка учня (Чесний режим):</strong>
+      <input id="stName" placeholder="Ім’я та прізвище учня" oninput="saveStudentMeta()" />
+      <input id="stClass" placeholder="Клас (напр. 8-А)" style="max-width:160px;" oninput="saveStudentMeta()" />
+    </div>
+
     <div class="score-bar">
       <div>Бали у кейсах: <strong id="score">0</strong> / <span id="total">12</span></div>
-      <button class="btn" onclick="resetAll()">Скинути прогрес</button>
+      <span style="font-size:0.84rem;color:#DFECE5;">🔒 Чесний режим: відповіді фіксуються назавжди</span>
     </div>
 
     <div class="tabs">
@@ -213,6 +290,37 @@
     </div>
 
     <div id="tab4" class="panel"></div>
+
+    <div id="teacherSendCard" class="teacher-send-card" style="display:none;">
+      <h3>📤 Відправити роботу вчителю</h3>
+      <p style="margin:0 0 8px;font-size:0.88rem;color:var(--muted);">Усі відповіді зафіксовано в «Чесному режимі» (без скасування й повторних спроб). Надішліть посилання вчителю — у Кабінеті вчителя одразу відкриється розбір і план доопрацювання.</p>
+      <div class="zvit-link-box" id="zvitLinkBox"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+        <button class="btn btn-secondary" onclick="shareTeacherReport()">📤 Поділитися посиланням</button>
+        <button class="btn" onclick="copyTeacherReport(false)">Скопіювати посилання</button>
+        <button class="btn" style="background:#FFF;color:var(--emerald);border:1.5px solid var(--emerald);" onclick="copyTeacherReport(true)">Скопіювати код звіту</button>
+      </div>
+      <div id="shareMsg" style="margin-top:6px;font-size:0.84rem;color:var(--ok-text);font-weight:700;"></div>
+    </div>
+
+    <div class="honest-footer">
+      <a href="index.html">← На головну карту</a> ·
+      <a href="vchytel.html">Кабінет вчителя</a> ·
+      <button onclick="openPinModal()">Для вчителя: очистити для нового учня</button>
+    </div>
+
+    <div id="pinModal" class="pin-backdrop" onclick="if(event.target===this) closePinModal()">
+      <div class="pin-box">
+        <h3>Перезапуск для нового учня</h3>
+        <p style="font-size:0.85rem;color:var(--muted);margin:0;">Учні не можуть скидати прогрес самостійно. Введіть PIN-код учителя:</p>
+        <input id="pinField" type="password" inputmode="numeric" placeholder="PIN-код учителя" />
+        <div id="pinErr" style="font-size:0.82rem;color:#8B1E1E;margin-bottom:8px;"></div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-secondary" onclick="confirmPinReset()">Очистити</button>
+          <button class="btn" style="background:#FFF;color:var(--emerald);" onclick="closePinModal()">Скасувати</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -297,56 +405,179 @@
       }
     ];
 
-    let score = 0;
-    const answered = new Set();
 
+    const HONEST_KEY = "zs_nav2_honest_v1";
+    const TRAINER_ID = "nav2";
+    const TOTAL_Q = 12;
+    const TEACHER_PIN = "2026";
+
+    function utf8ToB64Url(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+    function zsSign(b64) {
+      let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+      const s = b64 + "|ZS-HONEST-2026";
+      for (let i = 0; i < s.length; i++) {
+        const ch = s.charCodeAt(i);
+        h1 ^= ch; h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (ch + i); h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return ((h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0")).toUpperCase().slice(0, 10);
+    }
+    function loadHonest() {
+      try {
+        const raw = localStorage.getItem(HONEST_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && Array.isArray(p.a) && p.a.length === TOTAL_Q) return p;
+        }
+      } catch (e) {}
+      return { n: "", c: "", a: Array(TOTAL_Q).fill(-1), ts: null };
+    }
+    let honest = loadHonest();
+    function saveHonest() { try { localStorage.setItem(HONEST_KEY, JSON.stringify(honest)); } catch (e) {} }
+
+    function syncStudentCardUI() {
+      const nEl = document.getElementById("stName");
+      const cEl = document.getElementById("stClass");
+      const hasAny = honest.a.some(x => x !== -1);
+      if (nEl) { nEl.value = honest.n; nEl.disabled = hasAny; }
+      if (cEl) { cEl.value = honest.c; cEl.disabled = hasAny; }
+    }
+    function saveStudentMeta() {
+      if (honest.a.some(x => x !== -1)) return;
+      honest.n = (document.getElementById("stName").value || "").trim();
+      honest.c = (document.getElementById("stClass").value || "").trim();
+      saveHonest();
+    }
+    function ensureStudentName() {
+      if (honest.a.some(x => x !== -1)) return true;
+      saveStudentMeta();
+      if (!honest.n || honest.n.length < 2) {
+        alert("Спочатку введіть ім’я та прізвище учня у верхній картці!");
+        document.getElementById("stName").focus();
+        return false;
+      }
+      if (!honest.c) honest.c = "Без класу";
+      saveHonest();
+      return true;
+    }
+    function getTeacherReport() {
+      const payload = { v: 1, t: TRAINER_ID, n: honest.n || "Учень", c: honest.c || "Без класу", ts: honest.ts || Date.now(), a: honest.a };
+      const b64 = utf8ToB64Url(JSON.stringify(payload));
+      const token = b64 + "." + zsSign(b64);
+      let url = "vchytel.html?zvit=" + token;
+      try { url = new URL("vchytel.html?zvit=" + token, window.location.href).href; } catch (e) {}
+      return { token, url };
+    }
+    function updateTeacherPanel() {
+      const done = honest.a.filter(x => x !== -1).length;
+      const card = document.getElementById("teacherSendCard");
+      if (!card) return;
+      if (done === 0) { card.style.display = "none"; return; }
+      card.style.display = "block";
+      document.getElementById("zvitLinkBox").textContent = getTeacherReport().url;
+    }
+    function copyRaw(txt, label) {
+      const msg = document.getElementById("shareMsg");
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(() => { msg.textContent = label; }).catch(() => { msg.textContent = label; });
+      } else {
+        const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+        msg.textContent = label;
+      }
+    }
+    function copyTeacherReport(asToken) {
+      const r = getTeacherReport();
+      copyRaw(asToken ? r.token : r.url, asToken ? "✓ Код звіту скопійовано!" : "✓ Посилання для вчителя скопійовано!");
+    }
+    async function shareTeacherReport() {
+      const r = getTeacherReport();
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "Робота учня · Золотий Сувій", text: "Робота учня " + honest.n + " (" + honest.c + "). Розбір у Кабінеті вчителя:", url: r.url });
+          return;
+        } catch (e) {}
+      }
+      copyTeacherReport(false);
+    }
+    function openPinModal() {
+      document.getElementById("pinField").value = "";
+      document.getElementById("pinErr").textContent = "";
+      document.getElementById("pinModal").classList.add("open");
+    }
+    function closePinModal() { document.getElementById("pinModal").classList.remove("open"); }
+    function confirmPinReset() {
+      if (document.getElementById("pinField").value.trim() !== TEACHER_PIN) {
+        document.getElementById("pinErr").textContent = "Невірний PIN-код учителя.";
+        return;
+      }
+      localStorage.removeItem(HONEST_KEY);
+      window.location.reload();
+    }
+
+    function getGlobalIdx(prefix, idx) {
+      if (prefix === "t1") return idx;
+      if (prefix === "t2") return 4 + idx;
+      return 8 + idx;
+    }
+    function formatFeedback(item, ok) {
+      const isColon = /^Правильно:\s*/i.test(item.exp);
+      const bodyExp = item.exp.replace(/^Правильно[!:]\s*/i, "");
+      return ok
+        ? (isColon ? "Правильно: " : "Правильно! ") + bodyExp
+        : (isColon ? "Неправильно. Правильна відповідь — " : "Неправильно. ") + bodyExp;
+    }
+    function recomputeScore() {
+      const allItems = [...quizTab1, ...quizTab2, ...quizTab4];
+      const sc = honest.a.reduce((acc, ch, i) => acc + (ch === allItems[i].ans ? 1 : 0), 0);
+      document.getElementById("score").textContent = sc;
+    }
     function renderQuiz(list, containerId, prefix, badgeLabel) {
       const container = document.getElementById(containerId);
       container.innerHTML = list.map((item, idx) => {
-        const qId = `${prefix}_${idx}`;
+        const gIdx = getGlobalIdx(prefix, idx);
+        const saved = honest.a[gIdx];
+        const done = saved !== -1;
+        const ok = done && saved === item.ans;
         return `
-          <div class="card" id="card_${qId}">
+          <div class="card">
             <span class="badge">${badgeLabel}</span>
             <p><strong>${item.q}</strong></p>
             <div class="options">
-              ${item.opts.map((opt, oIdx) => `
-                <button class="opt-btn" onclick="checkAnswer('${qId}', ${oIdx}, ${item.ans}, ${idx}, '${prefix}', this)">${opt}</button>
-              `).join("")}
+              ${item.opts.map((opt, oIdx) => {
+                let c = "opt-btn";
+                if (done) {
+                  if (oIdx === item.ans) c += " correct";
+                  else if (oIdx === saved) c += " wrong";
+                }
+                return `<button class="${c}" ${done ? "disabled" : ""} onclick="checkAnswer('${prefix}', ${idx}, ${oIdx})">${opt}</button>`;
+              }).join("")}
             </div>
-            <div class="feedback" id="fb_${qId}"></div>
+            <div class="feedback ${done ? (ok ? "show ok" : "show err") : ""}">${done ? formatFeedback(item, ok) : ""}</div>
           </div>
         `;
       }).join("");
     }
-
-    function getList(prefix) {
-      if (prefix === "t1") return quizTab1;
-      if (prefix === "t2") return quizTab2;
-      return quizTab4;
+    function checkAnswer(prefix, idx, chosen) {
+      const gIdx = getGlobalIdx(prefix, idx);
+      if (honest.a[gIdx] !== -1) return;
+      if (!ensureStudentName()) return;
+      honest.a[gIdx] = chosen;
+      if (honest.a.every(x => x !== -1)) honest.ts = Date.now();
+      saveHonest();
+      renderAllQuizzes();
     }
-
-    function checkAnswer(qId, chosen, correct, idx, prefix, btn) {
-      if (answered.has(qId)) return;
-      answered.add(qId);
-      const item = getList(prefix)[idx];
-      const card = document.getElementById(`card_${qId}`);
-      card.querySelectorAll(".opt-btn").forEach((b, i) => {
-        b.disabled = true;
-        if (i === correct) b.classList.add("correct");
-      });
-      const fb = document.getElementById(`fb_${qId}`);
-      const isColon = /^Правильно:\s*/i.test(item.exp);
-      const bodyExp = item.exp.replace(/^Правильно[!:]\s*/i, "");
-      if (chosen === correct) {
-        score++;
-        document.getElementById("score").textContent = score;
-        fb.className = "feedback show ok";
-        fb.textContent = (isColon ? "Правильно: " : "Правильно! ") + bodyExp;
-      } else {
-        btn.classList.add("wrong");
-        fb.className = "feedback show err";
-        fb.textContent = (isColon ? "Неправильно. Правильна відповідь — " : "Неправильно. ") + bodyExp;
-      }
+    function renderAllQuizzes() {
+      syncStudentCardUI();
+      recomputeScore();
+      renderQuiz(quizTab1, "tab1", "t1", "Добровільність і свобода · ЦКУ");
+      renderQuiz(quizTab2, "tab2", "t2", "Оферта й Акцепт · ЦКУ");
+      renderQuiz(quizTab4, "tab4", "t4", "Стрес-тести контрагента");
+      updateTeacherPanel();
     }
 
     function evaluateContract() {
@@ -379,16 +610,7 @@
       btn.classList.add("active");
     }
 
-    function resetAll() {
-      score = 0;
-      answered.clear();
-      document.getElementById("score").textContent = "0";
-      renderQuiz(quizTab1, "tab1", "t1", "Добровільність і свобода · ЦКУ");
-      renderQuiz(quizTab2, "tab2", "t2", "Оферта й Акцепт · ЦКУ");
-      renderQuiz(quizTab4, "tab4", "t4", "Стрес-тести контрагента");
-    }
-
-    resetAll();
+    renderAllQuizzes();
     evaluateContract();
   </script>
 </body>

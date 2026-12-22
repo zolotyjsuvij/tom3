@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Золотий Сувій · Кабінет вчителя — Роботи учнів та аналіз</title>
+  <style>
+    :root {
+      --emerald: #1E4D3B;
+      --emerald-dark: #143629;
+      --bronze: #9E6B1E;
+      --gold: #C99A4B;
+      --parchment: #FDF8EC;
+      --mint: #F2F7F4;
+      --sand: #F6F1E4;
+      --white: #FFFFFF;
+      --ink: #1F2421;
+      --muted: #55605A;
+      --ok-bg: #E6F4EC;
+      --ok-br: #2E7D52;
+      --ok-tx: #164E31;
+      --err-bg: #FDECEC;
+      --err-br: #C53030;
+      --err-tx: #8B1E1E;
+      --warn-bg: #FEF6E4;
+      --warn-br: #C99A4B;
+      --warn-tx: #7C5112;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: var(--parchment);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    header.app-header {
+      background: linear-gradient(135deg, var(--emerald-dark), var(--emerald));
+      color: var(--parchment);
+      padding: 22px 16px;
+      text-align: center;
+      border-bottom: 4px solid var(--gold);
+    }
+    .series-tag {
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #F4D58D;
+      margin-bottom: 5px;
+      font-weight: 700;
+    }
+    header.app-header h1 { margin: 0 0 6px; font-size: clamp(1.3rem, 4vw, 1.65rem); }
+    header.app-header p { margin: 0 auto; max-width: 760px; font-size: 0.92rem; color: #DFECE5; }
+
+    .container { max-width: 1040px; margin: 18px auto 48px; padding: 0 14px; }
+    .card {
+      background: var(--white);
+      border: 1.5px solid var(--gold);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 3px 10px rgba(30, 77, 59, 0.06);
+    }
+    .card h2, .card h3 { margin-top: 0; color: var(--emerald); }
+    .badge {
+      display: inline-block;
+      background: var(--mint);
+      color: var(--emerald);
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      margin-bottom: 8px;
+    }
+    .hint { font-size: 0.84rem; color: var(--muted); }
+
+    .import-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 10px;
+    }
+    .import-row input {
+      flex: 1 1 320px;
+      font-family: Georgia, serif;
+      padding: 9px 11px;
+      border: 1.5px solid #CBB991;
+      border-radius: 8px;
+      background: var(--parchment);
+      font-size: 0.9rem;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn {
+      font-family: Georgia, serif;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--gold);
+      background: var(--emerald);
+      color: var(--white);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--emerald-dark); }
+    .btn-bronze { background: var(--bronze); }
+    .btn-outline { background: var(--white); color: var(--emerald); border: 1.5px solid var(--emerald); }
+    .btn-danger { background: #A63A3A; border-color: #8B1E1E; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-box {
+      background: var(--mint);
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-box span { display: block; font-size: 0.78rem; color: var(--muted); }
+    .stat-box strong { font-size: 1.35rem; color: var(--emerald); }
+
+    .layout-2col {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .layout-2col { grid-template-columns: 1fr; }
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .filter-bar select, .filter-bar input {
+      font-family: Georgia, serif;
+      padding: 7px 9px;
+      border: 1px solid #CBB991;
+      border-radius: 8px;
+      background: var(--parchment);
+      font-size: 0.84rem;
+    }
+
+    .work-list { display: grid; gap: 8px; max-height: 540px; overflow-y: auto; }
+    .work-item {
+      border: 1.5px solid #D8C59B;
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--parchment);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .work-item:hover { border-color: var(--emerald); background: var(--mint); }
+    .work-item.active {
+      border: 2px solid var(--emerald);
+      background: #FFFDF7;
+      box-shadow: 0 0 0 3px rgba(30, 77, 59, 0.12);
+    }
+    .work-top { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; color: var(--emerald); font-size: 0.92rem; }
+    .work-meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .pill-ok { background: var(--ok-bg); color: var(--ok-tx); border: 1px solid var(--ok-br); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-tx); border: 1px solid var(--warn-br); }
+    .pill-err { background: var(--err-bg); color: var(--err-tx); border: 1px solid var(--err-br); }
+
+    .plan-box {
+      background: var(--warn-bg);
+      border: 1.5px solid var(--gold);
+      border-left: 5px solid var(--bronze);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 12px 0;
+    }
+    .plan-box h3 { margin: 0 0 8px; color: var(--bronze); }
+    .plan-item {
+      background: #FFFFFF;
+      border: 1px solid #E2CFA3;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+    }
+
+    .q-row {
+      border: 1px solid #DFCFA9;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.89rem;
+    }
+    .q-row.ok { background: var(--ok-bg); border-left: 4px solid var(--ok-br); }
+    .q-row.err { background: var(--err-bg); border-left: 4px solid var(--err-br); }
+    .q-row.skip { background: #F5F2EA; border-left: 4px solid #888; }
+
+    .bar-row { margin-bottom: 8px; font-size: 0.88rem; }
+    .bar-track { height: 9px; background: #EFE6D0; border-radius: 999px; overflow: hidden; margin-top: 3px; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--bronze), #C53030); border-radius: 999px; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--emerald);
+      color: var(--parchment);
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1.5px solid var(--gold);
+      font-size: 0.88rem;
+      display: none;
+      z-index: 999;
+    }
+
+    footer.app-footer { text-align: center; padding: 14px; font-size: 0.84rem; color: var(--muted); }
+    footer.app-footer a { color: var(--emerald); font-weight: 700; margin: 0 8px; }
+
+    @media print {
+      header.app-header, .no-print, footer.app-footer, .toast { display: none !important; }
+      body { background: #FFFFFF !important; }
+      .layout-2col { display: block !important; }
+      .card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="series-tag">Освітньо-правова серія «Золотий Сувій»</div>
+    <h1>Кабінет вчителя · Журнал та аналіз робіт учнів</h1>
+    <p>Приймайте посилання від учнів, переглядайте автоматичний розбір кожної відповіді та миттєвий план додаткового опрацювання</p>
+  </header>
+
+  <div class="container">
+    <!-- Import Bar -->
+    <div class="card no-print">
+      <span class="badge">Додавання роботи учня</span>
+      <p class="hint" style="margin:0;">Коли учень надсилає вам посилання з тренажера — просто відкрийте його, і робота автоматично збережеться в журналі нижче. Або вставте посилання / код звіту вручну:</p>
+      <div class="import-row">
+        <input id="manualTokenInput" placeholder="Вставте посилання від учня (vchytel.html?zvit=...) або короткий код звіту" />
+        <button class="btn" onclick="importManualToken()">Прийняти роботу</button>
+      </div>
+      <div id="importMsg" style="margin-top:8px;font-size:0.88rem;"></div>
+      <p class="hint" style="margin:10px 0 0;"><strong>Підказка для вчителя:</strong> у всіх тренажерах увімкнено «Чесний режим» (учні не можуть скидати прогрес чи змінювати відповідь). Якщо ви працюєте на спільному шкільному планшеті, PIN-код для очищення пристрою перед наступним учнем: <strong>2026</strong>.</p>
+    </div>
+
+    <!-- Summary Metrics -->
+    <div class="stats-grid no-print" id="summaryStats"></div>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="layout-2col">
+      <!-- Left: Journal of Student Works -->
+      <div class="card no-print">
+        <span class="badge">Журнал отриманих робіт</span>
+        <h3 style="margin-bottom:8px;">Роботи учнів</h3>
+        <div class="filter-bar">
+          <input id="fltSearch" placeholder="Пошук учня / класу" oninput="renderJournal()" />
+          <select id="fltTrainer" onchange="renderJournal()">
+            <option value="all">Усі тренажери</option>
+            <option value="k10">Квест: 10 Ключів</option>
+            <option value="nav1">Навігатор № 1</option>
+            <option value="nav2">Навігатор № 2</option>
+            <option value="nav3">Навігатор № 3</option>
+          </select>
+        </div>
+        <div id="workList" class="work-list"></div>
+        <div class="btn-row">
+          <button class="btn btn-outline" style="font-size:0.8rem;" onclick="exportCsv()">Експорт журналу (CSV)</button>
+        </div>
+      </div>
+
+      <!-- Right: Selected Student Detailed Report -->
+      <div class="card" id="detailPanel">
+        <span class="badge">Розбір роботи</span>
+        <h2>Оберіть роботу учня зі списку ліворуч</h2>
+        <p class="hint">Тут одразу з’явиться перевірка автентичності звіту, детальний розбір усіх відповідей та готовий план <strong>«Над чим попрацювати додатково»</strong> із посиланнями на розділи книги.</p>
+      </div>
+    </div>
+
+    <!-- Class-wide Analytics -->
+    <div class="card no-print" id="classAnalyticsCard" style="display:none;">
+      <span class="badge">Аналітика класу</span>
+      <h3>Найскладніші теми (де учні помиляються найчастіше)</h3>
+      <p class="hint" style="margin-top:0;">Цей блок автоматично підсумовує помилки всіх учнів із журналу, щоб ви бачили, яку тему варто розібрати на наступному уроці.</p>
+      <div id="classWeakBars"></div>
+    </div>
+
+    <footer class="app-footer">
+      <a href="index.html">← На головну карту</a> ·
+      <a href="konstruktor_v7.html">Квест 10 Ключів і Конструктор</a> ·
+      <a href="trenazher_navigator_1.html">Навігатор № 1</a> ·
+      <a href="trenazher_navigator_2.html">Навігатор № 2</a> ·
+      <a href="trenazher_navigator_3.html">Навігатор № 3</a>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast">Скопійовано!</div>
+
+  <script>
+    const JOURNAL_KEY = "zs_teacher_journal_v1";
+
+    // Canonical Answer Keys & Tailored Follow-Up Plans for ALL 4 Trainers
+    const CATALOG = {
+      k10: {
+        title: "Квест «Це ти чи не ти?» (10 Золотих Ключів)",
+        items: [
+          { topic: "Ключ 1 · Хто ти є насправді? (Паспорт як пасивний порт)", ref: "Спецкнига А, Розділ 1 (стор. 5–8), ст. 197 КУпАП", ans: 1, correctTxt: "Відмовити: паспорт — пасивний порт, застава паспорта заборонена (ст. 197 КУпАП)", task: "Розібрати приклад «Суддя в автобусі» та виконати хвилинний експеримент «Табличка на дверях»." },
+          { topic: "Ключ 2 · «Цільовий замок» та право на фото", ref: "Спецкнига А, Розділ 2 (стор. 9–12), п. 11 ч. 2 ст. 8 ЗУ про ПД, ст. 307–308 ЦКУ", ans: 2, correctTxt: "Закреслити зайве й дописати «Цільовий замок» + сфотографувати сторінку", task: "Потренуватися викреслювати зайві пункти у вправі «Зайвий рюкзак» та переписати 1 формулу «Цільового замка»." },
+          { topic: "Ключ 3 · «Власне перо» (ДСТУ 4163:2020 + КЕП)", ref: "Спецкнига А, Розділ 3 (стор. 13–16), ДСТУ 4163:2020", ans: 1, correctTxt: "Подати двоколонкову заяву цінним листом з описом вкладення або з КЕП і застереженням", task: "Зібрати тренувальну двоколонкову заяву на вкладці «Власне перо» з повним ПІБ у шапці й підписом за ДСТУ." },
+          { topic: "Ключ 4 · 500 сторінок правил і «Тихий вихід»", ref: "Спецкнига А, Розділ 4 (стор. 17–20), ст. 627, 634 ЦКУ", ans: 0, correctTxt: "Письмова відмова → гаряча лінія з номером → «Тихий вихід» без сварки", task: "Програти вголос 4 спокійні фрази з тренажера «Що сказати на гарячу лінію?» (стор. 47)." },
+          { topic: "Ключ 5 · «Слово-місток» vs Індосамент vs Цесія", ref: "Спецкнига А, Розділ 5 (стор. 21–24), ст. 12, 203 ЦКУ", ans: 2, correctTxt: "«Слово-місток» (перенос слова на зворот) + фото обох сторін", task: "Зробити вправу руками «Збудуй Слово-місток» на звичайному аркуші й повторити таблицю відмінностей індосаменту, цесії та застереження." },
+          { topic: "Ключ 6 · Мовчазний акцепт, трекінг і Е-кабінет", ref: "Спецкнига А, Розділ 6 (стор. 25–28), ст. 127, 272 ЦПК", ans: 1, correctTxt: "У Е-кабінеті строк іде одразу після доставки, видалення ярлика не скасовує доставку", task: "Порівняти паперову пошту та Електронний кабінет за таблицею на стор. 27." },
+          { topic: "Ключ 7 · Карта Годинників і правда про вексель", ref: "Спецкнига А, Розділ 7 (стор. 29–32), КУпАП, ЦПК, УВЗ", ans: 0, correctTxt: "14 дн. · 10 дн. · 30 дн. · 0 дн. після видачі векселя (міфу про 72 години не існує)", task: "Пройти гру «Світлофор строків» (стор. 30) і запам’ятати 4 кольори циферблатів." },
+          { topic: "Ключ 8 · Банківський слід і «Призначення платежу»", ref: "Спецкнига А, Розділ 8 (стор. 33–36), ст. 534, 1212 ЦКУ", ans: 1, correctTxt: "Вказати послугу, місяць, показники, о/р і «без визнання спірної заборгованості»", task: "Скласти 2 тренувальні призначення платежу (комунальні послуги та вимушена оплата) у вкладці «Кожна монетка»." },
+          { topic: "Ключ 9 · Форми правочинів і «Гарячий слід доказів»", ref: "Спецкнига А, Розділ 9 (стор. 37–40), ст. 206–220, 1047 ЦКУ", ans: 1, correctTxt: "Огляд під відео / застереження; позика від 170 грн — лише письмово", task: "Повторити 4 форми правочинів (340 грн / 170 грн позика / нотаріус) і чекліст перших 5 хвилин." },
+          { topic: "Ключ 10 · Довіреність і місток ЦКУ ↔ УВЗ", ref: "Спецкнига А, Розділ 10 (стор. 41–44), ст. 247 ЦКУ, ст. 8 УВЗ", ans: 1, correctTxt: "Без дати довіреність нікчемна (ч. 3 ст. 247 ЦКУ); підпис векселя без повноважень = особистий борг (ст. 8 УВЗ)", task: "Пройти 4 сценарії в Аудит-конструкторі довіреності (дата, строк, передоручення, скасування)." }
+        ]
+      },
+      nav1: {
+        title: "Тренажер-навігатор № 1 (Документи, Форми, Довіреність)",
+        items: [
+          { topic: "Роль «Пасажир» і цільовий квиток", ref: "ст. 910 ЦКУ; Розділ 1", ans: 0, correctTxt: "Персонаж «Пасажир» — проїзний квиток", task: "Повторити відповідність ролі та цільового документа." },
+          { topic: "Заборона застави паспорта", ref: "ст. 32 Конституції, ст. 197 КУпАП", ans: 1, correctTxt: "Відмовити: вилучення паспорта у заставу заборонене", task: "Закріпити принцип мінімізації даних і заборону застави документів." },
+          { topic: "Роль «Читач» у бібліотеці", ref: "Розділ 1", ans: 0, correctTxt: "Персонаж «Читач» — читацький квиток", task: "Розрізняти цільовий пропуск і головний документ." },
+          { topic: "Заява вільної форми («Власне перо»)", ref: "ДСТУ 4163:2020; Розділ 3", ans: 1, correctTxt: "Викреслити зайву згоду або подати заяву вільної форми", task: "Потренувати «Цільовий замок» та заяву вільної форми." },
+          { topic: "Первинність Господаря над карткою", ref: "Конституція України; Розділ 1", ans: 1, correctTxt: "Ні! Людина первинна, документ — лише інструмент", task: "Повторити таблицю «Три рівні правди» (Господар ≠ ПІБ ≠ Роль)." },
+          { topic: "Письмова форма позики понад 170 грн", ref: "ст. 208, 218, 1047 ЦКУ", ans: 1, correctTxt: "Проста письмова форма (позика понад 170 грн)", task: "Запам’ятати пороги простої письмової форми (170 грн позика, 340 грн інші угоди)." },
+          { topic: "Усна форма дрібних побутових угод", ref: "ч. 1 ст. 206 ЦКУ", ans: 0, correctTxt: "Усна форма (виконуються в момент вчинення)", task: "Повторити приклади усної форми правочину." },
+          { topic: "Нікчемність купівлі нерухомості без нотаріуса", ref: "ст. 220, 657 ЦКУ", ans: 2, correctTxt: "Нікчемний (недійсний у силу закону без рішення суду)", task: "Виділити перелік нотаріальних угод і наслідок порушення форми." },
+          { topic: "Нікчемність усної неустойки / поруки / завдатку", ref: "ст. 547 ЦКУ", ans: 1, correctTxt: "Ні — забезпечення зобов’язання без письмової форми нікчемне", task: "Запам’ятати 4 види забезпечення, які нікчемні без паперу (неустойка, порука, завдаток, застава)." },
+          { topic: "Електронна форма правочину (КЕП / SMS-код)", ref: "ст. 205, 207 ЦКУ", ans: 1, correctTxt: "Прирівнюється до простої письмової форми", task: "Повторити умови чинності електронних угод і КЕП." },
+          { topic: "Довіреність без дати — нікчемна", ref: "ч. 3 ст. 247 ЦКУ", ans: 1, correctTxt: "Нікчемна (ч. 3 ст. 247 ЦКУ)", task: "Відпрацювати правило: дата — абсолютний імператив довіреності." },
+          { topic: "Довіреність без зазначеного строку — дійсна", ref: "ч. 1 ст. 247 ЦКУ", ans: 2, correctTxt: "Так, зберігає чинність до припинення (безстрокова)", task: "Не плутати відсутність дати (нікчемна) з відсутністю строку (дійсна)." },
+          { topic: "Нотаріальна форма передоручення", ref: "ч. 2 ст. 245 ЦКУ", ans: 1, correctTxt: "Ні — передоручення підлягає обов’язковому нотаріальному посвідченню", task: "Повторити вимоги до передоручення повноважень." },
+          { topic: "Припинення довіреності зі смертю довірителя", ref: "п. 6 ч. 1 ст. 248 ЦКУ", ans: 1, correctTxt: "Ні — представництво припиняється автоматично", task: "Повторити 7 підстав припинення довіреності (ст. 248 ЦКУ)." },
+          { topic: "Нікчемність заборони скасування довіреності", ref: "ч. 2 ст. 249 ЦКУ", ans: 1, correctTxt: "Ні — відмова від права на скасування нікчемна", task: "Закріпити право довірителя скасувати довіреність у будь-який час." },
+          { topic: "Місток ЦКУ ↔ УВЗ (підпис без повноважень)", ref: "ст. 241 ЦКУ ↔ ст. 8 УВЗ", ans: 1, correctTxt: "У договорі потрібне схвалення (ст. 241 ЦКУ), у векселі — особистий борг (ст. 8 УВЗ)", task: "Порівняти наслідки відсутності повноважень у договорі та у векселі." }
+        ]
+      },
+      nav2: {
+        title: "Тренажер-навігатор № 2 (Переговори та Договір)",
+        items: [
+          { topic: "Свобода договору та вільне волевиявлення", ref: "ст. 203, 627 ЦКУ", ans: 0, correctTxt: "Свобода договору та вільне волевиявлення (ст. 203, 627 ЦКУ)", task: "Повторити принцип добровільності та заборони тиску." },
+          { topic: "Мовчання не є згодою", ref: "ч. 3 ст. 205 ЦКУ", ans: 1, correctTxt: "Ні — мовчання не є згодою на нові умови", task: "Розібрати межі мовчазного акцепту (Розділ 6)." },
+          { topic: "Недійсність угоди під примусом", ref: "ст. 231 ЦКУ", ans: 1, correctTxt: "Може бути визнаний судом недійсним через примус (ст. 231 ЦКУ)", task: "Повторити підстави оспорювання нав’язаних угод." },
+          { topic: "Заборона односторонньої зміни ціни", ref: "ст. 525, 651 ЦКУ", ans: 1, correctTxt: "Ні — зміна можлива лише за згодою або за законом/договором", task: "Закріпити правило незмінності погодженої ціни (Розділ 4)." },
+          { topic: "Запрошення робити пропозиції vs Оферта", ref: "ст. 641 ЦКУ", ans: 1, correctTxt: "Запрошення робити пропозиції (не оферта)", task: "Розрізняти рекламу/вивіску і юридичну оферту з істотними умовами." },
+          { topic: "Зустрічна оферта (відповідь із поправками)", ref: "ст. 646 ЦКУ", ans: 1, correctTxt: "Відмова від первісної оферти та зустрічна (нова) оферта", task: "Повторити, чому «так, але дешевше» не укладає договір." },
+          { topic: "Нав’язана підписка через мовчання", ref: "ч. 3 ст. 205, ст. 642 ЦКУ", ans: 1, correctTxt: "Ні — мовчання не є акцептом", task: "Закріпити алгоритм письмового заперечення проти нав’язаних підписок." },
+          { topic: "Повний і безумовний акцепт", ref: "ст. 642 ЦКУ", ans: 1, correctTxt: "Повний і безумовний акцепт — договір укладено", task: "Повторити момент укладення договору." },
+          { topic: "Акт виконаних робіт лише після огляду", ref: "ст. 853 ЦКУ; Розділ 9", ans: 1, correctTxt: "Акт підписується лише після фактичного огляду й приймання результату", task: "Закріпити заборону підписувати акт «авансом»." },
+          { topic: "Підряд vs Послуга (зміст важливіший за назву)", ref: "ст. 837, 901 ЦКУ", ans: 1, correctTxt: "Вимагати чітко прописати предмет підряду — готовий виріб і критерії якості", task: "Повторити різницю між підрядом (готова річ) і послугою (дія)." },
+          { topic: "Амфіболія (двозначність без розділових знаків)", ref: "Логіка 6А; ст. 213 ЦКУ", ans: 1, correctTxt: "Переписати спірне речення двома простими однозначними фразами", task: "Потренуватися прибирати двозначності в текстах угод." },
+          { topic: "Перевірка повноважень представника контрагента", ref: "ст. 244–248 ЦКУ; Розділ 10", ans: 1, correctTxt: "Зупинити підписання до перевірки повноважень і дати довіреності", task: "Повторити чекліст перевірки довіреності опонента." }
+        ]
+      },
+      nav3: {
+        title: "Тренажер-навігатор № 3 (Докази, Адмінпроцедура, Суд)",
+        items: [
+          { topic: "Досудова фіксація доказів", ref: "ст. 81, 116 ЦПК; Розділ 9", ans: 0, correctTxt: "Односторонній акт, фото/відеофіксація та претензія з описом вкладення або КЕП", task: "Повторити чекліст «Гарячий слід доказів» (стор. 48)." },
+          { topic: "Право бути вислуханим (адмінпроцедура)", ref: "ст. 49 ЗУ № 2073-IX", ans: 1, correctTxt: "Письмове клопотання про право бути вислуханим і доступ до матеріалів", task: "Закріпити принцип Audi alteram partem в адміністративній процедурі." },
+          { topic: "Забезпечення доказів до суду", ref: "ст. 116 ЦПК України", ans: 1, correctTxt: "Подати заяву про забезпечення доказів до суду", task: "Розібрати, коли застосовується судове забезпечення доказів." },
+          { topic: "Тягар доказування (Actori incumbit probatio)", ref: "ст. 76–81 ЦПК України", ans: 1, correctTxt: "Кожна сторона має довести обставини належними й допустимими доказами", task: "Повторити, чому чутки та припущення не є доказами." },
+          { topic: "Мирова угода в судовому процесі", ref: "ЦПК України", ans: 1, correctTxt: "Укласти мирову угоду та подати на затвердження ухвалою суду", task: "Повторити юридичну силу затвердженої судом мирової угоди." },
+          { topic: "Виконання судового рішення", ref: "ст. 435 ЦПК України", ans: 1, correctTxt: "Отримати виконавчий лист та ініціювати виконання", task: "Розібрати етап примусового виконання рішення суду." },
+          { topic: "Заперечення у протоколі про адмінправопорушення", ref: "ст. 251, 268 КУпАП; Розділ 5", ans: 1, correctTxt: "Письмово зазначити «Не згоден», викласти факти, клопотати про докази й отримати копію", task: "Потренувати формулу застереження на протоколі/постанові зі «Словом-містком»." },
+          { topic: "10-денний строк оскарження постанови КУпАП", ref: "ст. 289, 291 КУпАП; Розділ 7", ans: 0, correctTxt: "10 днів із дня винесення постанови (з урахуванням поновлення строку)", task: "Повторити Помаранчевий годинник Кролика (10 днів, зупиняє виконання)." },
+          { topic: "Оскарження постанов за КАСУ", ref: "КАСУ", ans: 0, correctTxt: "Кодекс адміністративного судочинства України (КАСУ)", task: "Розрізняти сферу дії ЦПК (цивільні спори) та КАСУ (спори із суб’єктами владних повноважень)." }
+        ]
+      }
+    };
+
+    function b64UrlToUtf8(b64) {
+      let s = b64.replace(/-/g, "+").replace(/_/g, "/");
+      while (s.length % 4) s += "=";
+      const bin = atob(s);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function zsSign(b64) {
+      let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+      const s = b64 + "|ZS-HONEST-2026";
+      for (let i = 0; i < s.length; i++) {
+        const ch = s.charCodeAt(i);
+        h1 ^= ch; h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (ch + i); h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return ((h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0")).toUpperCase().slice(0, 10);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => { t.style.display = "none"; }, 2400);
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Відгук скопійовано!");
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Скопійовано!");
+      }
+    }
+
+    function loadJournal() {
+      try {
+        const raw = localStorage.getItem(JOURNAL_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [];
+    }
+    function saveJournal(list) {
+      try { localStorage.setItem(JOURNAL_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    let journal = loadJournal();
+    let selectedId = null;
+
+    function extractToken(rawInput) {
+      let s = (rawInput || "").trim();
+      if (!s) return "";
+      const idx = s.indexOf("zvit=");
+      if (idx !== -1) {
+        s = s.slice(idx + 5).split("&")[0].split("#")[0];
+      }
+      return decodeURIComponent(s).trim();
+    }
+
+    function parseReportToken(token) {
+      const dot = token.lastIndexOf(".");
+      if (dot === -1) return { ok: false, err: "Невірний формат коду звіту (відсутній контрольний підпис)." };
+      const b64 = token.slice(0, dot);
+      const sig = token.slice(dot + 1).toUpperCase();
+      const authentic = (zsSign(b64) === sig);
+      let payload;
+      try {
+        payload = JSON.parse(b64UrlToUtf8(b64));
+      } catch (e) {
+        return { ok: false, err: "Не вдалося розшифрувати звіт. Перевірте, чи скопійовано посилання повністю." };
+      }
+      if (!payload || !CATALOG[payload.t] || !Array.isArray(payload.a)) {
+        return { ok: false, err: "Невідомий тип тренажера або пошкоджена структура даних." };
+      }
+      const spec = CATALOG[payload.t];
+      let correctCount = 0, answeredCount = 0, hintsUsed = 0;
+      const details = spec.items.map((item, idx) => {
+        const chosen = typeof payload.a[idx] === "number" ? payload.a[idx] : -1;
+        const usedHint = Array.isArray(payload.h) && payload.h[idx] === 1;
+        if (usedHint) hintsUsed++;
+        let status = "skip";
+        if (chosen !== -1) {
+          answeredCount++;
+          if (chosen === item.ans) { status = "ok"; correctCount++; }
+          else status = "err";
+        }
+        return { idx, topic: item.topic, ref: item.ref, correctTxt: item.correctTxt, task: item.task, chosen, status, usedHint };
+      });
+      const total = spec.items.length;
+      const pct = Math.round((correctCount / total) * 100);
+      const id = `${payload.t}_${payload.n}_${payload.ts}`;
+      return {
+        ok: true,
+        record: {
+          id,
+          token,
+          authentic,
+          trainer: payload.t,
+          trainerTitle: spec.title,
+          name: payload.n || "Без імені",
+          cls: payload.c || "Без класу",
+          ts: payload.ts || Date.now(),
+          correctCount,
+          answeredCount,
+          total,
+          pct,
+          hintsUsed,
+          details
+        }
+      };
+    }
+
+    function ingestToken(rawInput, fromUrl) {
+      const token = extractToken(rawInput);
+      const msgEl = document.getElementById("importMsg");
+      if (!token) {
+        if (!fromUrl) msgEl.innerHTML = `<span style="color:#8B1E1E;">Вставте посилання або код звіту учня.</span>`;
+        return;
+      }
+      const res = parseReportToken(token);
+      if (!res.ok) {
+        msgEl.innerHTML = `<span style="color:#8B1E1E;"><strong>Помилка:</strong> ${escapeHtml(res.err)}</span>`;
+        return;
+      }
+      const rec = res.record;
+      const existingIdx = journal.findIndex(r => r.id === rec.id);
+      if (existingIdx !== -1) {
+        journal[existingIdx] = rec;
+      } else {
+        journal.unshift(rec);
+      }
+      saveJournal(journal);
+      selectedId = rec.id;
+      msgEl.innerHTML = `<span style="color:#164E31;"><strong>✓ Роботу прийнято та збережено в журналі:</strong> ${escapeHtml(rec.name)} (${escapeHtml(rec.cls)}) — ${rec.correctCount}/${rec.total} (${rec.pct}%).</span>`;
+      if (!fromUrl) document.getElementById("manualTokenInput").value = "";
+      renderAll();
+    }
+
+    function importManualToken() {
+      ingestToken(document.getElementById("manualTokenInput").value, false);
+    }
+
+    function deleteRecord(id) {
+      if (!confirm("Видалити цю роботу з журналу вчителя?")) return;
+      journal = journal.filter(r => r.id !== id);
+      saveJournal(journal);
+      if (selectedId === id) selectedId = journal.length ? journal[0].id : null;
+      renderAll();
+    }
+
+    function formatDateTime(ts) {
+      const d = new Date(ts);
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} о ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function masteryBadge(pct) {
+      if (pct >= 85) return { cls: "pill-ok", label: "Високий рівень" };
+      if (pct >= 60) return { cls: "pill-warn", label: "Достатній (є прогалини)" };
+      return { cls: "pill-err", label: "Потребує доопрацювання" };
+    }
+
+    function copyParentFeedback(id) {
+      const rec = journal.find(r => r.id === id);
+      if (!rec) return;
+      const weak = rec.details.filter(d => d.status !== "ok");
+      const lines = [
+        `Звіт за роботою учня: ${rec.name} (${rec.cls})`,
+        `Тренажер: ${rec.trainerTitle}`,
+        `Результат: ${rec.correctCount} із ${rec.total} (${rec.pct}%)` + (rec.hintsUsed ? `, використано підказок: ${rec.hintsUsed}` : ""),
+        ""
+      ];
+      if (weak.length === 0) {
+        lines.push("Чудовий результат! Усі завдання виконано безпомилково, додаткового повторення не потрібно.");
+      } else {
+        lines.push("Над чим варто попрацювати додатково:");
+        weak.forEach((w, i) => {
+          lines.push(`${i + 1}) ${w.topic} (${w.ref}) — ${w.task}`);
+        });
+      }
+      copyText(lines.join("\n"));
+    }
+
+    function exportCsv() {
+      if (!journal.length) { showToast("Журнал поки порожній"); return; }
+      const header = ["Дата", "Учень", "Клас", "Тренажер", "Бали", "Усього", "Відсоток", "Підказки", "Автентичність", "Теми для повторення"];
+      const rows = journal.map(r => {
+        const weak = r.details.filter(d => d.status !== "ok").map(d => d.topic).join("; ");
+        return [
+          formatDateTime(r.ts), r.name, r.cls, r.trainerTitle,
+          r.correctCount, r.total, r.pct + "%", r.hintsUsed,
+          r.authentic ? "Автентично" : "Змінено", weak || "Немає"
+        ].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",");
+      });
+      const csv = "\uFEFF" + [header.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "zhurnal_vchytelia_zolotyi_suvii.csv";
+      a.click();
+    }
+
+    function renderSummary() {
+      const totalWorks = journal.length;
+      const avgPct = totalWorks ? Math.round(journal.reduce((s, r) => s + r.pct, 0) / totalWorks) : 0;
+      const highCount = journal.filter(r => r.pct >= 85).length;
+      const needWork = journal.filter(r => r.pct < 60).length;
+      document.getElementById("summaryStats").innerHTML = `
+        <div class="stat-box"><span>Усього робіт у журналі</span><strong>${totalWorks}</strong></div>
+        <div class="stat-box"><span>Середній результат</span><strong>${avgPct}%</strong></div>
+        <div class="stat-box"><span>Високий рівень (85%+)</span><strong>${highCount}</strong></div>
+        <div class="stat-box"><span>Потребують уваги (&lt;60%)</span><strong>${needWork}</strong></div>
+      `;
+    }
+
+    function renderJournal() {
+      const q = document.getElementById("fltSearch").value.trim().toLowerCase();
+      const tr = document.getElementById("fltTrainer").value;
+      const filtered = journal.filter(r => {
+        if (tr !== "all" && r.trainer !== tr) return false;
+        if (q && !(r.name.toLowerCase().includes(q) || r.cls.toLowerCase().includes(q))) return false;
+        return true;
+      });
+      const listEl = document.getElementById("workList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<p class="hint">Поки що немає робіт за цим фільтром. Коли учні надішлють посилання, вони з’являться тут.</p>`;
+        return;
+      }
+      listEl.innerHTML = filtered.map(r => {
+        const mb = masteryBadge(r.pct);
+        return `
+          <div class="work-item ${r.id === selectedId ? "active" : ""}" onclick="selectWork('${escapeHtml(r.id)}')">
+            <div class="work-top">
+              <span>${escapeHtml(r.name)} (${escapeHtml(r.cls)})</span>
+              <span class="pill ${mb.cls}">${r.correctCount}/${r.total}</span>
+            </div>
+            <div class="work-meta">${escapeHtml(r.trainerTitle)} · ${formatDateTime(r.ts)} ${!r.authentic ? "· ⚠️ змінено" : ""}</div>
+          </div>`;
+      }).join("");
+    }
+
+    function selectWork(id) {
+      selectedId = id;
+      renderJournal();
+      renderDetail();
+    }
+
+    function renderDetail() {
+      const el = document.getElementById("detailPanel");
+      const rec = journal.find(r => r.id === selectedId);
+      if (!rec) {
+        el.innerHTML = `
+          <span class="badge">Розбір роботи</span>
+          <h2>Оберіть роботу учня зі списку ліворуч</h2>
+          <p class="hint">Тут одразу з’явиться перевірка автентичності звіту, детальний розбір усіх відповідей та готовий план <strong>«Над чим попрацювати додатково»</strong>.</p>`;
+        return;
+      }
+      const mb = masteryBadge(rec.pct);
+      const weak = rec.details.filter(d => d.status !== "ok");
+      const hintedOk = rec.details.filter(d => d.status === "ok" && d.usedHint);
+
+      let planHtml = "";
+      if (weak.length > 0) {
+        const itemsHtml = weak.map((w, i) => `
+          <div class="plan-item">
+            <strong>${i + 1}. ${escapeHtml(w.topic)}</strong> ${w.status === "skip" ? "(не виконано)" : "(помилка)"}<br>
+            <span class="hint">Де повторити: <strong>${escapeHtml(w.ref)}</strong></span><br>
+            <span>Рекомендована вправа: ${escapeHtml(w.task)}</span>
+          </div>`).join("");
+        planHtml = `
+          <div class="plan-box">
+            <h3>Над чим попрацювати додатково (${weak.length} ${weak.length === 1 ? "тема" : weak.length < 5 ? "теми" : "тем"})</h3>
+            ${itemsHtml}
+          </div>`;
+      } else {
+        planHtml = `
+          <div class="q-row ok" style="margin:12px 0;">
+            <strong>Відмінне засвоєння!</strong> Учень дав правильні відповіді на всі завдання.${hintedOk.length ? " Зверніть увагу: на " + hintedOk.length + " завд. використано підказку для роздумів — варто коротко закріпити усно." : ""}
+          </div>`;
+      }
+
+      const rowsHtml = rec.details.map(d => {
+        const statusLabel = d.status === "ok" ? "✓ Правильно" : (d.status === "err" ? "✕ Помилка" : "○ Пропущено");
+        return `
+          <div class="q-row ${d.status}">
+            <div><strong>${d.idx + 1}. ${escapeHtml(d.topic)}</strong> — <strong>${statusLabel}</strong> ${d.usedHint ? "· <em>(використано підказку)</em>" : ""}</div>
+            <div class="hint" style="margin-top:3px;">Правильна опора: ${escapeHtml(d.correctTxt)} · <em>${escapeHtml(d.ref)}</em></div>
+          </div>`;
+      }).join("");
+
+      el.innerHTML = `
+        <span class="badge">${escapeHtml(rec.trainerTitle)}</span>
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;">
+          <h2 style="margin:0;">${escapeHtml(rec.name)} · ${escapeHtml(rec.cls)}</h2>
+          <span class="pill ${mb.cls}">${rec.correctCount} / ${rec.total} (${rec.pct}%) · ${mb.label}</span>
+        </div>
+        <p class="hint" style="margin:6px 0 10px;">
+          Дата виконання: ${formatDateTime(rec.ts)} · Використано підказок: ${rec.hintsUsed} ·
+          ${rec.authentic
+            ? '<span style="color:#164E31;font-weight:700;">✓ Підпис звіту автентичний (без ручних змін)</span>'
+            : '<span style="color:#8B1E1E;font-weight:700;">⚠️ УВАГА: код звіту змінено вручну!</span>'}
+        </p>
+
+        <div class="btn-row no-print" style="margin-bottom:14px;">
+          <button class="btn" onclick="copyParentFeedback('${escapeHtml(rec.id)}')">Скопіювати відгук для учня / батьків</button>
+          <button class="btn btn-bronze" onclick="window.print()">Роздрукувати розбір</button>
+          <button class="btn btn-danger" onclick="deleteRecord('${escapeHtml(rec.id)}')">Видалити з журналу</button>
+        </div>
+
+        ${planHtml}
+
+        <h3 style="margin:14px 0 8px;">Покроковий розбір усіх завдань</h3>
+        ${rowsHtml}
+      `;
+    }
+
+    function renderClassAnalytics() {
+      const card = document.getElementById("classAnalyticsCard");
+      if (journal.length === 0) { card.style.display = "none"; return; }
+      const counts = {};
+      journal.forEach(r => {
+        r.details.forEach(d => {
+          if (d.status === "err") {
+            const key = `${d.topic} (${d.ref})`;
+            counts[key] = (counts[key] || 0) + 1;
+          }
+        });
+      });
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      if (!sorted.length) { card.style.display = "none"; return; }
+      card.style.display = "block";
+      const maxVal = sorted[0][1];
+      document.getElementById("classWeakBars").innerHTML = sorted.map(([topic, cnt]) => `
+        <div class="bar-row">
+          <div style="display:flex;justify-content:space-between;gap:10px;">
+            <span>${escapeHtml(topic)}</span>
+            <strong>${cnt} ${cnt === 1 ? "помилка" : cnt < 5 ? "помилки" : "помилок"}</strong>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round(cnt / maxVal * 100)}%"></div></div>
+        </div>`).join("");
+    }
+
+    function renderAll() {
+      renderSummary();
+      renderJournal();
+      renderDetail();
+      renderClassAnalytics();
+    }
+
+    // Auto-import from ?zvit=... URL parameter on page load
+    const params = new URLSearchParams(window.location.search);
+    const zvit = params.get("zvit");
+    if (zvit) {
+      ingestToken(zvit, true);
+    } else {
+      if (journal.length) selectedId = journal[0].id;
+      renderAll();
+    }
+  </script>
+</body>
+</html>
