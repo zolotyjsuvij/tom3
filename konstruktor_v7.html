@@ -3,1470 +3,688 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Золотий Сувій · Конструктор заяв, застережень і платежів (v7.0)</title>
+  <title>Золотий Сувій · Конструктор «Це ти чи не ти?» (v7.1)</title>
   <style>
-    /* ==========================================================================
-       ФІРМОВА ПАЛІТРА ТА БАЗОВІ ЗМІННІ «ЗОЛОТОГО СУВОЮ»
-       ========================================================================== */
     :root {
       --emerald: #1E4D3B;
-      --emerald-light: #2A6850;
-      --emerald-dark: #15372A;
+      --emerald-dark: #15382B;
       --bronze: #9E6B1E;
-      --bronze-dark: #7F5414;
       --gold: #C99A4B;
-      --gold-soft: #E5C88B;
       --parchment: #FDF8EC;
       --mint: #F2F7F4;
-      --cream: #F6F1E4;
+      --sand: #F6F1E4;
       --white: #FFFFFF;
       --ink: #1F2421;
-      --muted: #56615B;
-
+      --muted: #55605A;
       --ok-bg: #E6F4EC;
-      --ok-border: #2E7D52;
-      --ok-text: #164E31;
-
+      --ok-br: #2E7D52;
+      --ok-tx: #164E31;
       --err-bg: #FDECEC;
-      --err-border: #C53030;
-      --err-text: #8B1E1E;
-
+      --err-br: #C53030;
+      --err-tx: #8B1E1E;
       --warn-bg: #FEF6E4;
-      --warn-border: #C99A4B;
-      --warn-text: #7C5112;
-
-      --radius: 12px;
-      --radius-sm: 8px;
-      --shadow: 0 4px 14px rgba(30, 77, 59, 0.08);
+      --warn-br: #C99A4B;
+      --warn-tx: #7C5112;
     }
 
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: Georgia, "Times New Roman", serif;
       background: var(--parchment);
       color: var(--ink);
-      line-height: 1.62;
-      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
     }
 
-    /* ==========================================================================
-       ШАПКА ТА НАВІГАЦІЯ
-       ========================================================================== */
-    .app-header {
+    header.app-header {
       background: linear-gradient(135deg, var(--emerald-dark), var(--emerald));
       color: var(--parchment);
-      padding: 26px 18px 24px;
+      padding: 24px 16px;
       text-align: center;
       border-bottom: 4px solid var(--gold);
     }
-
     .series-tag {
       font-size: 0.78rem;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: var(--gold-soft);
+      color: #F4D58D;
       margin-bottom: 6px;
-    }
-
-    .app-header h1 {
-      margin: 0 0 8px;
-      font-size: clamp(1.3rem, 3.2vw, 1.85rem);
       font-weight: 700;
-      line-height: 1.3;
     }
-
-    .app-header p {
+    header.app-header h1 {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+    }
+    header.app-header p {
       margin: 0 auto;
       max-width: 780px;
+      font-size: 0.92rem;
       color: #DFECE5;
-      font-size: 0.94rem;
     }
 
     .container {
-      max-width: 1040px;
+      max-width: 980px;
       margin: 20px auto 48px;
       padding: 0 14px;
     }
 
-    /* Панель статусу та балів */
-    .status-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      background: var(--emerald);
-      color: var(--parchment);
-      padding: 12px 16px;
-      border-radius: var(--radius);
-      border: 2px solid var(--gold);
-      margin-bottom: 16px;
-      box-shadow: var(--shadow);
-      font-size: 0.92rem;
-    }
-
-    .status-bar strong {
-      color: #F5D590;
-    }
-
-    /* Головні вкладки */
     .tabs {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 8px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
-
     .tab-btn {
-      font-family: Georgia, "Times New Roman", serif;
-      padding: 12px 10px;
+      font-family: Georgia, serif;
+      padding: 11px 10px;
       border: 1.5px solid var(--gold);
       background: var(--white);
       color: var(--emerald);
       font-weight: 700;
-      font-size: 0.87rem;
-      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      border-radius: 10px;
       cursor: pointer;
-      transition: all 0.2s ease;
-      line-height: 1.3;
-      text-align: center;
+      transition: 0.18s;
     }
-
-    .tab-btn:hover {
-      background: var(--mint);
-      transform: translateY(-1px);
-    }
-
+    .tab-btn:hover { background: var(--mint); }
     .tab-btn.active {
       background: var(--emerald);
       color: var(--parchment);
       border-color: var(--emerald);
-      box-shadow: 0 3px 10px rgba(30, 77, 59, 0.22);
     }
 
-    .panel {
-      display: none;
-      animation: fadeIn 0.22s ease;
-    }
+    .panel { display: none; }
+    .panel.active { display: block; }
 
-    .panel.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ==========================================================================
-       КАРТКИ, БЕЙДЖІ, КНОПКИ, ФОРМИ
-       ========================================================================== */
     .card {
       background: var(--white);
       border: 1.5px solid var(--gold);
-      border-radius: var(--radius);
-      padding: 20px;
-      margin-bottom: 18px;
-      box-shadow: var(--shadow);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 3px 10px rgba(30, 77, 59, 0.06);
     }
-
-    .card-mint {
-      background: var(--mint);
-    }
-
-    .card-cream {
-      background: var(--cream);
-    }
-
-    .card h2, .card h3, .card h4 {
-      color: var(--emerald);
+    .card h2, .card h3 {
       margin-top: 0;
-      line-height: 1.35;
+      color: var(--emerald);
     }
-
     .badge {
       display: inline-block;
       background: var(--mint);
       color: var(--emerald);
       border: 1px solid var(--gold);
-      font-size: 0.77rem;
-      font-weight: 700;
-      padding: 3px 10px;
       border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 10px;
       margin-bottom: 8px;
     }
 
-    .badge-bronze {
-      background: var(--warn-bg);
-      color: var(--bronze-dark);
-      border-color: var(--bronze);
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 12px;
+      margin: 12px 0;
     }
-
-    .btn {
-      font-family: Georgia, "Times New Roman", serif;
-      padding: 10px 16px;
-      border-radius: var(--radius-sm);
-      border: 1.5px solid var(--gold);
-      background: var(--bronze);
-      color: var(--white);
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field-group label {
+      font-size: 0.84rem;
       font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: all 0.16s ease;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .btn:hover {
-      background: var(--bronze-dark);
-      transform: translateY(-1px);
-    }
-
-    .btn-emerald {
-      background: var(--emerald);
-      border-color: var(--gold);
-    }
-
-    .btn-emerald:hover {
-      background: var(--emerald-dark);
-    }
-
-    .btn-outline {
-      background: var(--parchment);
       color: var(--emerald);
-      border-color: var(--emerald);
     }
-
-    .btn-outline:hover {
-      background: var(--mint);
+    .field-group input,
+    .field-group select,
+    .field-group textarea {
+      font-family: Georgia, serif;
+      padding: 9px 10px;
+      border: 1.5px solid #CBB991;
+      border-radius: 8px;
+      background: var(--parchment);
+      font-size: 0.92rem;
+      color: var(--ink);
     }
-
-    .btn-sm {
-      padding: 6px 11px;
-      font-size: 0.82rem;
+    .field-group textarea { resize: vertical; }
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
     }
 
     .btn-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 9px;
       margin-top: 14px;
     }
-
-    /* Підвкладки та перемикачі */
-    .sub-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .sub-btn {
-      font-family: Georgia, "Times New Roman", serif;
-      padding: 9px 13px;
-      border: 1.5px solid #D4C39A;
-      border-radius: var(--radius-sm);
-      background: var(--parchment);
-      color: var(--ink);
-      font-weight: 700;
-      font-size: 0.86rem;
-      cursor: pointer;
-      transition: all 0.16s ease;
-      flex: 1 1 180px;
-      text-align: center;
-    }
-
-    .sub-btn:hover {
-      border-color: var(--emerald);
-      background: var(--mint);
-    }
-
-    .sub-btn.active {
+    .btn {
+      font-family: Georgia, serif;
+      padding: 9px 15px;
+      border-radius: 8px;
+      border: 1px solid var(--gold);
       background: var(--emerald);
-      color: var(--parchment);
-      border-color: var(--emerald);
-    }
-
-    /* Сітка полів форми */
-    .field-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-      margin: 12px 0;
-    }
-
-    .two-col-form {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin: 12px 0;
-    }
-
-    .col-box {
-      background: var(--parchment);
-      border: 1.5px solid var(--gold-soft);
-      border-radius: var(--radius-sm);
-      padding: 14px;
-    }
-
-    .col-box h4 {
-      margin: 0 0 10px;
-      font-size: 0.94rem;
-      color: var(--emerald);
-      border-bottom: 1px dashed var(--gold);
-      padding-bottom: 6px;
-    }
-
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      margin-bottom: 10px;
-    }
-
-    .field-group:last-child {
-      margin-bottom: 0;
-    }
-
-    .field-group label {
-      font-size: 0.85rem;
+      color: var(--white);
       font-weight: 700;
-      color: var(--emerald);
-    }
-
-    .field-group input,
-    .field-group textarea,
-    .field-group select {
-      font-family: Georgia, "Times New Roman", serif;
-      padding: 9px 11px;
-      border: 1.5px solid #C9B78F;
-      border-radius: var(--radius-sm);
-      background: var(--white);
-      color: var(--ink);
-      font-size: 0.91rem;
-      width: 100%;
-    }
-
-    .field-group input:focus,
-    .field-group textarea:focus,
-    .field-group select:focus {
-      outline: none;
-      border-color: var(--emerald);
-      box-shadow: 0 0 0 2px rgba(30, 77, 59, 0.14);
-    }
-
-    /* Швидкі чіпси для вставки норм */
-    .chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 6px;
-    }
-
-    .chip {
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 0.78rem;
-      padding: 4px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--emerald-light);
-      background: var(--mint);
-      color: var(--emerald);
+      font-size: 0.88rem;
       cursor: pointer;
       transition: 0.15s;
     }
-
-    .chip:hover {
-      background: var(--emerald);
-      color: var(--white);
-    }
-
-    /* Інформаційні та тривожні блоки */
-    .box-info {
-      background: var(--mint);
-      border-left: 4px solid var(--emerald);
-      border-radius: var(--radius-sm);
-      padding: 13px 15px;
-      margin: 12px 0;
-      font-size: 0.92rem;
-    }
-
-    .box-warn {
-      background: var(--warn-bg);
-      border-left: 4px solid var(--bronze);
-      border-radius: var(--radius-sm);
-      padding: 13px 15px;
-      margin: 12px 0;
-      font-size: 0.92rem;
-      color: var(--warn-text);
-    }
-
-    .box-red {
-      background: var(--err-bg);
-      border: 2px solid var(--err-border);
-      border-radius: var(--radius);
-      padding: 16px 18px;
-      margin: 14px 0;
-      color: var(--err-text);
-    }
-
-    .box-red h4 {
-      color: #741616;
-      margin: 0 0 8px;
-    }
-
-    .box-ok {
-      background: var(--ok-bg);
-      border-left: 4px solid var(--ok-border);
-      border-radius: var(--radius-sm);
-      padding: 13px 15px;
-      margin: 12px 0;
-      color: var(--ok-text);
-      font-size: 0.92rem;
-    }
-
-    /* ==========================================================================
-       ВКЛАДКА 1: 3 РІВНІ ТА МІНІ-ДОСЛІДНИК
-       ========================================================================== */
-    .levels-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .level-card {
-      background: var(--parchment);
-      border: 2px solid var(--gold);
-      border-radius: var(--radius);
-      padding: 16px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .level-card:hover {
-      background: var(--mint);
-      transform: translateY(-2px);
-    }
-
-    .level-card.active {
-      background: var(--emerald);
-      color: var(--parchment);
-      border-color: var(--emerald-dark);
-    }
-
-    .level-card.active h3,
-    .level-card.active .level-num {
-      color: #F5D590;
-    }
-
-    .level-num {
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--bronze);
-      margin-bottom: 4px;
-    }
-
-    .level-card h3 {
-      margin: 0 0 6px;
-      font-size: 1.05rem;
-    }
-
-    .judge-spotlight {
-      background: linear-gradient(135deg, var(--cream), var(--parchment));
-      border: 2px solid var(--bronze);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin: 16px 0;
-    }
-
-    .role-cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-
-    .role-btn {
-      font-family: Georgia, "Times New Roman", serif;
-      text-align: left;
-      padding: 14px;
-      border-radius: var(--radius-sm);
-      border: 1.5px solid var(--gold);
-      background: var(--parchment);
-      color: var(--ink);
-      cursor: pointer;
-      transition: 0.16s;
-    }
-
-    .role-btn:hover, .role-btn.active {
-      background: var(--emerald);
-      color: var(--parchment);
-      border-color: var(--emerald);
-    }
-
-    /* ==========================================================================
-       ВКЛАДКА 2: ПРЕВ'Ю ДОКУМЕНТА (ДВОКОЛОНКОВА ШАПКА ЗА ДСТУ 4163:2020)
-       ========================================================================== */
-    .doc-sheet {
+    .btn:hover { background: var(--emerald-dark); }
+    .btn-bronze { background: var(--bronze); }
+    .btn-bronze:hover { background: #7E5416; }
+    .btn-outline {
       background: var(--white);
-      border: 2px double var(--gold);
-      border-radius: var(--radius-sm);
-      padding: 28px 26px;
-      margin-top: 16px;
-      color: #111111;
-      font-family: "Times New Roman", Times, serif;
-      font-size: 1rem;
-      line-height: 1.5;
-      hyphens: none;
+      color: var(--emerald);
+      border: 1.5px solid var(--emerald);
+    }
+    .btn-outline:hover { background: var(--mint); }
+
+    .check-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
     }
 
-    .doc-header-2col {
+    /* A4 Statement Preview Sheet */
+    .a4-sheet {
+      background: #FFFFFF;
+      border: 1.5px solid #B8A57B;
+      border-radius: 4px;
+      padding: 28px 34px;
+      margin-top: 16px;
+      font-family: "Times New Roman", Times, Georgia, serif;
+      font-size: 11.5pt;
+      line-height: 1.42;
+      color: #000000;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+    .stmt-header {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 24px;
       margin-bottom: 22px;
       align-items: start;
     }
-
-    .doc-col-left {
-      text-align: left;
-      border-right: 1px solid #E5DCC5;
-      padding-right: 14px;
+    .stmt-col p {
+      margin: 0 0 3px;
+      word-break: break-word;
     }
-
-    .doc-col-right {
-      text-align: left;
-      padding-left: 6px;
-    }
-
-    .doc-title {
+    .stmt-title {
       text-align: center;
       font-weight: 700;
-      font-size: 1.15rem;
-      letter-spacing: 0.06em;
+      font-size: 13pt;
+      letter-spacing: 0.04em;
       margin: 14px 0 12px;
       text-transform: uppercase;
     }
-
-    .doc-body p {
+    .stmt-body p {
       margin: 0 0 10px;
       text-align: justify;
     }
-
-    .doc-reservation-box {
-      border: 1px solid #444;
+    .stmt-caveat {
+      margin: 10px 0 12px;
+      padding: 8px 10px;
+      border-left: 2.5px solid #333;
       background: #FAFAFA;
-      padding: 10px 12px;
-      margin: 14px 0;
-      font-size: 0.94rem;
+      font-size: 10.2pt;
     }
-
-    .doc-sign-row {
+    .stmt-sign-row {
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
+      align-items: baseline;
       flex-wrap: wrap;
-      gap: 14px;
-      margin-top: 22px;
-      padding-top: 8px;
-    }
-
-    .doc-receipt-box {
+      gap: 12px;
       margin-top: 20px;
+    }
+    .stmt-stamp {
+      margin-top: 22px;
       padding-top: 10px;
       border-top: 1px dashed #666;
-      font-size: 0.9rem;
+      font-size: 10pt;
     }
+    .stmt-stamp p { margin: 0 0 4px; }
 
-    .kep-seal {
-      margin-top: 14px;
-      padding: 14px 16px;
+    .kep-box {
+      margin-top: 12px;
+      padding: 12px 14px;
       border: 2px solid var(--emerald);
       background: var(--mint);
-      border-radius: var(--radius-sm);
-      font-family: "Courier New", Courier, monospace;
-      font-size: 0.84rem;
+      border-radius: 8px;
+      font-family: "Courier New", monospace;
+      font-size: 0.83rem;
       color: var(--emerald-dark);
       word-break: break-all;
     }
 
-    /* ==========================================================================
-       ВКЛАДКА 3: ЩИТ НА ЧУЖИЙ ПАПІР ТА «СЛОВО-МІСТОК»
-       ========================================================================== */
-    .quote-output {
+    .formula-box {
       background: var(--parchment);
-      border: 1.5px solid var(--emerald);
-      border-radius: var(--radius-sm);
-      padding: 14px 16px;
-      font-size: 0.96rem;
-      font-style: italic;
-      margin: 12px 0;
-      color: var(--ink);
+      border: 1.5px solid var(--gold);
+      border-left: 5px solid var(--emerald);
+      border-radius: 8px;
+      padding: 13px 15px;
+      margin: 10px 0;
     }
-
-    .bridge-visual {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-top: 14px;
+    .formula-box h4 {
+      margin: 0 0 6px;
+      color: var(--emerald);
     }
-
-    .paper-side {
-      background: var(--white);
-      border: 2px solid var(--gold);
-      border-radius: var(--radius-sm);
-      padding: 16px;
-      position: relative;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-    }
-
-    .paper-side-label {
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      font-weight: 700;
-      color: var(--bronze);
-      margin-bottom: 8px;
-    }
-
-    .word-split {
-      background: #FFF0C2;
-      color: #6B3F00;
-      padding: 1px 4px;
-      border-radius: 4px;
-      font-weight: 700;
-      border-bottom: 2px solid var(--bronze);
-    }
-
-    .compare-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 12px;
-      font-size: 0.9rem;
-    }
-
-    .compare-table th,
-    .compare-table td {
-      border: 1px solid var(--gold-soft);
-      padding: 10px 12px;
-      text-align: left;
-      vertical-align: top;
-    }
-
-    .compare-table th {
-      background: var(--emerald);
-      color: var(--parchment);
-    }
-
-    .compare-table tr:nth-child(even) td {
-      background: var(--parchment);
-    }
-
-    /* ==========================================================================
-       ВКЛАДКА 4: ПРИЗНАЧЕННЯ ПЛАТЕЖУ ТА ЛІЧИЛЬНИК СИМВОЛІВ
-       ========================================================================== */
-    .counter-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-      font-size: 0.85rem;
+    .formula-text {
+      font-size: 0.94rem;
+      margin: 0 0 8px;
+      white-space: pre-wrap;
     }
 
     .counter-pill {
+      display: inline-block;
       padding: 4px 10px;
       border-radius: 999px;
+      font-size: 0.82rem;
       font-weight: 700;
+      margin-top: 8px;
     }
+    .c-ok { background: var(--ok-bg); color: var(--ok-tx); border: 1px solid var(--ok-br); }
+    .c-warn { background: var(--warn-bg); color: var(--warn-tx); border: 1px solid var(--warn-br); }
+    .c-err { background: var(--err-bg); color: var(--err-tx); border: 1px solid var(--err-br); }
 
-    .c-ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
-    .c-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--bronze); }
-    .c-err { background: var(--err-bg); color: var(--err-text); border: 1px solid var(--err-border); }
-
-    .progress-track {
-      height: 8px;
-      background: #E8DFC8;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 6px;
+    table.info-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
     }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--emerald);
-      transition: width 0.2s ease, background 0.2s ease;
-    }
-
-    /* ==========================================================================
-       ВКЛАДКА 5: ДИТЯЧИЙ ТРЕНАЖЕР (8 КЕЙСІВ) ТА ДИПЛОМ
-       ========================================================================== */
-    .options-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .opt-btn {
-      font-family: Georgia, "Times New Roman", serif;
+    table.info-table th, table.info-table td {
+      border: 1px solid #D4C39A;
+      padding: 8px 10px;
       text-align: left;
-      padding: 12px 14px;
-      border: 1.5px solid #D4C39A;
-      border-radius: var(--radius-sm);
-      background: var(--parchment);
-      color: var(--ink);
-      cursor: pointer;
-      font-size: 0.91rem;
-      transition: 0.15s;
+      vertical-align: top;
     }
-
-    .opt-btn:hover:not(:disabled) {
-      border-color: var(--emerald);
+    table.info-table th {
+      background: var(--emerald);
+      color: var(--white);
+    }
+    table.info-table tr:nth-child(even) td {
       background: var(--mint);
     }
 
-    .opt-btn.correct {
-      background: var(--ok-bg);
-      border-color: var(--ok-border);
-      color: var(--ok-text);
-      font-weight: 700;
+    .check-grid { display: grid; gap: 9px; margin: 12px 0; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 9px 11px;
+      border: 1px solid #DECFA8;
+      border-radius: 8px;
+      background: var(--parchment);
+      cursor: pointer;
+      font-size: 0.92rem;
     }
-
-    .opt-btn.wrong {
-      background: var(--err-bg);
-      border-color: var(--err-border);
-      color: var(--err-text);
-    }
-
-    .feedback {
+    .verdict-box {
+      padding: 14px 16px;
+      border-radius: 10px;
       margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.91rem;
-      display: none;
+      font-size: 0.94rem;
     }
+    .v-valid { background: var(--ok-bg); color: var(--ok-tx); border: 1.5px solid var(--ok-br); }
+    .v-void { background: var(--err-bg); color: var(--err-tx); border: 1.5px solid var(--err-br); }
+    .v-warn { background: var(--warn-bg); color: var(--warn-tx); border: 1.5px solid var(--warn-br); }
 
-    .feedback.show { display: block; }
-    .feedback.ok { background: var(--ok-bg); color: var(--ok-text); border-left: 4px solid var(--ok-border); }
-    .feedback.err { background: var(--err-bg); color: var(--err-text); border-left: 4px solid var(--err-border); }
-
-    .diploma-box {
-      display: none;
-      background: linear-gradient(135deg, #FFFDF6, #F6EBD0);
-      border: 4px double var(--gold);
-      border-radius: var(--radius);
-      padding: 26px 22px;
-      text-align: center;
-      margin-top: 20px;
-      box-shadow: 0 8px 24px rgba(158, 107, 30, 0.18);
-    }
-
-    .diploma-box.show {
-      display: block;
-    }
-
-    .diploma-box h2 {
-      color: var(--emerald);
-      margin: 6px 0 10px;
-      font-size: 1.5rem;
-    }
-
-    /* Спливаюче повідомлення (замість alert) */
     .toast {
       position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%) translateY(90px);
-      background: var(--emerald-dark);
+      bottom: 18px;
+      right: 18px;
+      background: var(--emerald);
       color: var(--parchment);
+      padding: 10px 16px;
+      border-radius: 8px;
       border: 1.5px solid var(--gold);
-      padding: 11px 20px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
-      opacity: 0;
-      transition: all 0.25s ease;
-      z-index: 9999;
-      pointer-events: none;
+      font-size: 0.88rem;
+      display: none;
+      z-index: 999;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.2);
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    @media (max-width: 640px) {
+      .a4-sheet { padding: 18px 16px; font-size: 10.5pt; }
+      .stmt-header { grid-template-columns: 1fr; gap: 12px; }
     }
 
-    .app-footer {
-      text-align: center;
-      padding: 18px 14px 30px;
-      color: var(--muted);
-      font-size: 0.84rem;
-      border-top: 1px solid var(--gold-soft);
-      margin-top: 24px;
-    }
-
-    /* ==========================================================================
-       АДАПТИВНІСТЬ ДЛЯ СМАРТФОНІВ
-       ========================================================================== */
-    @media (max-width: 720px) {
-      .two-col-form,
-      .bridge-visual,
-      .doc-header-2col {
-        grid-template-columns: 1fr;
-      }
-
-      .doc-col-left {
-        border-right: none;
-        border-bottom: 1px solid #E5DCC5;
-        padding-right: 0;
-        padding-bottom: 12px;
-      }
-
-      .doc-col-right {
-        padding-left: 0;
-      }
-
-      .doc-sheet {
-        padding: 18px 14px;
-      }
-    }
-
-    /* ==========================================================================
-       СТИЛІ ДЛЯ ДРУКУ ЗАЯВИ НА А4 ЗА ДСТУ 4163:2020
-       ========================================================================== */
-    @page {
-      size: A4 portrait;
-      margin: 20mm 10mm 20mm 30mm;
-    }
-
+    /* Clean A4 PDF Print Mode */
     @media print {
-      body {
-        background: #FFFFFF !important;
-        color: #000000 !important;
-        font-family: "Times New Roman", Times, serif !important;
-        font-size: 12pt !important;
-        line-height: 1.35 !important;
-        hyphens: none !important;
-      }
-
-      .app-header,
-      .status-bar,
+      body { background: #FFFFFF !important; }
+      header.app-header,
       .tabs,
       .no-print,
-      .app-footer,
-      .toast,
-      #tab1,
-      #tab3,
-      #tab4,
-      #tab5 {
-        display: none !important;
+      .toast { display: none !important; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .panel { display: none !important; }
+      #tab1 { display: block !important; }
+      .card { border: none; box-shadow: none; padding: 0; margin: 0; }
+      .a4-sheet {
+        border: none;
+        box-shadow: none;
+        margin: 0;
+        padding: 0;
+        font-size: 11.5pt;
       }
-
-      .container {
-        max-width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-
-      #tab2 {
-        display: block !important;
-      }
-
-      #tab2 > .card {
-        border: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-
-      #printArea {
-        border: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        font-family: "Times New Roman", Times, serif !important;
-        font-size: 12pt !important;
-        color: #000000 !important;
-        hyphens: none !important;
-      }
-
-      .doc-header-2col {
+      .stmt-header {
         display: grid !important;
         grid-template-columns: 1fr 1fr !important;
-        gap: 14mm !important;
-        margin-bottom: 10mm !important;
+        gap: 24px !important;
       }
-
-      .doc-col-left {
-        border-right: none !important;
-        border-bottom: none !important;
-        padding: 0 !important;
-      }
-
-      .doc-col-right {
-        padding: 0 !important;
-      }
-
-      .doc-reservation-box {
-        background: #FFFFFF !important;
-        border: 1px solid #000000 !important;
+      @page {
+        size: A4 portrait;
+        margin: 18mm 15mm 18mm 22mm;
       }
     }
   </style>
 </head>
 <body>
-  <!-- ШАПКА ДОДАТКА -->
   <header class="app-header">
-    <div class="series-tag">Сімейна освітньо-правова екосистема «Золотий Сувій»</div>
-    <h1>Конструктор заяв, застережень і платежів (v7.0)</h1>
-    <p>Господар і Ролі-документи · Двоколонкова заява за ДСТУ 4163:2020 та КЕП · Щит на чужий папір і «Слово-місток» · Призначення платежу · Дитячий тренажер</p>
+    <div class="series-tag">Сімейна освітньо-правова серія «Золотий Сувій» · Спецкнига А</div>
+    <h1>Конструктор «Це ти чи не ти?» (v7.1)</h1>
+    <p>Власне перо (ДСТУ 4163:2020 + КЕП) · Цільовий замок · Слово-місток · Призначення платежу (160 / 420) · Аудит довіреності та Годинники строків</p>
   </header>
 
-  <main class="container">
-    <!-- ПАНЕЛЬ СТАТУСУ -->
-    <div class="status-bar">
-      <div>Дитячий тренажер: <strong id="scoreDisplay">0</strong> / <strong>8</strong> балів · Стандарт: <strong>ДСТУ 4163:2020</strong> · Підпис: <strong>Папір / КЕП</strong></div>
-      <button class="btn btn-sm" type="button" onclick="resetQuiz()">Скинути бали тренажера</button>
+  <div class="container">
+    <div class="tabs no-print">
+      <button class="tab-btn active" onclick="switchTab('tab1', this)">1. Заява ДСТУ + PDF</button>
+      <button class="tab-btn" onclick="switchTab('tab2', this)">2. Цільовий замок</button>
+      <button class="tab-btn" onclick="switchTab('tab3', this)">3. Слово-місток</button>
+      <button class="tab-btn" onclick="switchTab('tab4', this)">4. Призначення платежу</button>
+      <button class="tab-btn" onclick="switchTab('tab5', this)">5. Довіреність і Строки</button>
     </div>
 
-    <!-- ГОЛОВНІ 5 ВКЛАДОК -->
-    <nav class="tabs" aria-label="Навігація конструктора">
-      <button class="tab-btn active" type="button" onclick="switchTab('tab1', this)">1. Хто Головний? Господар, ПІБ і Ролі</button>
-      <button class="tab-btn" type="button" onclick="switchTab('tab2', this)">2. Конструктор заяви (ДСТУ + КЕП)</button>
-      <button class="tab-btn" type="button" onclick="switchTab('tab3', this)">3. Щит на чужий папір і Слово-місток</button>
-      <button class="tab-btn" type="button" onclick="switchTab('tab4', this)">4. Призначення платежу (Банківський слід)</button>
-      <button class="tab-btn" type="button" onclick="switchTab('tab5', this)">5. Дитячий тренажер (8 кейсів)</button>
-    </nav>
-
-    <!-- ======================================================================
-         ВКЛАДКА 1: ХТО ГОЛОВНИЙ? ГОСПОДАР, ПІБ І РОЛІ
-         ====================================================================== -->
-    <section id="tab1" class="panel active">
-      <div class="card">
-        <span class="badge">Фундамент серії «Золотий Сувій» · 3 рівні розуміння</span>
-        <h2>Справжній Ти — Господар свого слова й документів</h2>
-        <p>Натисни на кожен рівень, щоб побачити, як відрізнити <strong>Живу Особистість</strong> від ідентифікатора та тимчасової ролі:</p>
-
-        <div class="levels-grid">
-          <div class="level-card active" id="lvlCard1" onclick="selectLevel(1)">
-            <div class="level-num">Рівень 1 · Первинний</div>
-            <h3>Справжній Ти — Господар</h3>
-            <p style="margin:0; font-size:0.88rem;">Жива Особистість, яка надає життя кожному документу.</p>
-          </div>
-          <div class="level-card" id="lvlCard2" onclick="selectLevel(2)">
-            <div class="level-num">Рівень 2 · Ідентифікатор</div>
-            <h3>ПІБ — родовий підпис</h3>
-            <p style="margin:0; font-size:0.88rem;">Ім'я, по батькові та прізвище — табличка на дверях, а не сам дім.</p>
-          </div>
-          <div class="level-card" id="lvlCard3" onclick="selectLevel(3)">
-            <div class="level-num">Рівень 3 · Інструменти</div>
-            <h3>Ролі-костюми та Паспорт</h3>
-            <p style="margin:0; font-size:0.88rem;">Учень, Пасажир, Суддя та Паспорт як «пасивний порт».</p>
-          </div>
-        </div>
-
-        <div id="levelDetail" class="box-info"></div>
-
-        <!-- Окрема яскрава картка: Приклад із Суддею -->
-        <div class="judge-spotlight">
-          <span class="badge badge-bronze">Наочний приклад для дітей і дорослих</span>
-          <h3>Приклад із Суддею: мантія в залі vs життя поза роботою</h3>
-          <p style="margin-bottom:8px;">
-            Коли <strong>Суддя</strong> сидить у залі засідань у мантії, ніхто не чує там його приватного ПІБ як звичайного сусіда — у цю мить діє <strong>службова роль «Суддя»</strong> у чітких межах повноважень.
-          </p>
-          <p style="margin:0;">
-            Але щойно засідання завершено й мантію знято, ця сама <strong>Жива Особистість</strong> виходить на вулицю: у транспорті вона стає <em>Пасажиром</em> із квитком, у крамниці — <em>Покупцем</em>, вдома — <em>мамою чи татом</em>, а для офіційних звернень користується <strong>паспортом як пасивним портом-пропуском</strong>. Ролі змінюються, а Справжній Господар завжди залишається головним!
-          </p>
-        </div>
-      </div>
-
-      <!-- Інтерактивний міні-дослідник -->
-      <div class="card card-mint">
-        <span class="badge">Інтерактивний міні-дослідник · «Обери роль і межу»</span>
-        <h3>Перевір, як працює «Золоте Скельце Софійки» у 4 життєвих ситуаціях</h3>
-        <div class="role-cards">
-          <button class="role-btn active" type="button" onclick="selectRoleCase(0, this)">
-            <strong>1. Суддя у залі vs поза залом</strong><br />
-            <small>Де закінчується службова роль?</small>
-          </button>
-          <button class="role-btn" type="button" onclick="selectRoleCase(1, this)">
-            <strong>2. Отримання паспорта вперше</strong><br />
-            <small>Пасивний порт і захист на майбутнє</small>
-          </button>
-          <button class="role-btn" type="button" onclick="selectRoleCase(2, this)">
-            <strong>3. Візит у поліклініку</strong><br />
-            <small>Роль Пацієнта і межа згоди</small>
-          </button>
-          <button class="role-btn" type="button" onclick="selectRoleCase(3, this)">
-            <strong>4. Проїзд у транспорті</strong><br />
-            <small>Роль Пасажира і зайві вимоги</small>
-          </button>
-        </div>
-        <div id="roleCaseOutput" class="card" style="margin-top:14px; margin-bottom:0;"></div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         ВКЛАДКА 2: КОНСТРУКТОР ЗАЯВИ (ДСТУ 4163:2020 + КЕП)
-         ====================================================================== -->
-    <section id="tab2" class="panel">
-      <!-- Стартовий вибір режиму -->
+    <!-- TAB 1: TWO-COLUMN STATEMENT CONSTRUCTOR (DSTU 4163:2020 + KEP) -->
+    <div id="tab1" class="panel active">
       <div class="card no-print">
-        <span class="badge">Модуль «Власне перо» · ДСТУ 4163:2020</span>
-        <h2>Обери ситуацію перед тим, як брати перо</h2>
-        <div class="sub-tabs">
-          <button class="sub-btn active" id="modeFreeBtn" type="button" onclick="setFormMode('free')">Вільна форма («Власне перо» — Заявник зліва, Адресат справа)</button>
-          <button class="sub-btn" id="modeForcedBtn" type="button" onclick="setFormMode('forced')">Мені нав'язують чужий бланк і забороняють дописувати</button>
-        </div>
+        <span class="badge">Ключ № 3 · «Власне перо» · ДСТУ 4163:2020</span>
+        <h2>Конструктор двоколонкової заяви (вільна форма)</h2>
+        <p class="hint">У шапці (ліворуч) та одразу після слова «ЗАЯВА» вказується <strong>повне ПІБ згідно з наявними документами</strong> — у нижньому (звичайному) або ВЕРХНЬОМУ регістрі. У рядку підпису внизу — <strong>Власне ім’я ПРІЗВИЩЕ</strong> (п. 5.22 ДСТУ 4163:2020).</p>
 
-        <div id="forcedBanner" class="box-red" style="display:none;">
-          <h4>ЧЕРВОНИЙ ПРАПОРЕЦЬ: ЧУЖИЙ БЛАНК І ЗАБОРОНА ДОПИСУВАТИ</h4>
-          <p style="margin-top:0;">Чужий шаблон часто ставить Автора в позицію прохача («Прошу дозволити...»), ховає дрібним шрифтом «претензій не маю» або згоду на передачу даних третім особам.</p>
-          <div class="box-warn" style="margin:10px 0 12px; color:#5A3808;">
-            <strong>Компас Бобра Гната — спокійний алгоритм дій (без скандалів):</strong>
-            <ol style="margin:6px 0 0; padding-left:20px;">
-              <li><strong>Запроси письмову відмову:</strong> спокійно попроси працівника надати письмову відмову в прийнятті заяви вільної форми чи у внесенні застереження (зазвичай письмову відмову давати не хочуть).</li>
-              <li><strong>Зателефонуй на гарячу лінію прямо на місці:</strong> поки все тепле, зателефонуй на офіційну гарячу лінію установи або органу контролю й зафіксуй номер звернення, дату, час та обставини відмови.</li>
-              <li><strong>Спокійно й тихо піди:</strong> жодних криків чи сварок. За <strong>ст. 627 ЦКУ</strong> діє свобода договору, а за <strong>ст. 40 Конституції України</strong> та <strong>ЗУ «Про звернення громадян»</strong> ти можеш надіслати власну заяву поштою з описом вкладення або підписати її КЕП.</li>
-            </ol>
-          </div>
-          <button class="btn btn-emerald" type="button" onclick="setFormMode('free')">Відкрити Конструктор вільної форми («Власне перо»)</button>
-        </div>
-      </div>
-
-      <!-- Форма конструктора -->
-      <div class="card">
-        <div class="no-print">
-          <span class="badge">Двоколонкова шапка · Заявник НІКОЛИ не пишеться під адресатом</span>
-          <h3>Заповни поля — документ оновлюється миттєво</h3>
-
-          <div class="two-col-form">
-            <!-- ЛІВА КОЛОНКА: ЗАЯВНИК -->
-            <div class="col-box">
-              <h4>ЛІВОРУЧ · Заявник (Господар / Автор)</h4>
-              <div class="field-group">
-                <label for="s_firstName">Власне ім'я (для підпису за ДСТУ)</label>
-                <input id="s_firstName" value="Оксана" oninput="syncOpeningAndRender()" />
-              </div>
-              <div class="field-group">
-                <label for="s_lastName">ПРІЗВИЩЕ (великими літерами за ДСТУ)</label>
-                <input id="s_lastName" value="КУНДЕЛЬ" oninput="syncOpeningAndRender()" />
-              </div>
-              <div class="field-group">
-                <label for="s_patronymic">По батькові (опціонально — лише в шапці, не в підписі)</label>
-                <input id="s_patronymic" value="" placeholder="За бажанням (можна залишити порожнім)" oninput="renderStatement()" />
-              </div>
-              <div class="field-group">
-                <label for="s_addr">Адреса для листування</label>
-                <input id="s_addr" value="03179, м. Київ, вул. Сонячна, буд. 10, до запитання" oninput="renderStatement()" />
-              </div>
-              <div class="field-group">
-                <label for="s_contact">Телефон та електронна пошта</label>
-                <input id="s_contact" value="+38 (000) 000-00-00, author@example.ua" oninput="renderStatement()" />
-              </div>
-            </div>
-
-            <!-- ПРАВА КОЛОНКА: АДРЕСАТ -->
-            <div class="col-box">
-              <h4>ПРАВОРУЧ · Адресат (Кому подається)</h4>
-              <div class="field-group">
-                <label for="s_to">Найменування установи / посадової особи</label>
-                <input id="s_to" value="Керівнику ТОВ «Лісовий Сервіс»" oninput="renderStatement()" />
-              </div>
-              <div class="field-group">
-                <label for="s_toAddr">Адреса адресата</label>
-                <input id="s_toAddr" value="01001, м. Київ, вул. Лісова, буд. 1" oninput="renderStatement()" />
-              </div>
-              <div class="field-group">
-                <label for="s_toCode">Код ЄДРПОУ (опціонально)</label>
-                <input id="s_toCode" value="00000000" placeholder="Необов'язково" oninput="renderStatement()" />
-              </div>
-              <div class="field-group">
-                <label for="s_docType">Назва виду документа</label>
-                <select id="s_docType" onchange="renderStatement()">
-                  <option value="ЗАЯВА">ЗАЯВА</option>
-                  <option value="ВИМОГА">ВИМОГА</option>
-                  <option value="ПРЕТЕНЗІЯ">ПРЕТЕНЗІЯ</option>
-                  <option value="ПОВІДОМЛЕННЯ">ПОВІДОМЛЕННЯ</option>
-                  <option value="ЗАПИТ НА ІНФОРМАЦІЮ">ЗАПИТ НА ІНФОРМАЦІЮ</option>
-                </select>
-              </div>
-              <div class="field-group">
-                <label for="s_date">Дата складання</label>
-                <input id="s_date" type="date" onchange="renderStatement()" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Тіло заяви -->
+        <div class="field-grid">
           <div class="field-group">
-            <label for="s_opening">Активний зачин одразу після назви документа (від Заявника, без «Прошу дозволити...»)</label>
-            <input id="s_opening" oninput="markOpeningEdited(); renderStatement()" />
+            <label for="s_surname">Прізвище заявника (за документами)</label>
+            <input id="s_surname" value="Коваленко" placeholder="Наприклад: Коваленко" oninput="syncSignAndRender()" />
           </div>
-
           <div class="field-group">
-            <label for="s_fact">1. Фактичні обставини (дати, номери чеків/договорів, суть події без зайвих емоцій)</label>
-            <textarea id="s_fact" rows="2" oninput="renderStatement()">15.12.2026 мною було замовлено та оплачено послугу за квитанцією № 145, однак виконавець надав її з порушенням узгоджених умов та без попереднього письмового погодження змін.</textarea>
+            <label for="s_name">Ім’я заявника</label>
+            <input id="s_name" value="Олена" placeholder="Наприклад: Олена" oninput="syncSignAndRender()" />
           </div>
-
           <div class="field-group">
-            <label for="s_norm">2. Правове обґрунтування (натисни на чіпси нижче для швидкої вставки чинних норм)</label>
-            <textarea id="s_norm" rows="2" oninput="renderStatement()">Керуючись ст. 40 Конституції України, ст. 12, 203, 213, 627 Цивільного кодексу України та Законом України «Про звернення громадян».</textarea>
-            <div class="chip-row">
-              <button class="chip" type="button" onclick="appendNorm('ст. 40 Конституції України')">+ ст. 40 Конституції</button>
-              <button class="chip" type="button" onclick="appendNorm('ст. 12, 203, 213, 627 ЦК України')">+ ст. 12, 203, 213, 627 ЦКУ</button>
-              <button class="chip" type="button" onclick="appendNorm('ЗУ «Про адміністративну процедуру» № 2073-IX')">+ ЗУ № 2073-IX</button>
-              <button class="chip" type="button" onclick="appendNorm('ЗУ «Про захист прав споживачів»')">+ ЗУ «Про захист прав споживачів»</button>
-              <button class="chip" type="button" onclick="appendNorm('п. 11 ч. 2 ст. 8 ЗУ «Про захист персональних даних»')">+ п. 11 ч. 2 ст. 8 ЗУ про дані</button>
-            </div>
+            <label for="s_patronymic">По батькові заявника</label>
+            <input id="s_patronymic" value="Іванівна" placeholder="Наприклад: Іванівна" oninput="syncSignAndRender()" />
           </div>
-
           <div class="field-group">
-            <label for="s_req">3. Вимога (чітка дія та строк надання письмової відповіді)</label>
-            <textarea id="s_req" rows="2" oninput="renderStatement()">ВИМАГАЮ у встановлений законом строк усунути порушення, провести перерахунок (або повернути сплачені кошти) та надати обґрунтовану письмову відповідь на зазначену адресу для листування.</textarea>
+            <label for="s_case">Регістр ПІБ у шапці та після «ЗАЯВА»</label>
+            <select id="s_case" onchange="renderStatement()">
+              <option value="normal">Звичайний (нижній) регістр — згідно з документами</option>
+              <option value="upper">ВЕРХНІЙ РЕГІСТР — згідно з документами</option>
+              <option value="raw">Як уведено вручну (без змін)</option>
+            </select>
           </div>
+        </div>
 
+        <div class="field-grid">
           <div class="field-group">
-            <label for="s_att">Додатки (перелік копій доказів)</label>
-            <input id="s_att" value="1. Копія платіжної інструкції / чека № 145 на 1 арк. 2. Копія акта фіксації на 1 арк." oninput="renderStatement()" />
+            <label for="s_addr">Адреса для листування</label>
+            <input id="s_addr" value="01001, м. Київ, вул. Сонячна, буд. 10, до запитання" oninput="renderStatement()" />
           </div>
-
-          <!-- Перемикач способу підписання -->
-          <div style="margin-top:16px;">
-            <strong style="color:var(--emerald); font-size:0.92rem;">Спосіб підписання документа:</strong>
-            <div class="sub-tabs" style="margin-top:8px;">
-              <button class="sub-btn active" id="signPaperBtn" type="button" onclick="setSignMode('paper')">Папір (2 примірники + відмітка реєстрації)</button>
-              <button class="sub-btn" id="signKepBtn" type="button" onclick="setSignMode('kep')">Електронний документ (КЕП + вбудоване правове застереження)</button>
-            </div>
+          <div class="field-group">
+            <label for="s_contacts">Телефон / e-mail (за бажанням)</label>
+            <input id="s_contacts" value="+38 (000) 000-00-00, zayavnyk@example.ua" oninput="renderStatement()" />
           </div>
-
-          <!-- Додаткове поле для КЕП -->
-          <div id="kepPurposeBox" class="col-box" style="display:none; margin-bottom:14px;">
-            <div class="field-group">
-              <label for="s_kepPurpose">Конкретна мета підписання КЕП (вбудовується прямо в тіло документа перед підписом):</label>
-              <input id="s_kepPurpose" value="подання цієї заяви, фіксації викладених фактів та отримання письмової відповіді" oninput="renderStatement()" />
-            </div>
+          <div class="field-group">
+            <label for="s_sign_name">Підпис внизу (п. 5.22 ДСТУ 4163:2020)</label>
+            <input id="s_sign_name" value="Олена КОВАЛЕНКО" oninput="renderStatement()" />
+            <span class="hint">Автоматично формується як «Власне ім’я ПРІЗВИЩЕ»</span>
           </div>
-
-          <!-- Пояснення щодо підпису за ДСТУ -->
-          <div id="signHintBox" class="box-info"></div>
-        </div>
-
-        <!-- ЧИСТИЙ ДОКУМЕНТ ДЛЯ ПРЕВ'Ю ТА ДРУКУ НА А4 -->
-        <div id="printArea" class="doc-sheet"></div>
-
-        <!-- РЕЗУЛЬТАТ СИМУЛЯЦІЇ КЕП -->
-        <div id="kepSealOutput" class="no-print"></div>
-
-        <!-- КНОПКИ ДІЙ -->
-        <div class="btn-row no-print">
-          <button class="btn btn-emerald" type="button" onclick="copyStatement()">Скопіювати текст</button>
-          <button class="btn" type="button" onclick="window.print()">Друкувати / Зберегти PDF (А4 за ДСТУ)</button>
-          <button class="btn btn-outline" id="simKepBtn" type="button" style="display:none;" onclick="simulateKEP()">Симулювати накладення КЕП (SHA-256)</button>
-          <button class="btn btn-outline" type="button" onclick="resetStatement()">Скинути до зразка</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         ВКЛАДКА 3: ЩИТ НА ЧУЖИЙ ПАПІР (ЗАСТЕРЕЖЕННЯ І СЛОВО-МІСТОК)
-         ====================================================================== -->
-    <section id="tab3" class="panel">
-      <div class="card">
-        <span class="badge">Практичний захист · Обумовлення волевиявлення</span>
-        <h2>Щит на чужий папір: обери ситуацію</h2>
-        <p>Коли тобі дають підписати чужий бланк, договір приєднання чи вхідну постанову — не підписуй наосліп. Обери сценарій, щоб отримати точне правове застереження:</p>
-
-        <div class="sub-tabs">
-          <button class="sub-btn active" type="button" onclick="selectShield(0, this)">1. Банк / Договір приєднання (500 стор.)</button>
-          <button class="sub-btn" type="button" onclick="selectShield(1, this)">2. Згода на дані (Поліклініка, школа, гурток)</button>
-          <button class="sub-btn" type="button" onclick="selectShield(2, this)">3. Вхідна постанова, протокол чи акт</button>
-          <button class="sub-btn" type="button" onclick="selectShield(3, this)">4. Індосамент vs Застереження і Цесія</button>
-        </div>
-
-        <div id="shieldContent"></div>
-      </div>
-
-      <!-- Інтерактивний блок: Прийом Черепахи-нотаріуса «Слово-місток» -->
-      <div class="card card-cream">
-        <span class="badge badge-bronze">Прийом Черепахи-нотаріуса · Захист від «загубленого звороту»</span>
-        <h3>«Слово-місток»: перенос слова з лицьової сторони на зворот</h3>
-        <p style="margin-top:0;">
-          Якщо написати застереження лише на звороті аркуша, недобросовісна установа може відсканувати тільки лицьову сторону з підписом. Нотаріуси використовують простий і геніальний прийом: <strong>починай фразу біля підпису на лицьовій стороні й розірви слово переносом на зворот</strong>!
-        </p>
-
-        <div class="sub-tabs">
-          <button class="sub-btn active" type="button" onclick="selectBridge(0, this)">Приклад 1: Банк (500 стор.)</button>
-          <button class="sub-btn" type="button" onclick="selectBridge(1, this)">Приклад 2: Поліклініка / Школа</button>
-          <button class="sub-btn" type="button" onclick="selectBridge(2, this)">Приклад 3: Постанова / Акт</button>
-        </div>
-
-        <div id="bridgeVisual" class="bridge-visual"></div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         ВКЛАДКА 4: ПРИЗНАЧЕННЯ ПЛАТЕЖУ (БАНКІВСЬКИЙ СЛІД)
-         ====================================================================== -->
-    <section id="tab4" class="panel">
-      <div class="card">
-        <span class="badge">Фінансовий щит · ЗУ «Про платіжні послуги» № 1591-IX, ст. 95 ЦПК</span>
-        <h2>Конструктор Призначення платежу</h2>
-        <p>Кожен безготівковий переказ залишає незмивний банківський слід. Квитанція є первинним документом і письмовим доказом у суді, який отримувач не може переписати заднім числом.</p>
-
-        <div class="sub-tabs">
-          <button class="sub-btn active" type="button" onclick="selectPayScenario(0, this)">1. Комунальні послуги (цільовий період)</button>
-          <button class="sub-btn" type="button" onclick="selectPayScenario(1, this)">2. Вимушена оплата під протестом</button>
-          <button class="sub-btn" type="button" onclick="selectPayScenario(2, this)">3. Адмінзбір за паспорт / документ</button>
-          <button class="sub-btn" type="button" onclick="selectPayScenario(3, this)">4. Завдаток чи Аванс (ст. 570–571 ЦКУ)</button>
-        </div>
-
-        <div id="payInputs" class="col-box"></div>
-
-        <div style="margin-top:16px;">
-          <strong style="color:var(--emerald);">Готовий текст для поля «Призначення платежу»:</strong>
-          <div id="payOutput" class="quote-output" style="font-style:normal; font-weight:700;"></div>
-
-          <div class="counter-bar">
-            <span>Довжина тексту: <strong id="charCount">0</strong> символів</span>
-            <span id="charStatus" class="counter-pill c-ok">Оптимально (до 160 символів)</span>
+          <div class="field-group">
+            <label for="s_type">Вид документа</label>
+            <select id="s_type" onchange="renderStatement()">
+              <option value="ЗАЯВА">ЗАЯВА</option>
+              <option value="ВИМОГА">ВИМОГА</option>
+              <option value="ПРЕТЕНЗІЯ">ПРЕТЕНЗІЯ</option>
+              <option value="ЗАПИТ НА ІНФОРМАЦІЮ">ЗАПИТ НА ІНФОРМАЦІЮ</option>
+            </select>
           </div>
-          <div class="progress-track">
-            <div id="charProgress" class="progress-fill"></div>
-          </div>
-          <p style="font-size:0.82rem; color:var(--muted); margin:6px 0 0;">
-            Орієнтири банків України: до <strong>160 символів</strong> — приймають абсолютно всі термінали та старі системи; до <strong>420 символів</strong> — сучасний стандарт СЕП ISO 20022.
-          </p>
         </div>
 
-        <div id="payLegalNote" class="box-info" style="margin-top:14px;"></div>
+        <div class="field-grid">
+          <div class="field-group">
+            <label for="r_name">Кому (Адресат)</label>
+            <input id="r_name" value="Керівнику ТОВ «Лісовий Сервіс»" oninput="renderStatement()" />
+          </div>
+          <div class="field-group">
+            <label for="r_addr">Адреса адресата</label>
+            <input id="r_addr" value="01001, м. Київ, вул. Лісова, буд. 1" oninput="renderStatement()" />
+          </div>
+          <div class="field-group">
+            <label for="r_edrpou">Код ЄДРПОУ (за наявності)</label>
+            <input id="r_edrpou" value="00000000" oninput="renderStatement()" />
+          </div>
+          <div class="field-group">
+            <label for="s_date">Дата складання</label>
+            <input id="s_date" type="date" onchange="renderStatement()" />
+          </div>
+        </div>
+
+        <div class="field-group" style="margin-top:8px;">
+          <label for="s_fact">1. Фактичні обставини (без емоцій)</label>
+          <textarea id="s_fact" rows="2" oninput="renderStatement()">15.12.2026 мною було замовлено та оплачено послугу за квитанцією № 145, однак виконавець надав її з порушенням узгоджених умов та без попереднього письмового погодження змін.</textarea>
+        </div>
+        <div class="field-group" style="margin-top:8px;">
+          <label for="s_norm">2. Правове обґрунтування (Норма)</label>
+          <textarea id="s_norm" rows="2" oninput="renderStatement()">Керуючись ст. 40 Конституції України, ст. 12, 203, 213, 627 Цивільного кодексу України та Законом України «Про звернення громадян».</textarea>
+        </div>
+        <div class="field-group" style="margin-top:8px;">
+          <label for="s_req">3. Вимога</label>
+          <textarea id="s_req" rows="2" oninput="renderStatement()">ВИМАГАЮ у встановлений законом строк усунути порушення, провести перерахунок (або повернути сплачені кошти) та надати обґрунтовану письмову відповідь на зазначену адресу для листування.</textarea>
+        </div>
+        <div class="field-group" style="margin-top:8px;">
+          <label for="s_att">Додатки</label>
+          <input id="s_att" value="1. Копія платіжної інструкції / чека № 145 на 1 арк. 2. Копія акта фіксації на 1 арк." oninput="renderStatement()" />
+        </div>
+
+        <label class="check-inline">
+          <input type="checkbox" id="s_include_caveat" checked onchange="renderStatement()" />
+          <span>Включити в текст <strong>Правове застереження перед підписом / накладенням КЕП</strong></span>
+        </label>
+        <label class="check-inline">
+          <input type="checkbox" id="s_include_stamp" checked onchange="renderStatement()" />
+          <span>Додати внизу блок <strong>«Відмітка про прийняття»</strong> (для подання у 2 паперових примірниках)</span>
+        </label>
 
         <div class="btn-row">
-          <button class="btn btn-emerald" type="button" onclick="copyPaymentText()">Скопіювати призначення платежу</button>
+          <button class="btn" onclick="window.print()">Зберегти як PDF / Друк (A4)</button>
+          <button class="btn btn-bronze" onclick="copyStatement()">Копіювати текст заяви</button>
+          <button class="btn btn-outline" onclick="simulateKEP()">Симуляція КЕП (SHA-256)</button>
+          <button class="btn btn-outline" onclick="clearApplicant()">Очистити поля заявника</button>
         </div>
       </div>
-    </section>
 
-    <!-- ======================================================================
-         ВКЛАДКА 5: ДИТЯЧИЙ ТРЕНАЖЕР (8 КЕЙСІВ)
-         ====================================================================== -->
-    <section id="tab5" class="panel">
-      <div class="card card-mint">
-        <span class="badge">Сімейний практикум · 8 життєвих ситуацій</span>
-        <h2>Тренажер: Подивись → Подумай → Обумов → Підпиши</h2>
-        <p style="margin-bottom:0;">
-          Допоможи Софійці, Тимку та Бобру Гнату пройти 8 завдань і викрити пастки Ворони Дрібний Шрифт. За кожну точну відповідь ти отримуєш бал, а після проходження всіх 8 кейсів — <strong>Диплом Уважного Господаря</strong>!
-        </p>
+      <div class="card">
+        <div id="a4Preview" class="a4-sheet"></div>
+        <div id="kepOutput" class="no-print"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: TARGETED LOCK (PERSONAL DATA & PHOTO CAVEATS) -->
+    <div id="tab2" class="panel">
+      <div class="card">
+        <span class="badge">Ключ № 2 та Ключ № 4 · «Цільовий замок»</span>
+        <h2>Готові застереження до анкет і договорів приєднання</h2>
+        <p class="hint">Переписуйте просто біля підпису, викреслюючи «безстрокову згоду», «передачу партнерам» та «рекламну зйомку».</p>
+
+        <div class="formula-box">
+          <h4>1. Поліклініка, лабораторія, стоматологія</h4>
+          <p class="formula-text" id="lock1">Згоду надано із застереженням (п. 11 ч. 2 ст. 8 ЗУ «Про захист персональних даних»): виключно для надання конкретної медичної послуги, на час її надання, БЕЗ права передачі третім особам і комерційним компаніям.</p>
+          <button class="btn btn-outline" onclick="copyById('lock1')">Копіювати формулу</button>
+        </div>
+
+        <div class="formula-box">
+          <h4>2. Школа, гурток, спортивна секція, табір (захист фото й даних дитини)</h4>
+          <p class="formula-text" id="lock2">Згоду надано виключно для цілей навчання та екстреного зв’язку з батьками; БЕЗ права передачі третім особам та БЕЗ згоди на фото-/відеозйомку й публікацію зображення дитини в інтернеті та рекламі (ст. 307–308 ЦКУ).</p>
+          <button class="btn btn-outline" onclick="copyById('lock2')">Копіювати формулу</button>
+        </div>
+
+        <div class="formula-box">
+          <h4>3. Заява-приєднання (банк, зв’язок, сервіс — проти 500 сторінок правил)</h4>
+          <p class="formula-text" id="lock3">Погоджуюся виключно з істотними умовами, тарифами та відповідальністю сторін, викладеними на підписаних мною аркушах. Одностороння зміна умов чи тарифів без моєї попередньої письмової згоди та приєднання до непідписаних публічних правил не допускається (ст. 203, 627, 634, ч. 4 ст. 1056-1 ЦКУ; ст. 18 ЗУ «Про захист прав споживачів»).</p>
+          <button class="btn btn-outline" onclick="copyById('lock3')">Копіювати формулу</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: WORD-BRIDGE & INCOMING PAPERS -->
+    <div id="tab3" class="panel">
+      <div class="card">
+        <span class="badge">Ключ № 5 · «Слово-місток Черепахи-нотаріуса»</span>
+        <h2>Застереження на вхідні папери (постанова, протокол, акт)</h2>
+        <p>Починайте застереження на <strong>лицьовій стороні</strong> біля підпису й навмисно розривайте слово переносом на <strong>зворот</strong> (наприклад: <em>«Із змістом не зго-»</em> → на звороті <em>«-ден(на)...»</em>) та одразу фотографуйте обидві сторони!</p>
+
+        <div class="formula-box">
+          <h4>Постанова / протокол про штраф (ст. 256, 268 КУпАП)</h4>
+          <p class="formula-text" id="br1">Лицьова сторона: Отримано виключно копію для ознайомлення та оскарження. Із змістом не зго-
+Зворот аркуша: -ден(на), докази не надані. Усі права збережено (ст. 256, 268 КУпАП). Дата, підпис.</p>
+          <button class="btn btn-outline" onclick="copyById('br1')">Копіювати</button>
+        </div>
+
+        <div class="formula-box">
+          <h4>Акт перевірки / комунальний акт (ст. 12, 203 ЦКУ)</h4>
+          <p class="formula-text" id="br2">Лицьова сторона: Отримано копію. Із висновками та розрахунком не зго-
+Зворот аркуша: -ден(на). Підпис не є визнанням боргу чи порушення (ст. 12, 203 ЦКУ). Заперечення на ___ арк. Дата, підпис.</p>
+          <button class="btn btn-outline" onclick="copyById('br2')">Копіювати</button>
+        </div>
+
+        <div class="formula-box">
+          <h4>Отримання закритої посилки / акта робіт (Ключ № 9)</h4>
+          <p class="formula-text" id="br3">Отримано в закритому пакуванні без можливості перевірки комплектності та справності. Право на претензії щодо недоліків збережено.</p>
+          <button class="btn btn-outline" onclick="copyById('br3')">Копіювати</button>
+        </div>
+
+        <h3>Не плутай три різні інструменти</h3>
+        <table class="info-table">
+          <thead>
+            <tr><th>Інструмент</th><th>Де діє</th><th>Правова опора</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Індосамент</strong></td><td>Лише векселі та ордерні цінні папери</td><td>ст. 197 ЦКУ; ст. 11–20 УВЗ</td></tr>
+            <tr><td><strong>Цесія</strong></td><td>Передача права вимоги за звичайним договором</td><td>ст. 512–518 ЦКУ</td></tr>
+            <tr><td><strong>Правове застереження</strong></td><td>Будь-які вхідні папери (постанова, акт, анкета, договір)</td><td>ст. 12, 203, 213, 646 ЦКУ; ст. 256, 268 КУпАП</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 4: PAYMENT PURPOSE CONSTRUCTOR WITH LIVE 160 / 420 COUNTER -->
+    <div id="tab4" class="panel">
+      <div class="card">
+        <span class="badge">Ключ № 8 · «Підпиши кожну монетку»</span>
+        <h2>Конструктор «Призначення платежу» (лічильник 160 / 420 символів)</h2>
+
+        <div class="field-grid">
+          <div class="field-group">
+            <label for="p_mode">Сценарій платежу</label>
+            <select id="p_mode" onchange="buildPayment()">
+              <option value="utility">1. Цільова комуналка (без визнання старих боргів)</option>
+              <option value="forced">2. Вимушена оплата під застереженням (протест)</option>
+              <option value="admin">3. Адміністративний збір (паспорт / довідка)</option>
+              <option value="prepay">4. Передоплата (Аванс / Завдаток)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="p_service">Послуга / рахунок / код платежу</label>
+            <input id="p_service" value="електроенергію" oninput="buildPayment()" />
+          </div>
+          <div class="field-group">
+            <label for="p_period">Період / дата / показники</label>
+            <input id="p_period" value="грудень 2026 р., пок. 450-510" oninput="buildPayment()" />
+          </div>
+          <div class="field-group">
+            <label for="p_acc">Особовий рахунок / № документа / ПІБ</label>
+            <input id="p_acc" value="о/р № 123456" oninput="buildPayment()" />
+          </div>
+        </div>
+
+        <div class="field-group" style="margin-top:8px;">
+          <label for="p_result">Готовий рядок «Призначення платежу» (можна редагувати вручну):</label>
+          <textarea id="p_result" rows="3" oninput="updatePayCounter()"></textarea>
+        </div>
+
+        <div id="payCounterBox"></div>
+
+        <div class="btn-row">
+          <button class="btn" onclick="copyById('p_result')">Копіювати призначення</button>
+          <button class="btn btn-outline" onclick="buildPayment()">Відновити шаблон</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: POA AUDITOR & CLOCKS OF DEADLINES -->
+    <div id="tab5" class="panel">
+      <div class="card">
+        <span class="badge">Ключ № 10 · ст. 244–250 ЦКУ + ст. 8 УВЗ</span>
+        <h2>Аудит-конструктор довіреності</h2>
+        <div class="check-grid">
+          <label class="check-item"><input type="checkbox" id="c_date" checked onchange="evaluatePoA()"> <span><strong>Дата вчинення (видачі)</strong> вказана чітко <em>(без дати — нікчемна, ч. 3 ст. 247 ЦКУ)</em></span></label>
+          <label class="check-item"><input type="checkbox" id="c_parties" checked onchange="evaluatePoA()"> <span><strong>Ідентифікація сторін</strong> та <strong>конкретний обсяг повноважень</strong> вказані</span></label>
+          <label class="check-item"><input type="checkbox" id="c_sign" checked onchange="evaluatePoA()"> <span><strong>Підпис довірителя</strong> наявний (ст. 246 ЦКУ)</span></label>
+          <label class="check-item"><input type="checkbox" id="c_term" onchange="evaluatePoA()"> <span><strong>Строк дії</strong> вказано (якщо НЕ вказано — діє безстроково до скасування)</span></label>
+          <label class="check-item"><input type="checkbox" id="c_notary_req" onchange="evaluatePoA()"> <span>Потрібна <strong>нотаріальна форма</strong> (нерухомість або <strong>передоручення</strong>, ч. 1–2 ст. 245 ЦКУ)</span></label>
+          <label class="check-item"><input type="checkbox" id="c_notary_done" onchange="evaluatePoA()"> <span>Довіреність <strong>посвідчена нотаріально</strong></span></label>
+          <label class="check-item"><input type="checkbox" id="c_no_revoke" onchange="evaluatePoA()"> <span>У тексті є пункт <strong>«заборонено скасовувати»</strong> (ч. 2 ст. 249 ЦКУ)</span></label>
+          <label class="check-item"><input type="checkbox" id="c_terminated" onchange="evaluatePoA()"> <span>Настала підстава автоматичного припинення за <strong>ст. 248 ЦКУ</strong> (смерть, скасування, кінець строку тощо)</span></label>
+        </div>
+        <div id="poaVerdict" class="verdict-box"></div>
       </div>
 
-      <div id="quizContainer"></div>
-
-      <div id="diplomaBox" class="diploma-box">
-        <div class="series-tag" style="color:var(--bronze);">Сімейна освітньо-правова серія «Золотий Сувій»</div>
-        <h2>ДИПЛОМ УВАЖНОГО ГОСПОДАРЯ</h2>
-        <p id="diplomaText" style="font-size:1.05rem; margin:10px auto; max-width:620px;"></p>
-        <p style="font-size:0.9rem; color:var(--muted); margin-bottom:16px;">
-          Золоте правило засвоєно: <em>«Подивись → Подумай → Обумов → Підпиши. Папір служить Господарю, а не навпаки!»</em>
-        </p>
-        <button class="btn btn-emerald" type="button" onclick="resetQuiz()">Пройти тренажер ще раз</button>
+      <div class="card">
+        <span class="badge">Ключ № 7 · Карта Годинників Кролика</span>
+        <h2>Шпаргалка строків (без міфу про «72 години»)</h2>
+        <table class="info-table">
+          <thead>
+            <tr><th>Годинник</th><th>Строк</th><th>Коли діє та норма права</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Зелений</strong></td><td><strong>14 днів</strong></td><td>Повернення якісного товару / відмова від споживчого кредиту (ст. 9, 12–13 ЗУ про права споживачів; ст. 15 ЗУ про споживче кредитування).</td></tr>
+            <tr><td><strong>Помаранчевий</strong></td><td><strong>10 днів</strong></td><td>Оскарження постанови про адмінштраф (ст. 289, 291 КУпАП — зупиняє виконання).</td></tr>
+            <tr><td><strong>Синій</strong></td><td><strong>30 днів</strong> (ухвала — 15)</td><td>Апеляція на рішення суду / адмінскарга (ст. 354 ЦПК, ст. 80 ЗУ № 2073-IX). При неврученні — поновлення строку (ст. 127 ЦПК).</td></tr>
+            <tr><td><strong>Червоний (Вексель)</strong></td><td><strong>0 днів</strong> після передачі!</td><td>Міфу про «72 години на розірвання» НЕ існує! Ст. 24 УВЗ (1 день до акцепту), ст. 29 УВЗ (до повернення), ст. 38 УВЗ (3 дні — платіж/протест). Підпис без повноважень = особистий борг (ст. 8 УВЗ).</td></tr>
+          </tbody>
+        </table>
       </div>
-    </section>
-  </main>
+    </div>
+  </div>
 
-  <footer class="app-footer">
-    Сімейна освітньо-правова екосистема <strong>«Золотий Сувій»</strong> · Версія 7.0 (автономна офлайн-збірка для GitHub Pages) · Чинне законодавство України та ДСТУ 4163:2020
-  </footer>
-
-  <!-- Спливаюче повідомлення -->
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="toast" class="toast">Скопійовано!</div>
 
   <script>
-    /* ==========================================================================
-       УТИЛІТИ: ПЕРЕМИКАННЯ ВКЛАДОК, КОПІЮВАННЯ ТА СПОВІЩЕННЯ
-       ========================================================================== */
+    const MONTHS_UK = [
+      "січня", "лютого", "березня", "квітня", "травня", "червня",
+      "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"
+    ];
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      btn.classList.add("active");
+    }
+
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
-      t.classList.add("show");
+      t.style.display = "block";
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+      window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2200);
     }
 
-    function copyTextToClipboard(text, successMsg) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.top = "-9999px";
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-        showToast(successMsg || "Скопійовано в буфер обміну!");
-      } catch (e) {
-        showToast("Не вдалося скопіювати автоматично — виділіть текст вручну.");
-      }
-      document.body.removeChild(ta);
-    }
-
-    function switchTab(tabId, btn) {
-      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById(tabId).classList.add("active");
-      btn.classList.add("active");
-    }
-
-    /* ==========================================================================
-       ВКЛАДКА 1: ХТО ГОЛОВНИЙ? (3 РІВНІ + 4 РОЛЬОВІ КАРТКИ)
-       ========================================================================== */
-    const LEVELS_DATA = {
-      1: {
-        title: "Рівень 1. Справжній Ти — Господар (Жива Особистість)",
-        body: "Дитина народжується дитиною, а не бланком, номером чи записом у реєстрі. Твоя гідність, голос, думки та природні права належать тобі від народження. Будь-який папір чи пластик сам по собі мертвий — саме Жива Особистість (Господар) надає документам життя і силу, щоб вони допомагали, а не шкодили."
-      },
-      2: {
-        title: "Рівень 2. ПІБ — родовий підпис-ідентифікатор (ст. 28 ЦК України)",
-        body: "ПІБ — це не клеймо, а зручний родовий підпис: Ім'я дарують батьки, По батькові вказує на зв'язок із батьком, а Прізвище передається у спадок як знак роду. У світі документів ПІБ працює як табличка з адресою на дверях: допомагає не переплутати листи, дипломи чи квитки, але табличка — це не сам дім і не сам Господар."
-      },
-      3: {
-        title: "Рівень 3. Ролі-костюми та Паспорт як «пасивний порт»",
-        body: "Учень, Пасажир, Читач, Пацієнт, Пенсіонер, Покупець, Суддя — це тимчасові рольові костюми для конкретної взаємодії. Паспорт — це «пасивний порт» (пропуск для входу в офіційні відносини), якому життя дає сам Господар. Поки ти пам'ятаєш, що ти керуєш роллю, документ служить тобі!"
-      }
-    };
-
-    function selectLevel(num) {
-      [1, 2, 3].forEach(i => {
-        document.getElementById("lvlCard" + i).classList.toggle("active", i === num);
-      });
-      const d = LEVELS_DATA[num];
-      document.getElementById("levelDetail").innerHTML =
-        `<strong>${d.title}</strong><br><div style="margin-top:6px;">${d.body}</div>`;
-    }
-
-    const ROLE_CASES = [
-      {
-        title: "1. Суддя у залі засідань vs поза роботою",
-        lens: "У залі засідань діє службова роль «Суддя» в мантії — вона обмежена законом і процесуальним кодексом. Поза роботою мантія знята: це звичайна Жива Особистість, яка купує хліб, їде в потязі як Пасажир і користується паспортом як пасивним портом-пропуском.",
-        law: "Конституція України, ЦПК України, Закон про судоустрій (принцип розмежування посадових повноважень і приватного статусу)."
-      },
-      {
-        title: "2. Отримання паспорта вперше — як захистити права на майбутнє",
-        lens: "Паспорт — це пасивний порт (пропуск для взаємодії), а не «власник» тебе. Отримуючи його вперше: 1) уважно перевір кожну літеру свого родового імені; 2) вказуй чітке цільове призначення при оплаті адмінзбору; 3) ніколи не віддавай оригінал у заставу й підписуй копії лише з цільовою поміткою («Копія виключно для ...»).",
-        law: "Ст. 32 Конституції України, ст. 28 ЦК України, ст. 197 КУпАП (заборона незаконного вилучення паспорта та прийняття його у заставу)."
-      },
-      {
-        title: "3. Візит у поліклініку (роль Пацієнта)",
-        lens: "У поліклініці ти вмикаєш роль Пацієнта. Відмовлятися від лікування не потрібно, але при підписанні згоди на обробку даних варто поставити «цільовий замок» — застереження, що дані використовуються виключно для надання медичної послуги без передачі стороннім компаніям.",
-        law: "П. 11 ч. 2 ст. 8 ЗУ «Про захист персональних даних» (право вносити застереження під час надання згоди)."
-      },
-      {
-        title: "4. Проїзд у транспорті (роль Пасажира)",
-        lens: "Для поїздки потрібен лише проїзний квиток (роль Пасажира). Ніхто не має права вимагати цілу папку родинних документів, копію ідентифікаційного коду чи згоду на рекламу лише за те, що ти їдеш у потязі чи автобусі.",
-        law: "Ст. 908–910 ЦК України (договір перевезення та квиток), принцип мінімізації даних (ст. 6 ЗУ «Про захист персональних даних»)."
-      }
-    ];
-
-    function selectRoleCase(idx, btn) {
-      document.querySelectorAll(".role-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      const c = ROLE_CASES[idx];
-      document.getElementById("roleCaseOutput").innerHTML = `
-        <h4 style="margin-bottom:6px;">${c.title}</h4>
-        <p style="margin:0 0 8px;"><strong>Золоте Скельце Софійки:</strong> ${c.lens}</p>
-        <p style="margin:0; font-size:0.86rem; color:var(--muted);"><strong>Правова опора:</strong> ${c.law}</p>
-      `;
-    }
-
-    /* ==========================================================================
-       ВКЛАДКА 2: КОНСТРУКТОР ЗАЯВИ (ДСТУ 4163:2020 + КЕП)
-       ========================================================================== */
-    let currentSignMode = "paper";
-    let openingManuallyEdited = false;
-
-    function setFormMode(mode) {
-      document.getElementById("modeFreeBtn").classList.toggle("active", mode === "free");
-      document.getElementById("modeForcedBtn").classList.toggle("active", mode === "forced");
-      document.getElementById("forcedBanner").style.display = mode === "forced" ? "block" : "none";
-    }
-
-    function getFormattedSigner() {
-      const fn = document.getElementById("s_firstName").value.trim() || "Ім'я";
-      const ln = (document.getElementById("s_lastName").value.trim() || "ПРІЗВИЩЕ").toUpperCase();
-      return `${fn} ${ln}`;
-    }
-
-    function markOpeningEdited() {
-      openingManuallyEdited = true;
-    }
-
-    function syncOpeningAndRender() {
-      if (!openingManuallyEdited) {
-        const signer = getFormattedSigner();
-        document.getElementById("s_opening").value =
-          `Заявник, ${signer}, діючи вільно та у власних інтересах, повідомляє про наступне та заявляє вимогу:`;
-      }
-      renderStatement();
-    }
-
-    function appendNorm(normText) {
-      const el = document.getElementById("s_norm");
-      const cur = el.value.trim();
-      if (!cur.includes(normText)) {
-        el.value = cur ? cur.replace(/\.$/, "") + ", " + normText + "." : "Керуючись " + normText + ".";
-        renderStatement();
-      }
-    }
-
-    function setSignMode(mode) {
-      currentSignMode = mode;
-      document.getElementById("signPaperBtn").classList.toggle("active", mode === "paper");
-      document.getElementById("signKepBtn").classList.toggle("active", mode === "kep");
-      document.getElementById("kepPurposeBox").style.display = mode === "kep" ? "block" : "none";
-      document.getElementById("simKepBtn").style.display = mode === "kep" ? "inline-flex" : "none";
-      document.getElementById("kepSealOutput").innerHTML = "";
-
-      const hint = document.getElementById("signHintBox");
-      if (mode === "paper") {
-        hint.innerHTML = `
-          <strong>Паперовий режим («Власне перо», 2 примірники):</strong><br>
-          Підпис оформлюється строго за <strong>п. 5.22 ДСТУ 4163:2020</strong>: <em>Власне ім'я ПРІЗВИЩЕ</em> (без по батькові у підписі). Такий формат дисциплінує стиль, а повноваження й відповідальність представників юридичних осіб завжди перевіряються за <strong>ст. 92, 96, 237–241 ЦКУ</strong> (для векселів — особиста відповідальність псевдопредставника за <strong>ст. 8 УВЗ</strong>). На другому примірнику отримайте вхідний номер, дату і підпис працівника.
-        `;
-      } else {
-        hint.innerHTML = `
-          <strong>Електронний режим (КЕП):</strong><br>
-          Оскільки в електронного файла немає звороту, <strong>правове застереження автоматично вбудовується прямо в тіло тексту перед підписом</strong>. Під час накладення КЕП криптографічний хеш (SHA-256) запечатує кожен символ документа разом із застереженням (ЗУ «Про електронні документи та електронний документообіг», ЗУ «Про електронну ідентифікацію та електронні довірчі послуги»).
-        `;
-      }
-      renderStatement();
-    }
-
-    function formatDateUA(isoDate) {
-      if (!isoDate) return "«___» __________ 202_ року";
-      const parts = isoDate.split("-");
-      if (parts.length !== 3) return isoDate;
-      const months = [
-        "січня", "лютого", "березня", "квітня", "травня", "червня",
-        "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"
-      ];
-      const mIdx = parseInt(parts[1], 10) - 1;
-      return `«${parts[2]}» ${months[mIdx] || parts[1]} ${parts[0]} року`;
-    }
-
-    function escapeHTML(str) {
+    function escapeHtml(str) {
       return str
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
@@ -1474,611 +692,279 @@
         .replace(/"/g, "&quot;");
     }
 
-    function getPlainStatementText() {
-      const fn = document.getElementById("s_firstName").value.trim();
-      const ln = document.getElementById("s_lastName").value.trim().toUpperCase();
+    function titleCaseWord(w) {
+      if (!w) return "";
+      return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    }
+
+    function getFormattedFullName() {
+      const sur = document.getElementById("s_surname").value.trim();
+      const nam = document.getElementById("s_name").value.trim();
       const pat = document.getElementById("s_patronymic").value.trim();
-      const fullHeaderName = pat ? `${fn} ${pat} ${ln}` : `${fn} ${ln}`;
-      const signer = `${fn} ${ln}`;
-      const addr = document.getElementById("s_addr").value.trim();
-      const contact = document.getElementById("s_contact").value.trim();
-      const to = document.getElementById("s_to").value.trim();
-      const toAddr = document.getElementById("s_toAddr").value.trim();
-      const toCode = document.getElementById("s_toCode").value.trim();
-      const docType = document.getElementById("s_docType").value;
-      const dateStr = formatDateUA(document.getElementById("s_date").value);
-      const opening = document.getElementById("s_opening").value.trim();
-      const fact = document.getElementById("s_fact").value.trim();
-      const norm = document.getElementById("s_norm").value.trim();
-      const req = document.getElementById("s_req").value.trim();
-      const att = document.getElementById("s_att").value.trim();
-      const kepPurpose = document.getElementById("s_kepPurpose").value.trim();
+      const mode = document.getElementById("s_case").value;
+      const parts = [sur, nam, pat].filter(Boolean);
+      if (parts.length === 0) return "[Прізвище Ім’я По батькові]";
+      if (mode === "upper") return parts.join(" ").toUpperCase();
+      if (mode === "normal") return parts.map(titleCaseWord).join(" ");
+      return parts.join(" ");
+    }
 
-      let txt = `ЗАЯВНИК (ЛІВОРУЧ): ${fullHeaderName}\nАдреса: ${addr}\nКонтакти: ${contact}\n\n`;
-      txt += `АДРЕСАТ (ПРАВОРУЧ): ${to}\nАдреса: ${toAddr}` + (toCode ? `\nКод ЄДРПОУ: ${toCode}` : "") + "\n\n";
-      txt += `${docType}\n\n${opening}\n\n`;
-      txt += `1. Фактичні обставини:\n${fact}\n\n`;
-      txt += `2. Правове обґрунтування:\n${norm}\n\n`;
-      txt += `3. Вимога:\n${req}\n\n`;
-      if (att) txt += `Додатки: ${att}\n\n`;
-
-      if (currentSignMode === "kep") {
-        txt += `Правове застереження перед накладенням КЕП (ст. 12, 203, 213, 627 ЦК України): Цей електронний документ підписано із застосуванням КЕП виключно з метою ${kepPurpose} та суворо в межах викладеного тексту. Підписання не є приєднанням до непідписаних публічних оферт, визнанням спірної заборгованості, відмовою від законних прав чи згодою на передачу персональних даних третім особам.\n\n`;
-        txt += `Дата: ${dateStr}          Заявник (КЕП): ${signer}\n`;
+    function syncSignAndRender() {
+      const sur = document.getElementById("s_surname").value.trim();
+      const nam = document.getElementById("s_name").value.trim();
+      const signInput = document.getElementById("s_sign_name");
+      if (nam || sur) {
+        signInput.value = [titleCaseWord(nam), sur.toUpperCase()].filter(Boolean).join(" ");
       } else {
-        txt += `Дата: ${dateStr}          Заявник: _______________ ${signer}\n\n`;
-        txt += `Відмітка про прийняття (на примірнику заявника): Вхідний № ______ від «___» _________ 202_ р., посада, підпис, Власне ім'я ПРІЗВИЩЕ, штамп.`;
+        signInput.value = "";
       }
-      return txt;
+      renderStatement();
+    }
+
+    function clearApplicant() {
+      document.getElementById("s_surname").value = "";
+      document.getElementById("s_name").value = "";
+      document.getElementById("s_patronymic").value = "";
+      document.getElementById("s_addr").value = "";
+      document.getElementById("s_contacts").value = "";
+      document.getElementById("s_sign_name").value = "";
+      renderStatement();
+      showToast("Поля заявника очищено — вводьте власні дані");
+    }
+
+    function formatUkDate(isoDate) {
+      if (!isoDate || !isoDate.includes("-")) return "«___» ____________ 202__ року";
+      const [y, m, d] = isoDate.split("-");
+      const mi = parseInt(m, 10) - 1;
+      const mName = MONTHS_UK[mi] || m;
+      return `«${d}» ${mName} ${y} року`;
+    }
+
+    function getCaveatText() {
+      return "Правове застереження (ст. 12, 203, 213, 627 ЦК України): Цей документ підписано (у т.ч. із застосуванням КЕП) виключно з метою реалізації викладених у ньому вимог та суворо в межах цього тексту. Підписання не є приєднанням до непідписаних публічних оферт, визнанням спірних боргів або згодою на передачу персональних даних третім особам (п. 11 ч. 2 ст. 8 ЗУ «Про захист персональних даних»).";
     }
 
     function renderStatement() {
-      const fn = document.getElementById("s_firstName").value.trim() || "Ім'я";
-      const ln = (document.getElementById("s_lastName").value.trim() || "ПРІЗВИЩЕ").toUpperCase();
-      const pat = document.getElementById("s_patronymic").value.trim();
-      const fullHeaderName = pat ? `${fn} ${pat} ${ln}` : `${fn} ${ln}`;
-      const signer = `${fn} ${ln}`;
-      const addr = document.getElementById("s_addr").value.trim();
-      const contact = document.getElementById("s_contact").value.trim();
-      const to = document.getElementById("s_to").value.trim();
-      const toAddr = document.getElementById("s_toAddr").value.trim();
-      const toCode = document.getElementById("s_toCode").value.trim();
-      const docType = document.getElementById("s_docType").value;
-      const dateStr = formatDateUA(document.getElementById("s_date").value);
-      const opening = document.getElementById("s_opening").value.trim();
+      const fullName = getFormattedFullName();
+      const addr = document.getElementById("s_addr").value.trim() || "[Адреса для листування]";
+      const contacts = document.getElementById("s_contacts").value.trim();
+      const signName = document.getElementById("s_sign_name").value.trim() || "[Власне ім’я ПРІЗВИЩЕ]";
+      const docType = document.getElementById("s_type").value;
+      const rName = document.getElementById("r_name").value.trim() || "[Адресат]";
+      const rAddr = document.getElementById("r_addr").value.trim();
+      const rEdrpou = document.getElementById("r_edrpou").value.trim();
+      const dateStr = formatUkDate(document.getElementById("s_date").value);
       const fact = document.getElementById("s_fact").value.trim();
       const norm = document.getElementById("s_norm").value.trim();
       const req = document.getElementById("s_req").value.trim();
       const att = document.getElementById("s_att").value.trim();
-      const kepPurpose = document.getElementById("s_kepPurpose").value.trim();
+      const incCaveat = document.getElementById("s_include_caveat").checked;
+      const incStamp = document.getElementById("s_include_stamp").checked;
 
-      let kepBlockHTML = "";
-      let signRowHTML = "";
-      let receiptHTML = "";
-
-      if (currentSignMode === "kep") {
-        kepBlockHTML = `
-          <div class="doc-reservation-box">
-            <strong>Правове застереження перед накладенням КЕП (ст. 12, 203, 213, 627 ЦК України):</strong>
-            Цей електронний документ підписано із застосуванням КЕП виключно з метою ${escapeHTML(kepPurpose)} та суворо в межах викладеного тексту. Підписання не є приєднанням до непідписаних публічних оферт, визнанням спірної заборгованості, відмовою від будь-яких законних прав чи згодою на передачу персональних даних третім особам.
+      const html = `
+        <div class="stmt-header">
+          <div class="stmt-col">
+            <p><strong>Заявник:</strong></p>
+            <p><strong>${escapeHtml(fullName)}</strong></p>
+            <p>Адреса для листування:<br>${escapeHtml(addr)}</p>
+            ${contacts ? `<p>${escapeHtml(contacts)}</p>` : ""}
           </div>
-        `;
-        signRowHTML = `
-          <div class="doc-sign-row">
-            <div>${escapeHTML(dateStr)}</div>
-            <div>Заявник (підписано КЕП): <strong>${escapeHTML(signer)}</strong></div>
-          </div>
-        `;
-      } else {
-        signRowHTML = `
-          <div class="doc-sign-row">
-            <div>${escapeHTML(dateStr)}</div>
-            <div>Заявник: ___________________ <strong>${escapeHTML(signer)}</strong></div>
-          </div>
-        `;
-        receiptHTML = `
-          <div class="doc-receipt-box">
-            <strong>Відмітка про прийняття (на примірнику заявника):</strong><br>
-            Вхідний № _________ від «____» _______________ 202__ р.<br>
-            Посада, підпис, Власне ім'я ПРІЗВИЩЕ, штамп: ________________________________________
-          </div>
-        `;
-      }
-
-      document.getElementById("printArea").innerHTML = `
-        <div class="doc-header-2col">
-          <div class="doc-col-left">
-            <strong>Заявник:</strong><br>
-            <strong>${escapeHTML(fullHeaderName)}</strong><br>
-            Адреса для листування:<br>
-            ${escapeHTML(addr)}<br>
-            ${escapeHTML(contact)}
-          </div>
-          <div class="doc-col-right">
-            <strong>Кому:</strong><br>
-            ${escapeHTML(to)}<br>
-            ${escapeHTML(toAddr)}
-            ${toCode ? `<br>Код ЄДРПОУ: ${escapeHTML(toCode)}` : ""}
+          <div class="stmt-col">
+            <p><strong>Кому:</strong></p>
+            <p>${escapeHtml(rName)}</p>
+            ${rAddr ? `<p>${escapeHtml(rAddr)}</p>` : ""}
+            ${rEdrpou ? `<p>Код ЄДРПОУ: ${escapeHtml(rEdrpou)}</p>` : ""}
           </div>
         </div>
 
-        <div class="doc-title">${escapeHTML(docType)}</div>
+        <div class="stmt-title">${escapeHtml(docType)}</div>
 
-        <div class="doc-body">
-          <p>${escapeHTML(opening)}</p>
-          <p><strong>1. Фактичні обставини:</strong> ${escapeHTML(fact)}</p>
-          <p><strong>2. Правове обґрунтування:</strong> ${escapeHTML(norm)}</p>
-          <p><strong>3. Вимога:</strong> ${escapeHTML(req)}</p>
-          ${att ? `<p><strong>Додатки:</strong> ${escapeHTML(att)}</p>` : ""}
+        <div class="stmt-body">
+          <p>Заявник, <strong>${escapeHtml(fullName)}</strong>, діючи вільно та у власних інтересах, повідомляє про наступне та заявляє вимогу:</p>
+          <p><strong>1. Фактичні обставини:</strong> ${escapeHtml(fact)}</p>
+          <p><strong>2. Правове обґрунтування:</strong> ${escapeHtml(norm)}</p>
+          <p><strong>3. Вимога:</strong> ${escapeHtml(req)}</p>
+          ${att ? `<p><strong>Додатки:</strong> ${escapeHtml(att)}</p>` : ""}
+          ${incCaveat ? `<div class="stmt-caveat"><em>${escapeHtml(getCaveatText())}</em></div>` : ""}
         </div>
 
-        ${kepBlockHTML}
-        ${signRowHTML}
-        ${receiptHTML}
+        <div class="stmt-sign-row">
+          <div>${escapeHtml(dateStr)}</div>
+          <div>Заявник: _____________________ <strong>${escapeHtml(signName)}</strong></div>
+        </div>
+
+        ${incStamp ? `
+          <div class="stmt-stamp">
+            <p><strong>Відмітка про прийняття (на примірнику заявника):</strong></p>
+            <p>Вхідний № __________ від «____» ___________________ 202__ р.</p>
+            <p>Посада, підпис, Власне ім’я ПРІЗВИЩЕ, штамп: ________________________________________</p>
+          </div>
+        ` : ""}
       `;
+      document.getElementById("a4Preview").innerHTML = html;
+    }
+
+    function getPlainStatement() {
+      const fullName = getFormattedFullName();
+      const addr = document.getElementById("s_addr").value.trim() || "[Адреса для листування]";
+      const contacts = document.getElementById("s_contacts").value.trim();
+      const signName = document.getElementById("s_sign_name").value.trim() || "[Власне ім’я ПРІЗВИЩЕ]";
+      const docType = document.getElementById("s_type").value;
+      const rName = document.getElementById("r_name").value.trim();
+      const rAddr = document.getElementById("r_addr").value.trim();
+      const rEdrpou = document.getElementById("r_edrpou").value.trim();
+      const dateStr = formatUkDate(document.getElementById("s_date").value);
+      const fact = document.getElementById("s_fact").value.trim();
+      const norm = document.getElementById("s_norm").value.trim();
+      const req = document.getElementById("s_req").value.trim();
+      const att = document.getElementById("s_att").value.trim();
+      const incCaveat = document.getElementById("s_include_caveat").checked;
+
+      return [
+        `Заявник: ${fullName}`,
+        `Адреса для листування: ${addr}`,
+        contacts ? contacts : null,
+        `Кому: ${rName}${rAddr ? ", " + rAddr : ""}${rEdrpou ? " (ЄДРПОУ: " + rEdrpou + ")" : ""}`,
+        "",
+        `                    ${docType}`,
+        "",
+        `Заявник, ${fullName}, діючи вільно та у власних інтересах, повідомляє про наступне та заявляє вимогу:`,
+        `1. Фактичні обставини: ${fact}`,
+        `2. Правове обґрунтування: ${norm}`,
+        `3. Вимога: ${req}`,
+        att ? `Додатки: ${att}` : null,
+        incCaveat ? `\n${getCaveatText()}` : null,
+        "",
+        `${dateStr}          Заявник: _______________ ${signName}`
+      ].filter(x => x !== null).join("\n");
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Текст скопійовано в буфер обміну!");
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Текст скопійовано!");
+      }
     }
 
     function copyStatement() {
-      copyTextToClipboard(getPlainStatementText(), "Текст заяви скопійовано!");
+      copyText(getPlainStatement());
+    }
+
+    function copyById(id) {
+      const el = document.getElementById(id);
+      copyText(el.value !== undefined ? el.value : el.textContent);
     }
 
     async function simulateKEP() {
-      const text = getPlainStatementText();
+      const text = getPlainStatement();
       const ts = new Date().toISOString();
-      let hashHex = "";
+      let hex = "";
       try {
-        if (window.crypto && window.crypto.subtle) {
-          const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text + "|" + ts));
-          hashHex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
-        } else {
-          throw new Error("No subtle crypto");
-        }
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text + "|" + ts));
+        hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
       } catch (e) {
-        let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
-        for (let i = 0; i < text.length; i++) {
-          h1 ^= text.charCodeAt(i);
-          h1 = Math.imul(h1, 0x01000193);
-          h2 ^= text.charCodeAt(i) + i;
-          h2 = Math.imul(h2, 0x85ebca6b);
-        }
-        hashHex = ((h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0")).toUpperCase() + "-OFFLINE-SEAL";
+        hex = "LOCAL-HASH-PREVIEW-" + text.length;
       }
-
-      document.getElementById("kepSealOutput").innerHTML = `
-        <div class="kep-seal">
-          <strong>[НАВЧАЛЬНА СИМУЛЯЦІЯ ПЕЧАТКИ ЦІЛІСНОСТІ КЕП]</strong><br>
-          Підписант (ДСТУ 4163:2020): ${escapeHTML(getFormattedSigner())}<br>
+      const signer = getFormattedFullName();
+      document.getElementById("kepOutput").innerHTML = `
+        <div class="kep-box">
+          <strong>[НАВЧАЛЬНА СИМУЛЯЦІЯ КЕП · ЗАСТЕРЕЖЕННЯ ВБУДОВАНО В ТЕКСТ]</strong><br>
+          Підписант (CN): ${escapeHtml(signer)}<br>
           Позначка часу (UTC): ${ts}<br>
-          Контрольний хеш (SHA-256, включно із застереженням): ${hashHex}<br>
-          Статус: Будь-яка зміна хоча б однієї літери у тексті або застереженні миттєво руйнує підпис. У реальній практиці накладіть чинний КЕП і збережіть файл (.p7s / .asice) та квитанцію.
-        </div>
-      `;
-      showToast("Печатку цілісності КЕП сформовано!");
+          Контрольна сума цілісності (SHA-256): ${hex}<br>
+          Нагадування: у реальному житті збережіть цей документ у PDF, накладіть справжній КЕП (файл .p7s / .asice) та збережіть файл підпису й підтвердження відправлення.
+        </div>`;
     }
 
-    function resetStatement() {
-      openingManuallyEdited = false;
-      document.getElementById("s_firstName").value = "Оксана";
-      document.getElementById("s_lastName").value = "КУНДЕЛЬ";
-      document.getElementById("s_patronymic").value = "";
-      document.getElementById("s_addr").value = "03179, м. Київ, вул. Сонячна, буд. 10, до запитання";
-      document.getElementById("s_contact").value = "+38 (000) 000-00-00, author@example.ua";
-      document.getElementById("s_to").value = "Керівнику ТОВ «Лісовий Сервіс»";
-      document.getElementById("s_toAddr").value = "01001, м. Київ, вул. Лісова, буд. 1";
-      document.getElementById("s_toCode").value = "00000000";
-      document.getElementById("s_docType").value = "ЗАЯВА";
-      document.getElementById("s_date").value = new Date().toISOString().slice(0, 10);
-      document.getElementById("s_fact").value = "15.12.2026 мною було замовлено та оплачено послугу за квитанцією № 145, однак виконавець надав її з порушенням узгоджених умов та без попереднього письмового погодження змін.";
-      document.getElementById("s_norm").value = "Керуючись ст. 40 Конституції України, ст. 12, 203, 213, 627 Цивільного кодексу України та Законом України «Про звернення громадян».";
-      document.getElementById("s_req").value = "ВИМАГАЮ у встановлений законом строк усунути порушення, провести перерахунок (або повернути сплачені кошти) та надати обґрунтовану письмову відповідь на зазначену адресу для листування.";
-      document.getElementById("s_att").value = "1. Копія платіжної інструкції / чека № 145 на 1 арк. 2. Копія акта фіксації на 1 арк.";
-      document.getElementById("s_kepPurpose").value = "подання цієї заяви, фіксації викладених фактів та отримання письмової відповіді";
-      document.getElementById("kepSealOutput").innerHTML = "";
-      syncOpeningAndRender();
-      showToast("Форму скинуто до зразка.");
-    }
-
-    /* ==========================================================================
-       ВКЛАДКА 3: ЩИТ НА ЧУЖИЙ ПАПІР ТА «СЛОВО-МІСТОК»
-       ========================================================================== */
-    let currentDataSphere = "медичної";
-
-    function renderShield(idx) {
-      const box = document.getElementById("shieldContent");
-
-      if (idx === 0) {
-        const txt = "Погоджуюся виключно з умовами та тарифами, викладеними на підписаних мною аркушах. Одностороння зміна умов, тарифів чи процентної ставки, а також приєднання до непідписаних публічних правил без моєї окремої письмової згоди не допускається (ст. 203, 233, 634, 646, ч. 4 ст. 1056-1 ЦК України; ст. 18 ЗУ «Про захист прав споживачів»).";
-        box.innerHTML = `
-          <h3>1. Банк / Договір приєднання (500 сторінок публічних правил)</h3>
-          <p>Фізично неможливо прочитати 500 сторінок на сайті за 5 хвилин біля стійки. Велика Палата Верховного Суду (справа № 342/180/17) підтвердила: формальна відсилка до сайту без підпису конкретних тарифів не доводить згоди споживача. Кабальні умови не мають сили (ст. 233 ЦКУ).</p>
-          <div class="quote-output" id="shieldQuoteText">${txt}</div>
-          <div class="btn-row" style="margin-top:8px;">
-            <button class="btn btn-emerald btn-sm" type="button" onclick="copyTextToClipboard(document.getElementById('shieldQuoteText').textContent, 'Застереження для банку скопійовано!')">Скопіювати застереження</button>
-          </div>
-          <div class="box-warn" style="margin-top:14px;">
-            <strong>Компас Бобра Гната — якщо менеджер каже «нічого дописувати не можна!»:</strong>
-            <ol style="margin:6px 0 0; padding-left:20px;">
-              <li><strong>Запроси письмову відмову</strong> у наданні індивідуальних умов або внесенні застереження (найчастіше письмово відмовляти не наважуються).</li>
-              <li><strong>Тут же на місці, поки все тепле</strong>, зателефонуй на гарячу лінію банку / НБУ й зафіксуй номер звернення.</li>
-              <li><strong>Спокійно, тихо й без скандалів піди</strong> — свобода договору (ст. 627 ЦКУ) дозволяє не підписувати нав'язані умови.</li>
-            </ol>
-          </div>
-        `;
-      } else if (idx === 1) {
-        const updateDataQuote = () => {
-          const t = `Згоду надано із застереженням (п. 11 ч. 2 ст. 8 ЗУ «Про захист персональних даних»): виключно для надання конкретної ${currentDataSphere} послуги, на строк її надання, БЕЗ права передачі даних третім особам, страховим, маркетинговим чи іншим стороннім компаніям.`;
-          const q = document.getElementById("dataQuoteText");
-          if (q) q.textContent = t;
-        };
-        box.innerHTML = `
-          <h3>2. «Цільовий замок» на згоду щодо даних (Поліклініка, школа, гурток)</h3>
-          <p>Не потрібно відмовлятися від лікування чи навчання. Закон прямо дає право обмежити свою згоду (<strong>п. 11 ч. 2 ст. 8 ЗУ «Про захист персональних даних»</strong>). Обери сферу:</p>
-          <div class="chip-row" style="margin-bottom:10px;">
-            <button class="chip" type="button" onclick="setDataSphere('медичної')">Медицина / Поліклініка</button>
-            <button class="chip" type="button" onclick="setDataSphere('освітньої')">Школа / Освіта</button>
-            <button class="chip" type="button" onclick="setDataSphere('гурткової / позашкільної')">Гурток / Секція</button>
-            <button class="chip" type="button" onclick="setDataSphere('замовленої сервісної')">Комерційний сервіс</button>
-          </div>
-          <div class="quote-output" id="dataQuoteText"></div>
-          <div class="btn-row" style="margin-top:8px;">
-            <button class="btn btn-emerald btn-sm" type="button" onclick="copyTextToClipboard(document.getElementById('dataQuoteText').textContent, '«Цільовий замок» скопійовано!')">Скопіювати застереження</button>
-          </div>
-        `;
-        updateDataQuote();
-      } else if (idx === 2) {
-        const txt = "Отримано виключно копію для ознайомлення та оскарження. Із змістом, розрахунком, висновками та кваліфікацією не згоден(на). Вину та борг не визнаю. Усі права, заперечення та право на оскарження збережено в повному обсязі (ст. 12, 203, 213 ЦК України; ст. 256, 268 КУпАП; ст. 49, 73 ЗУ № 2073-IX).";
-        box.innerHTML = `
-          <h3>3. Вхідна постанова, протокол, акт чи вимога</h3>
-          <p>Головна пастка: відмова брати копію не зупиняє документ, але сліпий підпис без застереження можуть трактувати як згоду. Забирай копію, але фіксуй незгоду прямо біля підпису (плюс фото обох сторінок на телефон).</p>
-          <div class="quote-output" id="shieldQuoteText">${txt}</div>
-          <div class="btn-row" style="margin-top:8px;">
-            <button class="btn btn-emerald btn-sm" type="button" onclick="copyTextToClipboard(document.getElementById('shieldQuoteText').textContent, 'Застереження для постанови/акта скопійовано!')">Скопіювати застереження</button>
-          </div>
-        `;
+    function buildPayment() {
+      const mode = document.getElementById("p_mode").value;
+      const srv = document.getElementById("p_service").value.trim() || "[послуга]";
+      const per = document.getElementById("p_period").value.trim() || "[період/показники]";
+      const acc = document.getElementById("p_acc").value.trim() || "[о/р № ___]";
+      let out = "";
+      if (mode === "utility") {
+        out = `Оплата за ${srv} за ${per}, ${acc}. Цільовий платіж за поточний період, без визнання спірних боргів минулих періодів.`;
+      } else if (mode === "forced") {
+        out = `Вимушена оплата за ${srv} (${per}, ${acc}) для уникнення відключення / розблокування. БЕЗ визнання боргу/вини, під застереженням про оскарження й повернення (ст. 1212 ЦКУ).`;
+      } else if (mode === "admin") {
+        out = `${srv}; Адміністративний збір за оформлення документа для особистого користування (${acc}, ${per}).`;
       } else {
-        box.innerHTML = `
-          <h3>4. Індосамент vs Правове застереження і Цесія</h3>
-          <p>Важливо не плутати інструменти різних галузей права, щоб твій запис мав реальну силу в суді:</p>
-          <table class="compare-table">
-            <thead>
-              <tr>
-                <th>Інструмент</th>
-                <th>Де діє за законом</th>
-                <th>Як працює на практиці</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Індосамент</strong><br>(передавальний напис на звороті / алонжі)</td>
-                <td>Виключно ордерні цінні папери — <strong>векселі</strong> (ст. 197 ЦКУ, ст. 11–20 УВЗ).</td>
-                <td>Передає права за векселем. На звичайній заяві, акті чи постанові слово «індосамент» юридичної сили вексельного права не запускає.</td>
-              </tr>
-              <tr>
-                <td><strong>Правове застереження</strong><br>(обумовлення волевиявлення)</td>
-                <td>Будь-які <strong>договори, бланки, анкети, акти, протоколи, постанови, КЕП</strong> (ст. 12, 203, 212, 213, 646 ЦКУ).</td>
-                <td>Фіксує точні межі твоєї згоди, блокує приховане визнання боргу й захищає від односторонніх змін.</td>
-              </tr>
-              <tr>
-                <td><strong>Цесія</strong><br>(відступлення права вимоги)</td>
-                <td>Звичайні цивільні та кредитні зобов'язання (<strong>ст. 512–518 ЦКУ</strong>).</td>
-                <td>Передача боргу/вимоги іншому кредитору. За <strong>ч. 3 ст. 512 ЦКУ</strong> у договорі можна прямо заборонити передачу без згоди сторони.</td>
-              </tr>
-            </tbody>
-          </table>
-        `;
+        out = `Аванс (або: Завдаток за письмовим договором ${per}) за ${srv}, отримувач: ${acc}.`;
       }
+      document.getElementById("p_result").value = out;
+      updatePayCounter();
     }
 
-    function setDataSphere(sphere) {
-      currentDataSphere = sphere;
-      renderShield(1);
+    function updatePayCounter() {
+      const len = document.getElementById("p_result").value.length;
+      let cls = "c-ok", note = "Ідеально! Вміщується у коротке поле банку (до 160 символів).";
+      if (len > 160 && len <= 420) {
+        cls = "c-warn";
+        note = "Понад 160 символів: підійде для повного поля СЕП (до 420), але мобільний додаток може обрізати — за потреби скоротіть або надішліть претензію.";
+      } else if (len > 420) {
+        cls = "c-err";
+        note = "Понад 420 символів! Банк обріже текст — скоротіть формулювання.";
+      }
+      document.getElementById("payCounterBox").innerHTML =
+        `<span class="counter-pill ${cls}">Символів: ${len} / 160 (стандарт) · 420 (макс. СЕП)</span><div class="hint" style="margin-top:4px;">${note}</div>`;
     }
 
-    function selectShield(idx, btn) {
-      btn.parentElement.querySelectorAll(".sub-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderShield(idx);
+    function evaluatePoA() {
+      const hasDate = document.getElementById("c_date").checked;
+      const hasParties = document.getElementById("c_parties").checked;
+      const hasSign = document.getElementById("c_sign").checked;
+      const hasTerm = document.getElementById("c_term").checked;
+      const notaryReq = document.getElementById("c_notary_req").checked;
+      const notaryDone = document.getElementById("c_notary_done").checked;
+      const noRevoke = document.getElementById("c_no_revoke").checked;
+      const terminated = document.getElementById("c_terminated").checked;
+      const box = document.getElementById("poaVerdict");
+
+      if (terminated) {
+        box.className = "verdict-box v-void";
+        box.innerHTML = "<strong>ВИСНОВОК: ДОВІРЕНІСТЬ ПРИПИНИЛА ДІЮ (ст. 248 ЦКУ).</strong> Представництво зупинено автоматично; документ підлягає негайному поверненню.";
+        return;
+      }
+      if (!hasDate) {
+        box.className = "verdict-box v-void";
+        box.innerHTML = "<strong>ВИСНОВОК: ДОВІРЕНІСТЬ НІКЧЕМНА (ч. 3 ст. 247 ЦКУ).</strong> Без дати вчинення (видачі) вона не має жодної юридичної сили.";
+        return;
+      }
+      if (notaryReq && !notaryDone) {
+        box.className = "verdict-box v-void";
+        box.innerHTML = "<strong>ВИСНОВОК: ДОВІРЕНІСТЬ НІКЧЕМНА (ст. 220, ч. 1–2 ст. 245 ЦКУ).</strong> Не дотримано обов’язкової нотаріальної форми (зокрема для передоручення).";
+        return;
+      }
+      if (!hasSign || !hasParties) {
+        box.className = "verdict-box v-warn";
+        box.innerHTML = "<strong>ВИСНОВОК: ДЕФЕКТ РЕКВІЗИТІВ.</strong> Без підпису довірителя (ст. 246 ЦКУ), точної ідентифікації чи обсягу повноважень документ непрацездатний.";
+        return;
+      }
+      const termNote = hasTerm
+        ? "Строк дії обмежений текстом довіреності."
+        : "Строк дії не вказаний — за ч. 1 ст. 247 ЦКУ довіреність <strong>дійсна й безстрокова</strong> до скасування.";
+      if (noRevoke) {
+        box.className = "verdict-box v-warn";
+        box.innerHTML = `<strong>ВИСНОВОК: ДОВІРЕНІСТЬ ДІЙСНА, АЛЕ ЗАБОРОНА СКАСУВАННЯ НІКЧЕМНА (ч. 2 ст. 249 ЦКУ).</strong> Довіритель має право скасувати її будь-коли (крім корпоративних винятків закону). ${termNote}`;
+        return;
+      }
+      box.className = "verdict-box v-valid";
+      box.innerHTML = `<strong>ВИСНОВОК: ДОВІРЕНІСТЬ ДІЙСНА (ст. 244–247 ЦКУ).</strong> Усі обов’язкові реквізити дотримано. ${termNote}`;
     }
 
-    const BRIDGE_EXAMPLES = [
-      {
-        front: "Погоджуюся лише з підписаними аркушами, із застереженням про <span class='word-split'>заборо-</span>",
-        back: "<span class='word-split'>-ну</span> односторонньої зміни умов, тарифів та передачі даних третім особам (ст. 203, 634, 646 ЦКУ)."
-      },
-      {
-        front: "Згода надана виключно для медичної послуги, без права <span class='word-split'>переда-</span>",
-        back: "<span class='word-split'>-чі</span> персональних даних третім особам чи комерційним компаніям (п. 11 ч. 2 ст. 8 ЗУ про дані)."
-      },
-      {
-        front: "Копію отримано для ознайомлення, із змістом та розрахунком <span class='word-split'>незго-</span>",
-        back: "<span class='word-split'>-ден(на)</span>. Усі права на оскарження та подання доказів збережено (ст. 12, 203 ЦКУ; ст. 268 КУпАП)."
-      }
-    ];
-
-    function selectBridge(idx, btn) {
-      if (btn) {
-        btn.parentElement.querySelectorAll(".sub-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-      }
-      const ex = BRIDGE_EXAMPLES[idx];
-      document.getElementById("bridgeVisual").innerHTML = `
-        <div class="paper-side">
-          <div class="paper-side-label">Лицьова сторона (прямо біля підпису)</div>
-          <p style="margin:0 0 12px;">${ex.front}</p>
-          <div style="font-size:0.84rem; color:var(--muted); border-top:1px dashed var(--gold); padding-top:8px;">
-            Підпис: ________ Власне ім'я ПРІЗВИЩЕ · Дата: __________
-          </div>
-        </div>
-        <div class="paper-side">
-          <div class="paper-side-label">Зворотна сторона аркуша (продовження слова)</div>
-          <p style="margin:0 0 12px;">${ex.back}</p>
-          <div style="font-size:0.84rem; color:var(--muted); border-top:1px dashed var(--gold); padding-top:8px;">
-            Підпис на звороті: ________ Власне ім'я ПРІЗВИЩЕ · Дата: __________
-          </div>
-        </div>
-      `;
-    }
-
-    /* ==========================================================================
-       ВКЛАДКА 4: ПРИЗНАЧЕННЯ ПЛАТЕЖУ (4 СЦЕНАРІЇ + ЖИВИЙ ЛІЧИЛЬНИК)
-       ========================================================================== */
-    let currentPayScenario = 0;
-
-    function selectPayScenario(idx, btn) {
-      currentPayScenario = idx;
-      if (btn) {
-        btn.parentElement.querySelectorAll(".sub-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-      }
-      const inp = document.getElementById("payInputs");
-      const note = document.getElementById("payLegalNote");
-
-      if (idx === 0) {
-        inp.innerHTML = `
-          <div class="field-grid">
-            <div class="field-group"><label for="p_serv">Комунальна послуга</label><input id="p_serv" value="електроенергію" oninput="updatePaymentPreview()" /></div>
-            <div class="field-group"><label for="p_per">Період (місяць/рік)</label><input id="p_per" value="листопад 2026" oninput="updatePaymentPreview()" /></div>
-            <div class="field-group"><label for="p_ind">Показники лічильника (від – до)</label><input id="p_ind" value="1240-1390 кВт" oninput="updatePaymentPreview()" /></div>
-            <div class="field-group"><label for="p_acc">Особовий рахунок</label><input id="p_acc" value="123456789" oninput="updatePaymentPreview()" /></div>
-          </div>
-        `;
-        note.innerHTML = "<strong>Правова опора (ст. 534 ЦКУ):</strong> чітка вказівка періоду, показників та заборона зарахування в старий спірний борг не дає постачальнику довільно списати твій поточний платіж на спірні пені чи старі нарахування.";
-      } else if (idx === 1) {
-        inp.innerHTML = `
-          <div class="field-grid">
-            <div class="field-group"><label for="p_doc">Номер рахунку або постанови</label><input id="p_doc" value="№ 45/26" oninput="updatePaymentPreview()" /></div>
-            <div class="field-group"><label for="p_dt">Дата документа</label><input id="p_dt" value="10.12.2026" oninput="updatePaymentPreview()" /></div>
-            <div class="field-group"><label for="p_goal">Мета вимушеної оплати</label><input id="p_goal" value="для уникнення відключення електропостачання" oninput="updatePaymentPreview()" /></div>
-          </div>
-        `;
-        note.innerHTML = "<strong>Правова опора (ст. 1212 ЦКУ, ст. 289, 291 КУпАП):</strong> План А для адмінпостанов — подати скаргу протягом <strong>10 днів</strong> (це зупиняє виконання). Якщо ж обставини змушують заплатити негайно, таке призначення платежу фіксує відсутність добровільного визнання боргу/вини й зберігає право на повернення коштів за ст. 1212 ЦКУ.";
-      } else if (idx === 2) {
-        inp.innerHTML = `
-          <div class="field-grid">
-            <div class="field-group"><label for="p_docName">Назва документа / послуги (нейтрально)</label><input id="p_docName" value="оформлення паспорта" oninput="updatePaymentPreview()" /></div>
-            <div class="field-group"><label for="p_code">Код послуги (за наявності)</label><input id="p_code" value="560101" oninput="updatePaymentPreview()" /></div>
-            <div class="field-group"><label for="p_ben">Отримувач вигоди (Власне ім'я ПРІЗВИЩЕ)</label><input id="p_ben" value="Оксана КУНДЕЛЬ" oninput="updatePaymentPreview()" /></div>
-          </div>
-        `;
-        note.innerHTML = "<strong>Паспорт як «пасивний порт»:</strong> ти не «віддаєш данину», а оплачуєш конкретну адміністративну послугу для себе. Це формулювання коректно проходить через банківську систему й водночас чітко фіксує, для кого та для якої мети створено документ.";
-      } else {
-        inp.innerHTML = `
-          <div class="field-grid">
-            <div class="field-group">
-              <label for="p_kind">Тип передоплати (ст. 570–571 ЦКУ)</label>
-              <select id="p_kind" onchange="updatePaymentPreview()">
-                <option value="АВАНС">АВАНС (повертається, якщо угода не відбудеться)</option>
-                <option value="ЗАВДАТОК">ЗАВДАТОК (забезпечує угоду: при відмові покупця залишається продавцю, при відмові продавця повертається у подвійному розмірі)</option>
-              </select>
-            </div>
-            <div class="field-group"><label for="p_deal">За яким договором / угодою</label><input id="p_deal" value="договором оренди від 20.12.2026" oninput="updatePaymentPreview()" /></div>
-          </div>
-        `;
-        note.innerHTML = "<strong>Правова опора (ст. 570–571 ЦКУ):</strong> якщо у платіжці чи розписці прямо не вказано слово «ЗАВДАТОК», суд визнає передоплату простим авансом. Обирай слово свідомо!";
-      }
-
-      updatePaymentPreview();
-    }
-
-    function updatePaymentPreview() {
-      let text = "";
-      if (currentPayScenario === 0) {
-        const s = document.getElementById("p_serv").value.trim();
-        const p = document.getElementById("p_per").value.trim();
-        const i = document.getElementById("p_ind").value.trim();
-        const a = document.getElementById("p_acc").value.trim();
-        text = `Оплата за ${s} за ${p}, показники ${i}, о/р ${a}. Цільовий платіж за поточний період, без визнання спірних боргів попередніх періодів (ст. 534 ЦКУ).`;
-      } else if (currentPayScenario === 1) {
-        const d = document.getElementById("p_doc").value.trim();
-        const dt = document.getElementById("p_dt").value.trim();
-        const g = document.getElementById("p_goal").value.trim();
-        text = `Вимушена оплата за ${d} від ${dt} ${g}. БЕЗ визнання боргу/вини, під застереженням про право на оскарження та повернення (ст. 1212 ЦКУ).`;
-      } else if (currentPayScenario === 2) {
-        const dn = document.getElementById("p_docName").value.trim();
-        const c = document.getElementById("p_code").value.trim();
-        const b = document.getElementById("p_ben").value.trim();
-        text = `Адміністративний збір за ${dn} для особистого користування ${b}` + (c ? `, код послуги ${c}` : "") + `. Цільова оплата послуги.`;
-      } else {
-        const k = document.getElementById("p_kind").value;
-        const dl = document.getElementById("p_deal").value.trim();
-        text = `${k} за ${dl} відповідно до ст. 570-571 ЦК України.`;
-      }
-
-      document.getElementById("payOutput").textContent = text;
-      const len = text.length;
-      document.getElementById("charCount").textContent = len;
-
-      const status = document.getElementById("charStatus");
-      const bar = document.getElementById("charProgress");
-      const pct = Math.min(100, Math.round((len / 420) * 100));
-      bar.style.width = pct + "%";
-
-      if (len <= 160) {
-        status.className = "counter-pill c-ok";
-        status.textContent = "Оптимально (до 160 символів)";
-        bar.style.background = "#2E7D52";
-      } else if (len <= 420) {
-        status.className = "counter-pill c-warn";
-        status.textContent = "Стандарт СЕП (161–420 символів)";
-        bar.style.background = "#9E6B1E";
-      } else {
-        status.className = "counter-pill c-err";
-        status.textContent = "Перевищено 420 символів — скоротіть текст!";
-        bar.style.background = "#C53030";
-      }
-    }
-
-    function copyPaymentText() {
-      copyTextToClipboard(document.getElementById("payOutput").textContent, "Призначення платежу скопійовано!");
-    }
-
-    /* ==========================================================================
-       ВКЛАДКА 5: ДИТЯЧИЙ ТРЕНАЖЕР (8 КЕЙСІВ)
-       ========================================================================== */
-    const QUIZ_CASES = [
-      {
-        q: "Кейс 1. У залі засідань Суддя одягнув мантію і веде процес, а ввечері зняв мантію й сів у автобус. Як правильно пояснити це дитині?",
-        opts: [
-          "Суддя — це службова роль у межах повноважень, а поза роботою ця сама Жива Особистість стає Пасажиром чи батьком",
-          "Якщо хтось Суддя, він має право командувати навіть в автобусі без квитка",
-          "Поза роботою у Судді немає жодних прав"
-        ],
-        ans: 0,
-        exp: "Софійка схвалює! Ролі-костюми діють лише у своїх межах. Справжня Жива Особистість завжди більша за будь-яку службову чи побутову роль."
-      },
-      {
-        q: "Кейс 2. Ворона Дрібний Шрифт каже Тимку: «Твоє ПІБ на бланку — це і є ти сам! Без папірця ти ніхто!». Що відповість Тимко?",
-        opts: [
-          "Справді, я просто запис на папері",
-          "ПІБ — це мій родовий підпис-ідентифікатор (як табличка на дверях), а Справжній Я — Господар, який дає документам життя!",
-          "Треба взагалі відмовитися від імені"
-        ],
-        ans: 1,
-        exp: "Бобер Гнат аплодує! Ім'я дарують батьки, прізвище — спадщина роду, а ПІБ — зручний ідентифікатор (ст. 28 ЦКУ), але табличка на дверях ніколи не замінить самого Господаря."
-      },
-      {
-        q: "Кейс 3. Софійка вперше оформлює паспорт. Як їй ставитися до цього документа, щоб захистити свої права на майбутнє?",
-        opts: [
-          "Віддавати оригінал у заставу будь-кому, хто попросить",
-          "Сприймати паспорт як «пасивний порт» (пропуск для взаємодії): перевірити записи, не віддавати в заставу й цільово оформлювати копії та оплату",
-          "Сховати паспорт і ніколи не перевіряти, що там написано"
-        ],
-        ans: 1,
-        exp: "Точно! Паспорт — пасивний порт, який служить Господарю. За ст. 197 КУпАП забирати паспорт у заставу незаконно."
-      },
-      {
-        q: "Кейс 4. У банку дають підписати заяву про приєднання до 500 сторінок правил на сайті й кажуть: «Дописувати застереження заборонено!». Який спокійний План Б?",
-        opts: [
-          "Влаштувати гучний скандал у залі",
-          "Підписати не дивлячись, бо всі так роблять",
-          "Запросити письмову відмову, тут же на місці зателефонувати на гарячу лінію для фіксації й спокійно, тихо піти (ст. 627 ЦКУ)"
-        ],
-        ans: 2,
-        exp: "Ідеальний «Компас Бобра Гната»! Спокійна фіксація на гарячій лінії, поки все тепле, і тихий вихід без скандалів захищають найкраще."
-      },
-      {
-        q: "Кейс 5. У поліклініці просять підписати згоду на обробку персональних даних. Як захистити дані від передачі стороннім компаніям, не відмовляючись від лікування?",
-        opts: [
-          "Поставити «цільовий замок» за п. 11 ч. 2 ст. 8 ЗУ «Про захист персональних даних»: виключно для медичної послуги, без передачі третім особам",
-          "Просто розвернутися й піти без допомоги лікаря",
-          "Написати вигадане чуже ім'я"
-        ],
-        ans: 0,
-        exp: "Молодець! Закон прямо дозволяє вносити застереження під час надання згоди, щоб берегти те, що в тебе на руках."
-      },
-      {
-        q: "Кейс 6. Навіщо Черепаха-нотаріус вчить прийому «Слово-місток» (перенос слова з лицьової сторони аркуша на зворот)?",
-        opts: [
-          "Щоб текст виглядав загадковіше",
-          "Щоб жоден скан чи копія лицьової сторони не могли приховати застереження, написані на звороті",
-          "Щоб витратити більше чорнила"
-        ],
-        ans: 1,
-        exp: "Блискуче! Розірване переносом слово біля підпису («заборо-» → «-ну...») назавжди зшиває лицьову та зворотну сторони в єдиний доказ."
-      },
-      {
-        q: "Кейс 7. Ти подаєш електронну заяву і підписуєш її КЕП. Де має стояти твоє правове застереження про межі підписання?",
-        opts: [
-          "Написати його на окремому стікері вдома на столі",
-          "Прямо всередині тексту документа перед блоком підпису, щоб КЕП криптографічно запечатав його разом із текстом",
-          "У електронних документах застереження не працюють"
-        ],
-        ans: 1,
-        exp: "Саме так! КЕП фіксує SHA-256 хеш усього файла: вбудоване в текст застереження неможливо непомітно видалити."
-      },
-      {
-        q: "Кейс 8. Постачальник погрожує відключити світло і змушує оплатити спірний рахунок. Що обов'язково написати в «Призначенні платежу»?",
-        opts: [
-          "Просто написати «За світло»",
-          "«Вимушена оплата для уникнення відключення. БЕЗ визнання боргу, під застереженням про оскарження та повернення (ст. 1212 ЦКУ)»",
-          "Залишити поле порожнім"
-        ],
-        ans: 1,
-        exp: "Перемога! Банківська квитанція залишає незмивний слід (ЗУ № 1591-IX, ст. 95 ЦПК), і таке застереження відкриває шлях до законного оскарження."
-      }
-    ];
-
-    let quizScore = 0;
-    const quizAnswered = new Set();
-
-    function renderQuiz() {
-      const container = document.getElementById("quizContainer");
-      container.innerHTML = QUIZ_CASES.map((item, idx) => `
-        <div class="card" id="qCard_${idx}">
-          <span class="badge">Кейс ${idx + 1} із ${QUIZ_CASES.length}</span>
-          <p style="margin-top:4px;"><strong>${item.q}</strong></p>
-          <div class="options-grid">
-            ${item.opts.map((opt, oIdx) => `
-              <button class="opt-btn" type="button" onclick="answerQuiz(${idx}, ${oIdx}, this)">${opt}</button>
-            `).join("")}
-          </div>
-          <div class="feedback" id="qFb_${idx}"></div>
-        </div>
-      `).join("");
-    }
-
-    function answerQuiz(idx, chosen, btn) {
-      if (quizAnswered.has(idx)) return;
-      quizAnswered.add(idx);
-      const item = QUIZ_CASES[idx];
-      const card = document.getElementById("qCard_" + idx);
-      const buttons = card.querySelectorAll(".opt-btn");
-      buttons.forEach((b, i) => {
-        b.disabled = true;
-        if (i === item.ans) b.classList.add("correct");
-      });
-
-      const fb = document.getElementById("qFb_" + idx);
-      if (chosen === item.ans) {
-        quizScore++;
-        document.getElementById("scoreDisplay").textContent = quizScore;
-        fb.className = "feedback show ok";
-      } else {
-        btn.classList.add("wrong");
-        fb.className = "feedback show err";
-      }
-      fb.textContent = item.exp;
-
-      if (quizAnswered.size === QUIZ_CASES.length) {
-        const dip = document.getElementById("diplomaBox");
-        document.getElementById("diplomaText").innerHTML =
-          `Усі 8 кейсів пройдено! Твій результат: <strong>${quizScore} із ${QUIZ_CASES.length}</strong>. Ти вмієш відрізняти Господаря від ролі, будувати двоколонкову заяву, ставити «Слово-місток», вбудовувати застереження в КЕП та залишати розумний банківський слід.`;
-        dip.classList.add("show");
-        showToast("Вітаємо! Диплом Уважного Господаря відкрито!");
-      }
-    }
-
-    function resetQuiz() {
-      quizScore = 0;
-      quizAnswered.clear();
-      document.getElementById("scoreDisplay").textContent = "0";
-      document.getElementById("diplomaBox").classList.remove("show");
-      renderQuiz();
-    }
-
-    /* ==========================================================================
-       ІНІЦІАЛІЗАЦІЯ ДОДАТКА
-       ========================================================================== */
-    window.onload = function () {
-      // Вкладка 1
-      selectLevel(1);
-      selectRoleCase(0, document.querySelector(".role-btn"));
-
-      // Вкладка 2
-      document.getElementById("s_date").value = new Date().toISOString().slice(0, 10);
-      syncOpeningAndRender();
-      setSignMode("paper");
-
-      // Вкладка 3
-      renderShield(0);
-      selectBridge(0);
-
-      // Вкладка 4
-      selectPayScenario(0);
-
-      // Вкладка 5
-      renderQuiz();
-    };
+    // Initialize defaults
+    document.getElementById("s_date").value = new Date().toISOString().slice(0, 10);
+    renderStatement();
+    buildPayment();
+    evaluatePoA();
   </script>
 </body>
 </html>
