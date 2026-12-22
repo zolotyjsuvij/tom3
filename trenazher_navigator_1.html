@@ -53,8 +53,6 @@
     .score-bar {
       display: flex;
       justify-content: space-between;
-
-
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
@@ -110,8 +108,6 @@
       background: var(--white);
       border: 1.5px solid var(--gold);
       border-radius: 12px;
-
-
       padding: 20px 22px;
       margin-bottom: 18px;
       box-shadow: 0 3px 10px rgba(30, 77, 59, 0.06);
@@ -167,8 +163,6 @@
       padding: 16px 18px;
       margin-top: 14px;
     }
-
-
     .alert-red h4 { margin: 0 0 8px; color: #741616; }
     .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 14px 0; }
     .field-group { display: flex; flex-direction: column; gap: 5px; }
@@ -225,8 +219,6 @@
     <p>Людина і Персонажі-Документи · Заява вільної форми за ДСТУ 4163:2020 та КЕП · Форми правочинів · Обов’язкові реквізити та аудит довіреності (ЦКУ / УВЗ)</p>
   </header>
 
-
-
   <div class="container">
     <div class="score-bar">
       <div>Бали у кейсах: <strong id="score">0</strong> / <span id="total">16</span> · Стандарт діловодства: <strong id="dstuBadge"></strong></div>
@@ -278,11 +270,9 @@
           </div>
           <div class="field-group">
             <label for="f_from">Автор (ПІБ, адреса для листування, e-mail)</label>
-            <input id="f_from" value="Іваненко Оксана, м. Київ, вул. Сонячна, 10" oninput="renderStatement()" />
+            <input id="f_from" value="Коваленко Олена Іванівна, м. Київ, вул. Сонячна, 10" oninput="renderStatement()" />
           </div>
           <div class="field-group">
-
-
             <label for="f_type">Назва виду документа</label>
             <select id="f_type" onchange="renderStatement()">
               <option value="ЗАЯВА">ЗАЯВА</option>
@@ -338,8 +328,6 @@
         <p>Позначте параметри вашого проєкту довіреності, щоб миттєво перевірити, чи є документ дійсним, нікчемним або припиненим:</p>
         <div class="check-grid">
           <label class="check-item"><input type="checkbox" id="c_date" checked onchange="evaluatePoA()"> <span><strong>Дата вчинення (видачі)</strong> вказана чітко (число, місяць, рік) — <em>абсолютний імператив ч. 3 ст. 247 ЦКУ</em></span></label>
-
-
           <label class="check-item"><input type="checkbox" id="c_parties" checked onchange="evaluatePoA()"> <span><strong>Ідентифікація довірителя та представника</strong> (ПІБ/найменування, РНОКПП/ЄДРПОУ, паспортні дані/адреса)</span></label>
           <label class="check-item"><input type="checkbox" id="c_scope" checked onchange="evaluatePoA()"> <span><strong>Конкретний обсяг повноважень</strong> (чіткий перелік дій без розмитого «робити все»)</span></label>
           <label class="check-item"><input type="checkbox" id="c_sign" checked onchange="evaluatePoA()"> <span><strong>Підпис довірителя</strong> (власноручний підпис фізособи або керівника юрособи — ст. 246 ЦКУ)</span></label>
@@ -395,7 +383,6 @@
       {
         q: "Ситуація 5. Чи втрачає Людина свої природні права (гідність, свободу, ім’я), якщо тимчасово загубила пластикову ID-картку?",
         opts: ["Так, без пластику людини юридично не існує", "Ні! Людина первинна, а документ — лише інструмент-перепустка, який можна відновити", "Права переходять до того, хто знайшов картку", "Потрібно наново доводити своє народження у суді щодня"],
-
         ans: 1,
         exp: "Правильно! Головне правило Спецкниги А: Людина — первинна, документ — її зручний інструмент. Втрата документа не скасовує саму людину та її права."
       }
@@ -451,8 +438,6 @@
         q: "Кейс 3. Представник за нотаріальною довіреністю вирішив передати повноваження іншій особі (передоручення) і оформив нову довіреність у простій письмовій формі без нотаріуса. Чи має вона силу?",
         opts: ["Так, якщо основна довіреність дозволяє передоручення", "Ні — довіреність у порядку передоручення підлягає обов’язковому нотаріальному посвідченню", "Так, на строк до 10 днів", "Дійсна після повідомлення довірителя"],
         ans: 1,
-
-
         exp: "Правильно: нікчемна! За ч. 2 ст. 245 ЦКУ довіреність, що видається у порядку передоручення, підлягає обов’язковому нотаріальному посвідченню (крім випадків ч. 4 ст. 245 ЦКУ)."
       },
       {
@@ -508,23 +493,24 @@
       answered.add(qId);
       const item = getQuizList(prefix)[idx];
       const card = document.getElementById(`card_${qId}`);
-
-
       const buttons = card.querySelectorAll(".opt-btn");
       buttons.forEach((b, i) => {
         b.disabled = true;
         if (i === correct) b.classList.add("correct");
       });
       const fb = document.getElementById(`fb_${qId}`);
+      const isColon = /^Правильно:\s*/i.test(item.exp);
+      const bodyExp = item.exp.replace(/^Правильно[!:]\s*/i, "");
       if (chosen === correct) {
         score++;
         document.getElementById("score").textContent = score;
         fb.className = "feedback show ok";
+        fb.textContent = (isColon ? "Правильно: " : "Правильно! ") + bodyExp;
       } else {
         btn.classList.add("wrong");
         fb.className = "feedback show err";
+        fb.textContent = (isColon ? "Неправильно. Правильна відповідь — " : "Неправильно. ") + bodyExp;
       }
-      fb.textContent = item.exp;
     }
 
     function switchTab(tabId, btn) {
@@ -565,8 +551,6 @@
 
 1. Обставини (Факт):
 ${fact}
-
-
 
 2. Правове обґрунтування (Норма):
 ${norm}
@@ -612,18 +596,16 @@ ${req}
       const author = document.getElementById("f_from").value.split(",")[0] || "Власник ключа";
       document.getElementById("signResult").innerHTML = `
         <div class="kep-stamp">
-          <strong>[НАВЧАЛЬНА СИМУЛЯЦІЯ КЕП / ДІЯ.ПІДПИС]</strong><br>
+          <strong>[НАВЧАЛЬНА СИМУЛЯЦІЯ КЕП]</strong><br>
           Підписант (CN): ${author}<br>
           Позначка часу (UTC): ${ts}<br>
           Алгоритм цілісності (SHA-256): ${hexHash}<br>
-          Статус: Підпис валідний у межах симулятора. У реальному житті накладіть справжній КЕП (Дія.Підпис / Приват24 / АЦСК) та збережіть файл .p7s / .asice разом із протоколом перевірки.
+          Статус: Підпис валідний у межах симулятора. У реальному житті накладіть справжній КЕП (кваліфікований електронний підпис) та збережіть файл .p7s / .asice разом із протоколом перевірки.
         </div>`;
     }
 
     function evaluatePoA() {
       const hasDate = document.getElementById("c_date").checked;
-
-
       const hasParties = document.getElementById("c_parties").checked;
       const hasScope = document.getElementById("c_scope").checked;
       const hasSign = document.getElementById("c_sign").checked;
@@ -679,9 +661,5 @@ ${req}
     resetAll();
     evaluatePoA();
   </script>
-
-
 </body>
 </html>
-
-        
