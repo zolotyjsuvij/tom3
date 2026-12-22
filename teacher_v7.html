@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Золотий Сувій v7.0 · Кабінет Вчителя (Річний курс і Генератор варіантів)</title>
+<style>
+  :root {
+    --forest: #1E4D3B;
+    --forest-dark: #143629;
+    --gold: #9E6B1E;
+    --gold-bright: #C99A4B;
+    --parchment: #FDF8EC;
+    --mint: #F2F7F4;
+    --sand: #F6F1E4;
+    --card: #FFFFFF;
+    --text: #1E293B;
+    --muted: #475569;
+    --border: #D6C7A9;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    background: var(--parchment);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+
+  header {
+    background: linear-gradient(135deg, var(--forest-dark) 0%, var(--forest) 100%);
+    color: #FDF8EC;
+    padding: 16px 14px;
+    text-align: center;
+    border-bottom: 3px solid var(--gold-bright);
+  }
+  header h1 { margin: 0 0 4px; font-size: 1.3rem; }
+  header p { margin: 0 auto; max-width: 840px; font-size: 0.85rem; color: #E2E8F0; }
+
+  .container { max-width: 1080px; margin: 0 auto; padding: 14px 12px 80px; }
+
+  /* РЕЖИМ ІНТЕРАКТИВНОЇ ДОШКИ (ВЕЛИКИЙ ШРИФТ ДЛЯ КЛАСУ) */
+  body.board-mode { font-size: 128%; }
+  body.board-mode .hide-on-board { display: none !important; }
+  body.board-mode .board-card {
+    border: 3px solid var(--forest);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    padding: 24px;
+  }
+
+  .tabs-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 10px;
+    font-weight: 700;
+    font-size: 0.86rem;
+    color: var(--forest);
+    cursor: pointer;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    transition: 0.15s;
+  }
+  .tab-btn.active {
+    background: var(--forest);
+    color: #FDF8EC;
+    border-color: var(--forest);
+  }
+
+  .pane { display: none; }
+  .pane.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .card h2 { margin: 0 0 8px; color: var(--forest); font-size: 1.18rem; }
+  .card h3 { margin: 12px 0 6px; color: var(--gold); font-size: 1.02rem; }
+
+  .philosophy-box {
+    background: var(--mint);
+    border: 1.5px solid #86EFAC;
+    border-left: 5px solid var(--forest);
+    border-radius: 11px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 0.9rem;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 10px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label {
+    font-weight: 700;
+    font-size: 0.84rem;
+    color: var(--forest);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 9px;
+    font-size: 0.94rem;
+    font-family: inherit;
+    background: #FFF;
+  }
+  textarea { min-height: 84px; resize: vertical; }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .btn {
+    padding: 10px 14px;
+    border-radius: 9px;
+    border: none;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-forest { background: var(--forest); color: #FFF; }
+  .btn-gold { background: var(--gold); color: #FFF; }
+  .btn-outline { background: #FFF; color: var(--forest); border: 1.5px solid var(--forest); }
+  .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+  /* КАРТКИ УЧНІВСЬКИХ ВАРІАНТІВ */
+  .variant-item {
+    border: 1.5px solid var(--border);
+    background: var(--sand);
+    border-radius: 11px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .hidden-panel {
+    display: none;
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #FFFBEB;
+    border: 1.5px dashed #D97706;
+  }
+  .hidden-panel.open { display: block; }
+
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: var(--forest-dark); color: #FDF8EC;
+    padding: 10px 18px; border-radius: 999px;
+    font-size: 0.86rem; font-weight: 700;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    z-index: 9999; display: none;
+  }
+
+  @media print {
+    header, .tabs-bar, .no-print, .philosophy-box { display: none !important; }
+    body { background: #FFF; }
+    .variant-item { break-inside: avoid; border: 1px solid #000; background: #FFF; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>👩‍🏫 ЗОЛОТИЙ СУВІЙ v7.0 · Кабінет Вчителя та Генератор Задач</h1>
+  <p>Річний курс за Спецкнигою А (10 Золотих Ключів) · Режим шкільної дошки · Неповторювані варіанти для класу</p>
+  <div class="btn-row" style="justify-content:center; margin-top:10px;">
+    <button type="button" id="btnBoardToggle" class="btn btn-sm btn-gold" onclick="toggleBoardMode()">🖥️ Режим шкільної дошки (Великий екран)</button>
+    <a class="btn btn-sm btn-outline" href="konstruktor_v7.html" style="background:#FDF8EC; text-decoration:none;">🗝️ Відкрити тренажер учня</a>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="philosophy-box">
+    <strong>🧭 Педагогічний принцип курсу (Анти-поспіх і Третя Стежка):</strong>
+    У цих задачах <b>немає таймера на швидкість</b>. Ми вчимо дітей не вгадувати «Так чи Ні», а бачити, що в житті майже завжди є <b>кілька законних варіантів дій</b> (План А, План Б, План В). Якщо учень розгубився — він відкриває <b>завуальовану підказку-місток</b>, яка повертає його до умов задачі без готової відповіді.
+  </div>
+
+  <div class="tabs-bar">
+    <button type="button" class="tab-btn active" onclick="openTab('pane-board', this)">🖥️ 1. Робота біля дошки (Клас)</button>
+    <button type="button" class="tab-btn" onclick="openTab('pane-batch', this)">🎯 2. Варіанти для учнів (Без повторів)</button>
+    <button type="button" class="tab-btn" onclick="openTab('pane-check', this)">✅ 3. Перевірка кодів учнів</button>
+    <button type="button" class="tab-btn" onclick="openTab('pane-year', this)">📅 4. Річний план (10 модулів)</button>
+  </div>
+
+  <!-- ВКЛАДКА 1: РОБОТА БІЛЯ ДОШКИ -->
+  <div id="pane-board" class="pane active">
+    <div class="card board-card">
+      <div class="form-grid hide-on-board" style="margin-bottom:12px;">
+        <div class="form-group">
+          <label for="boardTopic">Оберіть тему уроку (10 Ключів на рік):</label>
+          <select id="boardTopic" onchange="generateBoardCase()"></select>
+        </div>
+        <div class="form-group">
+          <label for="boardAge">Вікова група класу:</label>
+          <select id="boardAge" onchange="generateBoardCase()">
+            <option value="kids">1–4 класи (6–9 років · образи Лісового Містечка)</option>
+            <option value="teen" selected>5–9 класи (10–14 років · життєві кейси)</option>
+            <option value="senior">10–11 класи (15+ років · із посиланнями на статті законів)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+        <span id="boardBadge" class="sans" style="background:#FEF3C7; color:#92400E; padding:4px 12px; border-radius:999px; font-weight:700; font-size:0.82rem;">Модуль 1</span>
+        <button type="button" class="btn btn-sm btn-forest" onclick="generateBoardCase()">🔄 Згенерувати нову ситуацію для дошки</button>
+      </div>
+
+      <h2 id="boardTitle" style="margin-top:10px; font-size:1.3rem;">Ситуація для обговорення в класі</h2>
+      <div id="boardStory" style="background:var(--sand); padding:16px; border-radius:12px; border-left:5px solid var(--gold-bright); font-size:1.08rem; margin:10px 0;"></div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-gold" onclick="togglePanel('boardHintPanel')">🧭 Відкрити завуальовану підказку для класу</button>
+        <button type="button" class="btn btn-outline" onclick="togglePanel('boardWaysPanel')">🌿 Показати 3 можливі шляхи рішення (План А / Б / В)</button>
+      </div>
+
+      <div id="boardHintPanel" class="hidden-panel">
+        <strong>💡 Завуальований навідний крок (не готова відповідь, а ключ до роздумів):</strong>
+        <p id="boardHintText" style="margin:6px 0 0;"></p>
+      </div>
+
+      <div id="boardWaysPanel" class="hidden-panel" style="background:var(--mint); border-color:#16A34A;">
+        <strong>🌳 Чому немає єдиного «Так / Ні» — 3 законні стратегії виходу:</strong>
+        <div id="boardWaysText" style="margin-top:6px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 2: ГЕНЕРАТОР ІНДИВІДУАЛЬНИХ ЗАДАЧ ДЛЯ УЧНІВ -->
+  <div id="pane-batch" class="pane">
+    <div class="card">
+      <h2>🎯 Генератор індивідуальних задач (Кожному учню — свій неповторюваний сюжет)</h2>
+      <p style="font-size:0.88rem; color:var(--muted);">Введіть список учнів класу (кожного з нового рядка) або вкажіть кількість варіантів. Система створить для кожної дитини унікальну задачу та персональне посилання на тренажер.</p>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="batchTopic">Тема завдання:</label>
+          <select id="batchTopic"></select>
+        </div>
+        <div class="form-group">
+          <label for="batchAge">Рівень складності:</label>
+          <select id="batchAge">
+            <option value="kids">Початкова школа (6–9 р.)</option>
+            <option value="teen" selected>Базова школа (10–14 р.)</option>
