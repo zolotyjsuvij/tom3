@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Довідник термінів Тому 3 — Золотий Сувій</title>
+  <style>
+    :root {
+      --forest: #1E4D3B;
+      --ochre: #9E6B1E;
+      --gold: #C99A4B;
+      --paper: #FDF8EC;
+      --mint: #F2F7F4;
+      --ink: #1c2420;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #141c18;
+        --mint: #1d2a23;
+        --ink: #eef3ef;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.5;
+      padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 18px 16px; }
+    header {
+      background: var(--mint);
+      border-bottom: 2px solid var(--gold);
+      padding: 16px;
+    }
+    .top-bar { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .back-link {
+      color: var(--forest);
+      text-decoration: none;
+      border: 1px solid var(--forest);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    h1 { margin: 8px 0 6px; font-size: 24px; color: var(--forest); }
+    .progress-box { margin-top: 10px; }
+    .progress-track {
+      height: 10px;
+      background: rgba(30,77,59,.15);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-fill { height: 100%; background: var(--forest); width: 0%; transition: width .2s ease; }
+    .toolbar { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 16px 0; }
+    .search { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--ochre); font-family: Georgia, serif; font-size: 15px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--forest);
+      background: transparent;
+      color: var(--forest);
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: Georgia, serif;
+      font-size: 13px;
+    }
+    .chip.is-active { background: var(--forest); color: var(--paper); }
+    .card {
+      border: 1px solid rgba(158,107,30,.35);
+      border-left: 4px solid var(--ochre);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: rgba(255,255,255,.65);
+    }
+    .card-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+    .card h2 { margin: 0; font-size: 19px; color: var(--forest); }
+    .btn {
+      border: 1px solid var(--forest);
+      background: var(--mint);
+      color: var(--forest);
+      padding: 6px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: Georgia, serif;
+      font-size: 13px;
+    }
+    .quiz-box { margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(30,77,59,.25); }
+    .opt-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 6px 0;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(30,77,59,.35);
+      background: transparent;
+      color: inherit;
+      font-family: Georgia, serif;
+      cursor: pointer;
+    }
+    .opt-btn.is-correct { border-color: #1E4D3B; background: rgba(30,77,59,.14); font-weight: 700; }
+    .opt-btn.is-wrong { border-color: #9e2a2b; background: rgba(158,42,43,.12); }
+    .top-float {
+      position: fixed;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      background: var(--forest);
+      color: var(--paper);
+      border: 2px solid var(--gold);
+      border-radius: 999px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-family: Georgia, serif;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap" style="padding-top:0;padding-bottom:0">
+      <div class="top-bar">
+        <a class="back-link" id="backLink" href="trenazher_navigator_1.html">← Повернутися до навігатора</a>
+        <button class="btn" id="resetBtn" type="button">Скинути результат</button>
+      </div>
+      <h1>Довідник термінів Тому 3</h1>
+      <div class="progress-box">
+        <div id="progressText">Пройдено: 0 з 0 · Правильно з першої спроби: 0</div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="toolbar">
+      <input class="search" id="searchInput" type="search" placeholder="Пошук за назвою, прикладом або кодом (Дт/Кт, ROE, EIR...)">
+      <div class="chips" id="epChips"></div>
+      <div class="chips" id="statusChips">
+        <button class="chip is-active" data-status="all" type="button">Усі</button>
+        <button class="chip" data-status="todo" type="button">Лише помилки / Непройдені</button>
+      </div>
+    </div>
+    <div id="cardsRoot"></div>
+  </main>
+
+  <button class="top-float" id="topBtn" type="button" aria-label="Повернутися вгору">↑ Вгору</button>
+
+  <script src="slovnyk_tom3.js" defer></script>
+  <script>
+    (function () {
+      "use strict";
+      var resetConfirmArmed = false;
+
+      function getParams() {
+        var sp = new URLSearchParams(window.location.search);
+        var ep = parseInt(sp.get("ep") || "0", 10);
+        return {
+          ep: (ep >= 1 && ep <= 7) ? ep : 0,
+          q: sp.get("q") || "",
+          from: sp.get("from") || ""
+        };
+      }
+
+      function safeFromUrl(fromVal) {
+        if (!fromVal) return "trenazher_navigator_1.html";
+        if (/^kazka[1-7]\.html$/.test(fromVal) || /^trenazher_navigator_[1-9]\.html$/.test(fromVal)) {
+          return fromVal;
+        }
+        return "trenazher_navigator_1.html";
+      }
+
+      function esc(s) {
+        return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      }
+
+      window.addEventListener("DOMContentLoaded", function () {
+        var api = window.ZolotySuviiSlovnyk;
+        if (!api) return;
+
+        var params = getParams();
+        var selectedEp = params.ep;
+        var selectedStatus = "all";
+        var query = params.q;
+        var state = api.loadQuizState();
+
+        var backLink = document.getElementById("backLink");
+        backLink.href = safeFromUrl(params.from);
+
+        var searchInput = document.getElementById("searchInput");
+        searchInput.value = query;
+
+        var epChips = document.getElementById("epChips");
+        [{ v: 0, l: "Усі епізоди" }].concat([1,2,3,4,5,6,7].map(function (n) {
+          return { v: n, l: "Еп. " + n };
+        })).forEach(function (item) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip" + (selectedEp === item.v ? " is-active" : "");
+          b.textContent = item.l;
+          b.addEventListener("click", function () {
+            selectedEp = item.v;
+            renderChips();
+            renderAll();
+          });
+          epChips.appendChild(b);
+        });
+
+        function renderChips() {
+          Array.prototype.forEach.call(epChips.children, function (el, idx) {
+            el.classList.toggle("is-active", idx === selectedEp);
+          });
+        }
+
+        document.querySelectorAll("#statusChips .chip").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            selectedStatus = btn.getAttribute("data-status");
+            document.querySelectorAll("#statusChips .chip").forEach(function (b) { b.classList.remove("is-active"); });
+            btn.classList.add("is-active");
+            renderAll();
+          });
+        });
+
+        var resetBtn = document.getElementById("resetBtn");
+        resetBtn.addEventListener("click", function () {
+          if (!resetConfirmArmed) {
+            resetConfirmArmed = true;
+            resetBtn.textContent = "Точно скинути?";
+            window.setTimeout(function () {
+              resetConfirmArmed = false;
+              resetBtn.textContent = "Скинути результат";
+            }, 3500);
+            return;
+          }
+          state = api.resetQuizState();
+          resetConfirmArmed = false;
+          resetBtn.textContent = "Скинути результат";
+          renderAll();
+        });
+
+        searchInput.addEventListener("input", function () {
+          query = searchInput.value;
+          renderAll();
+        });
+
+        document.getElementById("topBtn").addEventListener("click", function () {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        function updateProgress() {
+          var total = api.terms.length;
+          var done = 0;
+          var firstTryCorrect = 0;
+          api.terms.forEach(function (t) {
+            var ans = state.answers[t.id];
+            if (ans) {
+              done += 1;
+              if (ans.firstTryCorrect) firstTryCorrect += 1;
+            }
+          });
+          document.getElementById("progressText").textContent =
+            "Пройдено: " + done + " з " + total + " · Правильно з першої спроби: " + firstTryCorrect;
+          var pct = total ? Math.round((done / total) * 100) : 0;
+          document.getElementById("progressFill").style.width = pct + "%";
+        }
+
+        function renderAll() {
+          updateProgress();
+          var root = document.getElementById("cardsRoot");
+          var list = api.terms.filter(function (t) {
+            var epOk = !selectedEp || t.episodes.indexOf(selectedEp) !== -1;
+            var qOk = api.matchesQuery(t, query);
+            var ans = state.answers[t.id];
+            var stOk = selectedStatus === "all" || !ans || !ans.lastCorrect;
+            return epOk && qOk && stOk;
+          });
+
+          if (!list.length) {
+            root.innerHTML = '<div class="card">За поточними фільтрами термінів не знайдено.</div>';
+            return;
+          }
+
+          root.innerHTML = list.map(function (t) {
+            var ans = state.answers[t.id] || null;
+            var optsHtml = t.quiz.options.map(function (opt, i) {
+              var cls = "opt-btn";
+              if (ans) {
+                if (i === t.quiz.correctIndex) cls += " is-correct";
+                else if (i === ans.selectedIndex && !ans.lastCorrect) cls += " is-wrong";
+              }
+              var exp = t.quiz.optionExplanations[i] || "";
+              return '<button type="button" class="' + cls + '" data-term="' + esc(t.id) + '" data-idx="' + i + '">' +
+                esc(opt) + (ans ? ' — <small>' + esc(exp) + '</small>' : '') +
+              '</button>';
+            }).join("");
+
+            return '<article class="card" id="term-' + esc(t.id) + '">' +
+              '<div class="card-head">' +
+                '<h2>' + esc(t.term) + '</h2>' +
+                '<button type="button" class="btn" data-copy="' + esc(t.id) + '">Копіювати посилання</button>' +
+              '</div>' +
+              '<div><small>Епізоди: ' + t.episodes.join(", ") + '</small></div>' +
+              '<p>' + esc(t.simple) + '</p>' +
+              '<p><strong>Сонячний Ліс:</strong> ' + esc(t.forestExample) + '</p>' +
+              '<p><strong>Реальне життя:</strong> ' + esc(t.realExample) + '</p>' +
+              '<div class="quiz-box">' +
+                '<div><strong>Бліц-питання:</strong> ' + esc(t.quiz.question) + '</div>' +
+                optsHtml +
+                (ans ? '<div style="margin-top:6px"><small>' + esc(t.quiz.explanation) + '</small></div>' : '') +
+              '</div>' +
+            '</article>';
+          }).join("");
+
+          root.querySelectorAll("[data-idx]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var tid = btn.getAttribute("data-term");
+              var idx = parseInt(btn.getAttribute("data-idx"), 10);
+              var termObj = api.terms.find(function (x) { return x.id === tid; });
+              if (!termObj) return;
+              var prev = state.answers[tid];
+              var isCorrect = idx === termObj.quiz.correctIndex;
+              state.answers[tid] = {
+                selectedIndex: idx,
+                lastCorrect: isCorrect,
+                firstTryCorrect: prev ? Boolean(prev.firstTryCorrect) : isCorrect,
+                attempts: (prev ? prev.attempts : 0) + 1
+              };
+              api.saveQuizState(state);
+              renderAll();
+            });
+          });
+
+          root.querySelectorAll("[data-copy]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var id = btn.getAttribute("data-copy");
+              var link = "slovnyk.html#term-" + encodeURIComponent(id);
+              var done = function () {
+                btn.textContent = "Скопійовано";
+                window.setTimeout(function () { btn.textContent = "Копіювати посилання"; }, 1400);
+              };
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(link).then(done).catch(done);
+              } else {
+                done();
+              }
+            });
+          });
+
+          if (window.location.hash) {
+            var target = document.querySelector(window.location.hash);
+            if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
