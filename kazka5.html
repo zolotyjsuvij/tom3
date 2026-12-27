@@ -528,6 +528,129 @@
     .grid-3 { grid-template-columns: 1fr 1fr; }
     .gears-grid { grid-template-columns: repeat(4, 1fr); }
   }
+
+  /* Anti-guess Detective & Auditor Mode (v5.4) */
+  .det-score-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--accent-soft);
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    padding: 9px 13px;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--accent);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .quest-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .quest-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--gold-light);
+    color: var(--gold-dark);
+  }
+  body.mode-pro .quest-badge {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .coin-pill {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #F4E9CE;
+    color: var(--muted);
+  }
+  .coin-pill.gold { background: #FFF2C2; color: #7D5308; border: 1px solid #D9A73E; }
+  .coin-pill.silver { background: #EDF1F4; color: #3D4E5C; border: 1px solid #A8BAC9; }
+  .opt-btn:disabled { cursor: default; opacity: 0.78; }
+  .opt-btn.correct:disabled { opacity: 1; }
+  .quest-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 9px;
+    align-items: center;
+  }
+  .retry-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--gold-dark);
+    background: #FFF6DC;
+    color: #5D3C08;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .retry-btn:hover { background: #F5E3B3; }
+  .dict-chip {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px dashed var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .auditor-card {
+    background: linear-gradient(180deg, #FFFDF7 0%, #FAF2DF 100%);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 16px;
+  }
+  body.mode-pro .auditor-card {
+    background: linear-gradient(180deg, #FFFFFF 0%, #EDF3F8 100%);
+    border-color: #8FB1CC;
+  }
+  .auditor-row-btn {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border-radius: 9px;
+    border: 1.5px solid #D8C59C;
+    background: #FFFDF7;
+    font-size: 0.86rem;
+    color: var(--ink);
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .auditor-row-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .auditor-row-btn.selected { border-color: var(--gold-dark); background: #FFF5D6; box-shadow: 0 0 0 2px rgba(201,154,75,0.28); }
+  .auditor-row-btn.caught { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); font-weight: 700; }
+  .auditor-row-btn:disabled { cursor: default; }
+  .auditor-tag {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #F1E5C8;
+    color: #5C4418;
+    white-space: nowrap;
+  }
+  body.mode-pro .auditor-tag { background: #DFECF5; color: var(--accent); }
+
 </style>
 </head>
 <body>
@@ -757,69 +880,50 @@
     <!-- TAB 3: DETECTIVE -->
     <section class="tab-panel" id="tab3">
       <div class="card only-junior">
-        <h3>🕵️ Справа № 5 · Детектив деталей (8–10 років)</h3>
-        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--muted);">Обери правильну відповідь А, Б або В — і перевір, чи не обмане тебе невидимий вітер інфляції.</p>
-
-        <div class="quiz-card">
-          <div><strong>Завдання 1.</strong> На старій картині в крамниці Білочки Асі за 5 золотих можна було купити 5 яблук, а сьогодні на прилавку за ті самі 5 золотих — лише 4 яблука. Чому так сталося?</div>
-          <div class="quiz-opts">
-            <button class="opt-btn" onclick="checkJuniorQuiz(1, this, false)">А) Монети стали легшими на вагу</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(1, this, true)">Б) Ціни зросли, і купівельна спроможність монет зменшилася</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(1, this, false)">В) Одне яблуко сховалося в кошику</button>
+        <div class="det-score-bar">
+          <span>🔍 Справа № 5 · Детектив деталей (8–10 років)</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="scoreJunior">Зараховано: 0 / 3</span>
+            <button class="btn btn-outline btn-sm" onclick="resetDetective('junior')">🔄 Нова гра</button>
           </div>
-          <div class="feedback" id="jqFb1"></div>
         </div>
-
-        <div class="quiz-card">
-          <div><strong>Завдання 2.</strong> Раніше партія борошна коштувала 10 золотих, а після інфляції ціни зросли на 20%. Скільки золотих тепер коштує та сама партія борошна?</div>
-          <div class="quiz-opts">
-            <button class="opt-btn" onclick="checkJuniorQuiz(2, this, false)">А) 11 золотих</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(2, this, true)">Б) 12 золотих</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(2, this, false)">В) 15 золотих</button>
+        <div id="juniorQuestsContainer"></div>
+        <div class="auditor-card">
+          <div class="quest-head-row">
+            <span class="quest-badge">🕵️ Режим Ревізора · 1 хв гри</span>
+            <button class="btn btn-outline btn-sm" onclick="nextAuditorCase('junior')">🔄 Інший кейс</button>
           </div>
-          <div class="feedback" id="jqFb2"></div>
-        </div>
-
-        <div class="quiz-card">
-          <div><strong>Завдання 3.</strong> Депозит Борсука 50 золотих під 20% приніс +10 золотих за рік (стало 60). Чи вистачить цих 60 золотих на 5 партій борошна по новій ціні 12 золотих?</div>
-          <div class="quiz-opts">
-            <button class="opt-btn" onclick="checkJuniorQuiz(3, this, true)">А) Так, рівно на 5 партій (5 × 12 = 60)</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(3, this, false)">Б) Ні, вистачить лише на 4 партії</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(3, this, false)">В) Вистачить на 6 партій</button>
+          <h4 style="margin:4px 0 6px;color:var(--accent);">Злови помилку про інфляцію та ціни!</h4>
+          <p style="font-size:0.86rem;margin:0 0 10px;">Серед 3 тверджень і записів захована <strong>1 помилка</strong>. Обери її та зроби сторно:</p>
+          <div id="auditorJuniorRows"></div>
+          <div class="quest-actions">
+            <button class="btn btn-primary btn-sm" onclick="checkAuditorCase('junior')">🔍 Зробити сторно</button>
           </div>
-          <div class="feedback" id="jqFb3"></div>
+          <div class="feedback" id="auditorJuniorFb"></div>
         </div>
       </div>
 
       <div class="card only-pro">
-        <h3>🕵️ Справа № 5 · Розрахунковий практикум (11–15+ років)</h3>
-        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--muted);">Введи точне число у кожній справі та натисни «Перевірити».</p>
-
-        <div class="quiz-card">
-          <div><strong>Справа 1 · Точка захисту.</strong> Депозит приносить 20% річних, а інфляція за рік також становить 20%. Чому дорівнює реальна дохідність заощаджень (у %)?</div>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-            <input type="number" id="pqIn1" placeholder="Реальна дохідність %...">
-            <button class="btn btn-primary btn-sm" onclick="checkProQuiz(1, 0)">Перевірити</button>
+        <div class="det-score-bar">
+          <span>🎓 Справа № 5 · Розрахунковий практикум (11–15+ років)</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="scorePro">Розв’язано: 0 / 3</span>
+            <button class="btn btn-outline btn-sm" onclick="resetDetective('pro')">🔄 Нові справи</button>
           </div>
-          <div class="feedback" id="pqFb1"></div>
         </div>
-
-        <div class="quiz-card">
-          <div><strong>Справа 2 · Нова ціна сировини.</strong> Партія борошна коштувала 10 золотих. Якою стала її ціна після зростання на 20%?</div>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-            <input type="number" id="pqIn2" placeholder="Ціна у золотих...">
-            <button class="btn btn-primary btn-sm" onclick="checkProQuiz(2, 12)">Перевірити</button>
+        <div id="proQuestsContainer"></div>
+        <div class="auditor-card">
+          <div class="quest-head-row">
+            <span class="quest-badge">🕵️ Режим Ревізора · Аудит</span>
+            <button class="btn btn-outline btn-sm" onclick="nextAuditorCase('pro')">🔄 Інший реєстр</button>
           </div>
-          <div class="feedback" id="pqFb2"></div>
-        </div>
-
-        <div class="quiz-card">
-          <div><strong>Справа 3 · Спрощена реальна дохідність.</strong> Якщо вклад приносить 12% річних, а інфляція становить 15% річних, якою буде спрощена реальна дохідність (Номінальна − Інфляція, у %)?</div>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-            <input type="number" id="pqIn3" placeholder="Наприклад: -3">
-            <button class="btn btn-primary btn-sm" onclick="checkProQuiz(3, -3)">Перевірити</button>
+          <h4 style="margin:4px 0 6px;color:var(--accent);">Знайди хибну проводку чи розрахунок інфляції!</h4>
+          <p style="font-size:0.86rem;margin:0 0 10px;">Серед 3 записів Реєстру є <strong>1 помилка</strong>. Обери її та натисни «Зробити сторно»:</p>
+          <div id="auditorProRows"></div>
+          <div class="quest-actions">
+            <button class="btn btn-primary btn-sm" onclick="checkAuditorCase('pro')">🔍 Зробити сторно</button>
           </div>
-          <div class="feedback" id="pqFb3"></div>
+          <div class="feedback" id="auditorProFb"></div>
         </div>
       </div>
     </section>
@@ -1352,42 +1456,623 @@
     document.getElementById('rrFisher').textContent = (fisher > 0 ? '+' : '') + fisher.toFixed(2) + '%';
   };
 
-  // Detective Quizzes
-  window.checkJuniorQuiz = function(num, btn, isCorrect) {
-    const parent = btn.parentElement;
-    Array.from(parent.children).forEach(b => b.classList.remove('correct', 'wrong'));
-    const fb = document.getElementById('jqFb' + num);
-    if (isCorrect) {
-      btn.classList.add('correct');
-      fb.className = 'feedback ok';
-      const msgs = {
-        1: '✓ Точно! Це і є інфляція — коли за ті самі монети можна купити менше товарів.',
-        2: '✓ Вірно! 20% від 10 золотих — це 2 золоті. 10 + 2 = 12 золотих.',
-        3: '✓ Молодець! 60 ÷ 12 = 5 партій. Депозит повністю вберіг силу заощаджень!'
-      };
-      fb.textContent = msgs[num];
-    } else {
-      btn.classList.add('wrong');
-      fb.className = 'feedback err';
-      fb.textContent = 'Спробуй ще раз! Підказка є на графіку «Машини часу цін» у першій вкладці.';
+
+  // ==================== TAB 3: DETECTIVE ENGINE (PROCEDURAL + NO-REPEAT + AUDITOR MODE) ====================
+  let solvedJunior = { 1: false, 2: false, 3: false };
+  let solvedPro = { 1: false, 2: false, 3: false };
+  let juniorTaskState = {};
+  let proTaskState = {};
+  let usedJuniorSigs = { 1: new Set(), 2: new Set(), 3: new Set() };
+  let usedProSigs = { 1: new Set(), 2: new Set(), 3: new Set() };
+  let auditorState = {
+    junior: { idx: 0, order: [], selected: null, solved: false },
+    pro: { idx: 0, order: [], selected: null, solved: false }
+  };
+
+  function randInt(min, max, step = 1) {
+    const count = Math.floor((max - min) / step) + 1;
+    return min + Math.floor(Math.random() * count) * step;
+  }
+
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function pickUniqueFromPool(pool, usedSet, getKey) {
+    let available = pool.filter(item => !usedSet.has(getKey(item)));
+    if (available.length === 0) { usedSet.clear(); available = pool.slice(); }
+    const chosen = available[Math.floor(Math.random() * available.length)];
+    usedSet.add(getKey(chosen));
+    return chosen;
+  }
+
+  window.openSlovnykTerm = function(termQuery) {
+    const fab = document.querySelector('.zs-slovnyk-fab');
+    if (fab) {
+      fab.click();
+      setTimeout(() => {
+        const inp = document.querySelector('.zs-slovnyk-search');
+        if (inp) {
+          inp.value = termQuery;
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }, 60);
     }
   };
 
-  window.checkProQuiz = function(num, expected) {
-    const val = Number(document.getElementById('pqIn' + num).value);
-    const fb = document.getElementById('pqFb' + num);
-    if (val === expected) {
-      fb.className = 'feedback ok';
-      const msgs = {
-        1: '✓ Точно! 20% − 20% = 0% (і за формулою Фішера: 1.20 / 1.20 − 1 = 0%). Сила грошей збережена!',
-        2: '✓ Вірно! 10 × 1.20 = 12 золотих за нову партію борошна.',
-        3: '✓ Бездоганно! 12% − 15% = −3% реальної дохідності на рік.'
-      };
-      fb.textContent = msgs[num];
-    } else {
-      fb.className = 'feedback err';
-      fb.textContent = 'Поки не збігається. Перевір розрахунок у Калькуляторі реальної дохідності на другій вкладці!';
+  function renderJuniorQuests() {
+    const container = document.getElementById('juniorQuestsContainer');
+    if (!container) return;
+    let htmlStr = '';
+    for (let i = 1; i <= 3; i++) {
+      if (!juniorTaskState[i]) {
+        juniorTaskState[i] = { data: genJuniorTask(i), retries: 0, locked: false, status: null, chosenIdx: null };
+      }
+      const st = juniorTaskState[i];
+      const d = st.data;
+      const coin = solvedJunior[i];
+      const coinBadge = coin === 'gold'
+        ? '<span class="coin-pill gold">🪙 Золота монета (з 1-ї спроби!)</span>'
+        : (coin === 'silver'
+          ? '<span class="coin-pill silver">🥈 Срібна монета (зараховано!)</span>'
+          : '<span class="coin-pill">Очікує розв’язання</span>');
+
+      const btnsHtml = d.options.map((opt, idx) => {
+        let cls = 'opt-btn';
+        if (st.locked && st.chosenIdx === idx) cls += opt.ok ? ' correct' : ' wrong';
+        const letters = ['А', 'Б', 'В'];
+        return `<button class="${cls}" ${st.locked ? 'disabled' : ''} onclick="answerJuniorQuest(${i}, ${idx})">${letters[idx]}) ${opt.text}</button>`;
+      }).join('');
+
+      let fbHtml = '';
+      if (st.status === 'ok') {
+        fbHtml = `<div class="feedback ok">✅ ${d.okMsg}</div>`;
+      } else if (st.status === 'err') {
+        const retryLabel = d.isLogic ? '🔄 Інше запитання' : '🔄 Нові числа';
+        fbHtml = `<div class="feedback err">🐦 ${d.errMsg}</div>
+          <div class="quest-actions">
+            <button class="retry-btn" onclick="retryJuniorQuest(${i})">${retryLabel}</button>
+            <button class="dict-chip" onclick="openSlovnykTerm('${d.dictTerm}')">📖 Що таке «${d.dictTerm}»?</button>
+          </div>`;
+      }
+
+      htmlStr += `<div class="quiz-card">
+        <div class="quest-head-row">
+          <span class="quest-badge">${d.badge}</span>
+          ${coinBadge}
+        </div>
+        <div><strong>${d.title}</strong></div>
+        <div style="margin:6px 0 8px;font-size:0.9rem;">${d.text}</div>
+        <div class="quiz-opts">${btnsHtml}</div>
+        ${fbHtml}
+      </div>`;
     }
+    container.innerHTML = htmlStr;
+    const vals = Object.values(solvedJunior);
+    const g = vals.filter(v => v === 'gold').length;
+    const s = vals.filter(v => v === 'silver').length;
+    const tot = g + s;
+    document.getElementById('scoreJunior').textContent = `Зараховано: ${tot} / 3` + (tot ? ` (🪙 ${g}${s ? ' · 🥈 ' + s : ''})` : '');
+  }
+
+  window.answerJuniorQuest = function(qNum, idx) {
+    const st = juniorTaskState[qNum];
+    if (!st || st.locked) return;
+    st.locked = true;
+    st.chosenIdx = idx;
+    if (st.data.options[idx].ok) {
+      st.status = 'ok';
+      solvedJunior[qNum] = st.retries === 0 ? 'gold' : 'silver';
+    } else {
+      st.status = 'err';
+    }
+    renderJuniorQuests();
+  };
+
+  window.retryJuniorQuest = function(qNum) {
+    const st = juniorTaskState[qNum];
+    juniorTaskState[qNum] = {
+      data: genJuniorTask(qNum),
+      retries: (st ? st.retries : 0) + 1,
+      locked: false, status: null, chosenIdx: null
+    };
+    renderJuniorQuests();
+  };
+
+  function renderProQuests() {
+    const container = document.getElementById('proQuestsContainer');
+    if (!container) return;
+    let htmlStr = '';
+    for (let i = 1; i <= 3; i++) {
+      if (!proTaskState[i]) {
+        proTaskState[i] = { data: genProTask(i), retries: 0, status: null, showHint: false, lastVal: '' };
+      }
+      const st = proTaskState[i];
+      const d = st.data;
+      const coin = solvedPro[i];
+      const coinBadge = coin === 'gold'
+        ? '<span class="coin-pill gold">🪙 Золото (з 1-ї спроби!)</span>'
+        : (coin === 'silver'
+          ? '<span class="coin-pill silver">🥈 Срібло (розв’язано!)</span>'
+          : '<span class="coin-pill">Відкрита справа</span>');
+
+      let fbHtml = '';
+      if (st.status === 'ok') {
+        fbHtml = `<div class="feedback ok">✅ ${d.okMsg}</div>`;
+      } else if (st.status === 'err') {
+        fbHtml = `<div class="feedback err">🐦 Поки не збігається (введено: ${st.lastVal}). Перевір формулу або візьми нові числа!</div>
+          <div class="quest-actions">
+            <button class="retry-btn" onclick="retryProQuest(${i})">🔄 Нові числа</button>
+            <button class="dict-chip" onclick="openSlovnykTerm('${d.dictTerm}')">📖 Що таке «${d.dictTerm}»?</button>
+          </div>`;
+      }
+
+      htmlStr += `<div class="quiz-card">
+        <div class="quest-head-row">
+          <span class="quest-badge">${d.badge}</span>
+          ${coinBadge}
+        </div>
+        <div><strong>${d.title}</strong></div>
+        <div style="margin:6px 0 8px;font-size:0.9rem;">${d.text}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input type="number" step="any" id="pqIn${i}" value="${st.status === 'ok' ? d.expected : st.lastVal}" placeholder="Твоя відповідь..." ${st.status === 'ok' ? 'disabled' : ''}>
+          <button class="btn btn-primary btn-sm" onclick="checkProQuest(${i})" ${st.status === 'ok' ? 'disabled' : ''}>Перевірити</button>
+          <button class="btn btn-outline btn-sm" onclick="toggleProHint(${i})">💡 Підказка</button>
+        </div>
+        ${st.showHint ? `<div class="hint-box" style="margin-top:8px;">${d.hint}</div>` : ''}
+        ${fbHtml}
+      </div>`;
+    }
+    container.innerHTML = htmlStr;
+    const vals = Object.values(solvedPro);
+    const g = vals.filter(v => v === 'gold').length;
+    const s = vals.filter(v => v === 'silver').length;
+    const tot = g + s;
+    document.getElementById('scorePro').textContent = `Розв’язано: ${tot} / 3` + (tot ? ` (🪙 ${g}${s ? ' · 🥈 ' + s : ''})` : '');
+  }
+
+  window.toggleProHint = function(qNum) {
+    if (!proTaskState[qNum]) return;
+    proTaskState[qNum].showHint = !proTaskState[qNum].showHint;
+    renderProQuests();
+  };
+
+  window.checkProQuest = function(qNum) {
+    const st = proTaskState[qNum];
+    if (!st || st.status === 'ok') return;
+    const inp = document.getElementById('pqIn' + qNum);
+    const val = Number(inp ? inp.value : NaN);
+    if (isNaN(val) || (inp && inp.value.trim() === '')) return;
+    st.lastVal = inp.value.trim();
+    if (Math.abs(val - st.data.expected) < 0.01) {
+      st.status = 'ok';
+      solvedPro[qNum] = st.retries === 0 ? 'gold' : 'silver';
+    } else {
+      st.status = 'err';
+      st.retries += 1;
+    }
+    renderProQuests();
+  };
+
+  window.retryProQuest = function(qNum) {
+    const st = proTaskState[qNum];
+    proTaskState[qNum] = {
+      data: genProTask(qNum),
+      retries: (st ? st.retries : 0) + 1,
+      status: null, showHint: false, lastVal: ''
+    };
+    renderProQuests();
+  };
+
+  function ensureAuditorOrder(level) {
+    const st = auditorState[level];
+    const len = AUDITOR_CASES[level].length;
+    if (!st.order || st.order.length !== len) {
+      st.order = shuffleArr(Array.from({ length: len }, (_, i) => i));
+      st.idx = 0;
+    }
+  }
+
+  function renderAuditor(level) {
+    ensureAuditorOrder(level);
+    const st = auditorState[level];
+    const list = AUDITOR_CASES[level];
+    const cur = list[st.order[st.idx % list.length]];
+    const rowsEl = document.getElementById(level === 'junior' ? 'auditorJuniorRows' : 'auditorProRows');
+    const fbEl = document.getElementById(level === 'junior' ? 'auditorJuniorFb' : 'auditorProFb');
+    if (!rowsEl) return;
+
+    rowsEl.innerHTML = cur.rows.map((r, idx) => {
+      let cls = 'auditor-row-btn';
+      if (st.solved && r.bad) cls += ' caught';
+      else if (st.selected === idx) cls += ' selected';
+      const neutralTag = st.solved && r.bad ? '✓ Сторно' : `Рядок ${idx + 1}`;
+      return `<button type="button" class="${cls}" ${st.solved ? 'disabled' : ''} onclick="selectAuditorRow('${level}', ${idx})">
+        <span>${idx + 1}. ${r.text}</span>
+        <span class="auditor-tag">${neutralTag}</span>
+      </button>`;
+    }).join('');
+
+    if (!st.solved && fbEl && !fbEl.dataset.keep) {
+      fbEl.className = 'feedback';
+      fbEl.textContent = '';
+    }
+  }
+
+  window.selectAuditorRow = function(level, idx) {
+    const st = auditorState[level];
+    if (st.solved) return;
+    st.selected = idx;
+    const fbEl = document.getElementById(level === 'junior' ? 'auditorJuniorFb' : 'auditorProFb');
+    if (fbEl) { fbEl.dataset.keep = ''; fbEl.className = 'feedback'; fbEl.textContent = ''; }
+    renderAuditor(level);
+  };
+
+  window.checkAuditorCase = function(level) {
+    ensureAuditorOrder(level);
+    const st = auditorState[level];
+    const list = AUDITOR_CASES[level];
+    const cur = list[st.order[st.idx % list.length]];
+    const fbEl = document.getElementById(level === 'junior' ? 'auditorJuniorFb' : 'auditorProFb');
+    if (st.selected === null) {
+      fbEl.dataset.keep = '1';
+      fbEl.className = 'feedback err';
+      fbEl.textContent = 'Спочатку натисни на підозрілий рядок вище!';
+      return;
+    }
+    if (cur.rows[st.selected].bad) {
+      st.solved = true;
+      fbEl.dataset.keep = '1';
+      fbEl.className = 'feedback ok';
+      fbEl.textContent = '✅ ' + cur.okMsg;
+    } else {
+      fbEl.dataset.keep = '1';
+      fbEl.className = 'feedback err';
+      fbEl.textContent = '🐦 ' + cur.errMsg;
+    }
+    renderAuditor(level);
+  };
+
+  window.nextAuditorCase = function(level) {
+    ensureAuditorOrder(level);
+    const st = auditorState[level];
+    st.idx += 1;
+    if (st.idx >= AUDITOR_CASES[level].length) {
+      st.order = shuffleArr(Array.from({ length: AUDITOR_CASES[level].length }, (_, i) => i));
+      st.idx = 0;
+    }
+    st.selected = null;
+    st.solved = false;
+    const fbEl = document.getElementById(level === 'junior' ? 'auditorJuniorFb' : 'auditorProFb');
+    if (fbEl) { fbEl.dataset.keep = ''; fbEl.className = 'feedback'; fbEl.textContent = ''; }
+    renderAuditor(level);
+  };
+
+  window.resetDetective = function(level) {
+    if (level === 'junior') {
+      solvedJunior = { 1: false, 2: false, 3: false };
+      juniorTaskState = {};
+      renderJuniorQuests();
+      nextAuditorCase('junior');
+    } else {
+      solvedPro = { 1: false, 2: false, 3: false };
+      proTaskState = {};
+      renderProQuests();
+      nextAuditorCase('pro');
+    }
+  };
+
+  const JUNIOR_LOGIC_Q3 = [
+    {
+      id: 'apples_inf',
+      title: 'Чому за 5 монет тепер лише 4 яблука?',
+      text: 'На старій картині в крамниці Білочки Асі за 5 золотих купували 5 яблук, а сьогодні — лише 4. Що сталося?',
+      okMsg: 'Точно! Це інфляція — ціни зросли, і купівельна спроможність монет зменшилася.',
+      errMsg: 'Хе-хе, монети не стали легшими! Подумай про зростання цін і спробуй інше запитання!',
+      dictTerm: 'Резерв',
+      options: [
+        { text: 'Ціни зросли, і купівельна спроможність монет зменшилася', ok: true },
+        { text: 'Монети стали легшими на вагу', ok: false },
+        { text: 'Одне яблуко сховалося в кошику', ok: false }
+      ]
+    },
+    {
+      id: 'chest_vs_dep',
+      title: 'Скринька (0%) проти Депозиту (20%)',
+      text: 'Якщо інфляція становить 20% за рік, де заощадження краще збережуть свою купівельну спроможність?',
+      okMsg: 'Браво! Депозит під 20% компенсує зростання цін, а гроші у скриньці втрачають частину сили!',
+      errMsg: 'Хе-хе, у скриньці монети не ростуть! Спробуй інше запитання!',
+      dictTerm: 'Резерв',
+      options: [
+        { text: 'На депозиті під 20%, який компенсує зростання цін', ok: true },
+        { text: 'У дерев’яній скриньці під 0%', ok: false },
+        { text: 'Немає жодної різниці', ok: false }
+      ]
+    },
+    {
+      id: 'real_vs_nom',
+      title: 'Номінальна проти реальної дохідності',
+      text: 'Вклад приніс +20% у монетах, але ціни на товари теж виросли на +20%. Чи зможеш ти купити більше мішків борошна?',
+      okMsg: 'Саме так! Кількість мішків залишилася такою самою (5 мішків) — це нульова реальна дохідність, але повний захист!',
+      errMsg: 'Хе-хе, якщо ціни виросли так само, як вклад, товарів більше не стане! Спробуй інше запитання!',
+      dictTerm: 'Бюджет',
+      options: [
+        { text: 'Ні, рівно стільки ж — заощадження захистили свою силу', ok: true },
+        { text: 'Так, можна купити вдвічі більше борошна', ok: false },
+        { text: 'Ні, борошна взагалі не вистачить', ok: false }
+      ]
+    },
+    {
+      id: 'buying_power',
+      title: 'Що таке купівельна спроможність?',
+      text: 'Мудра Сова сказала: «Дивись не лише на кількість монет, а на їхню купівельну спроможність». Що це означає?',
+      okMsg: 'Точно! Це реальна кількість товарів чи послуг, яку можна купити за певну суму грошей.',
+      errMsg: 'Хе-хе, це про те, скільки товарів можна купити! Спробуй інше запитання!',
+      dictTerm: 'Бюджет',
+      options: [
+        { text: 'Скільки реальних товарів можна купити за ці монети', ok: true },
+        { text: 'Наскільки блискучі золоті монети', ok: false },
+        { text: 'Скільки монет поміститься в гаманець', ok: false }
+      ]
+    },
+    {
+      id: 'inf_higher',
+      title: 'Коли інфляція вища за депозит',
+      text: 'Якщо депозит дає 10% річних, а ціни зросли на 15%, чи зберегли гроші всю свою силу?',
+      okMsg: 'Правильно! Інфляція обігнала ставку вкладу, тому реальна сила грошей трохи зменшилася.',
+      errMsg: 'Хе-хе, 15% росту цін більше за 10% доходу! Спробуй інше запитання!',
+      dictTerm: 'Резерв',
+      options: [
+        { text: 'Ні, інфляція випередила вклад — сила грошей трохи зменшилася', ok: true },
+        { text: 'Так, грошей стало більше, отже можна купити більше', ok: false },
+        { text: 'Ціни автоматично впадуть назад', ok: false }
+      ]
+    },
+    {
+      id: 'flour_buy',
+      title: 'Закупівля дорожчого борошна (12 з.)',
+      text: 'Борсук купив борошно за новою ціною 12 золотих із картки-жетона. Чи це одразу збиток у балансі?',
+      okMsg: 'Молодець! Це обмін активів (Картка −12, Запаси +12) — витратою воно стане лише коли спечуть пироги!',
+      errMsg: 'Хе-хе, борошно ще лежить на складі як запас! Спробуй інше запитання!',
+      dictTerm: 'Запаси',
+      options: [
+        { text: 'Ні, це обмін активів: гроші стали запасами борошна', ok: true },
+        { text: 'Так, це миттєвий збиток −12 золотих', ok: false },
+        { text: 'Так, це новий борг Дубовому Банку', ok: false }
+      ]
+    }
+  ];
+
+  function genJuniorTask(qNum) {
+    const used = usedJuniorSigs[qNum];
+    if (qNum === 1) {
+      let oldP, pct, sig;
+      const presets = [
+        { oldP: 10, pct: 20 }, { oldP: 20, pct: 10 }, { oldP: 20, pct: 20 },
+        { oldP: 30, pct: 10 }, { oldP: 50, pct: 10 }, { oldP: 50, pct: 20 }, { oldP: 40, pct: 25 }
+      ];
+      const p = pickUniqueFromPool(presets, used, x => `${x.oldP}-${x.pct}`);
+      const newP = Math.round(p.oldP * (1 + p.pct / 100));
+      const opts = shuffleArr([
+        { text: `${newP} золотих`, ok: true },
+        { text: `${p.oldP + Math.round((newP - p.oldP) / 2)} золотих`, ok: false },
+        { text: `${newP + 3} золотих`, ok: false }
+      ]);
+      return {
+        sig: `${p.oldP}-${p.pct}`, badge: 'Завдання 1 · Нова ціна після інфляції',
+        title: 'Скільки тепер коштує борошно?',
+        text: `Раніше партія борошна коштувала <strong>${p.oldP} золотих</strong>, а після інфляції ціни зросли на <strong>${p.pct}%</strong>. Скільки золотих тепер коштує та сама партія?`,
+        okMsg: `Вірно! ${p.pct}% від ${p.oldP} = ${newP - p.oldP}. Разом: ${p.oldP} + ${newP - p.oldP} = ${newP} золотих.`,
+        errMsg: `Хе-хе, додай ${p.pct}% до старої ціни й спробуй нові числа!`,
+        dictTerm: 'Бюджет', options: opts
+      };
+    }
+    if (qNum === 2) {
+      let bags, price, sig;
+      for (let t = 0; t < 40; t++) {
+        bags = randInt(3, 7, 1);
+        price = randInt(8, 15, 1);
+        sig = `${bags}-${price}`;
+        if (!used.has(sig)) break;
+      }
+      used.add(sig);
+      const total = bags * price;
+      const opts = shuffleArr([
+        { text: `Рівно на ${bags} партій (${bags} × ${price} = ${total})`, ok: true },
+        { text: `Лише на ${bags - 1} партії`, ok: false },
+        { text: `На ${bags + 1} партій`, ok: false }
+      ]);
+      return {
+        sig, badge: 'Завдання 2 · Перевірка сили депозиту',
+        title: 'На скільки партій вистачить заощаджень?',
+        text: `На депозиті накопичилося <strong>${total} золотих</strong>. Нова ціна однієї партії борошна — <strong>${price} золотих</strong>. На скільки партій вистачить цих заощаджень?`,
+        okMsg: `Молодець! ${total} ÷ ${price} = рівно ${bags} партій борошна!`,
+        errMsg: 'Хе-хе, поділи суму на нову ціну однієї партії й спробуй нові числа!',
+        dictTerm: 'Резерв', options: opts
+      };
+    }
+    const v = pickUniqueFromPool(JUNIOR_LOGIC_Q3, used, x => x.id);
+    return {
+      sig: v.id, badge: 'Завдання 3 · Захист від інфляції',
+      title: v.title, text: v.text, okMsg: v.okMsg, errMsg: v.errMsg,
+      dictTerm: v.dictTerm, options: shuffleArr(v.options), isLogic: true
+    };
+  }
+
+  function genProTask(qNum) {
+    const used = usedProSigs[qNum];
+    if (qNum === 1) {
+      let nom, inf, sig;
+      for (let t = 0; t < 40; t++) {
+        nom = randInt(8, 22, 1);
+        inf = randInt(6, 24, 1);
+        sig = `${nom}-${inf}`;
+        if (!used.has(sig)) break;
+      }
+      used.add(sig);
+      const real = nom - inf;
+      return {
+        sig, expected: real,
+        badge: 'Справа 1 · Спрощена реальна дохідність',
+        title: 'Обчисли реальну дохідність (у %)',
+        text: `Депозит приносить <strong>${nom}% річних</strong>, а інфляція за рік становить <strong>${inf}%</strong>. Чому дорівнює спрощена реальна дохідність (Номінальна − Інфляція, у %)?`,
+        hint: `Відніми інфляцію (${inf}%) від номінальної ставки (${nom}%). Відповідь може бути від’ємною!`,
+        okMsg: `Точно! ${nom}% − ${inf}% = ${real}% реальної дохідності на рік.`,
+        dictTerm: 'Резерв'
+      };
+    }
+    if (qNum === 2) {
+      const presets = [
+        { oldP: 10, pct: 20 }, { oldP: 25, pct: 20 }, { oldP: 40, pct: 15 },
+        { oldP: 50, pct: 12 }, { oldP: 80, pct: 10 }, { oldP: 60, pct: 25 }
+      ];
+      const p = pickUniqueFromPool(presets, used, x => `${x.oldP}-${x.pct}`);
+      const newP = Math.round(p.oldP * (1 + p.pct / 100));
+      return {
+        sig: `${p.oldP}-${p.pct}`, expected: newP,
+        badge: 'Справа 2 · Нова ціна сировини',
+        title: 'Якою стала ціна після інфляції?',
+        text: `Партія борошна коштувала <strong>${p.oldP} золотих</strong>. Якою стала її ціна після зростання на <strong>${p.pct}%</strong>?`,
+        hint: `Помнож ${p.oldP} на ${(1 + p.pct / 100).toFixed(2)}.`,
+        okMsg: `Вірно! ${p.oldP} × ${(1 + p.pct / 100).toFixed(2)} = ${newP} золотих.`,
+        dictTerm: 'Собівартість'
+      };
+    }
+    const presets = [
+      { dep: 50, r: 20 }, { dep: 100, r: 15 }, { dep: 80, r: 25 },
+      { dep: 60, r: 10 }, { dep: 120, r: 10 }, { dep: 200, r: 15 }
+    ];
+    const p = pickUniqueFromPool(presets, used, x => `${x.dep}-${x.r}`);
+    const endSum = Math.round(p.dep * (1 + p.r / 100));
+    return {
+      sig: `${p.dep}-${p.r}`, expected: endSum,
+      badge: 'Справа 3 · Номінальний підсумок депозиту',
+      title: 'Скільки золотих стане на депозиті через рік?',
+      text: `На депозиті лежить <strong>${p.dep} золотих</strong> під <strong>${p.r}% річних</strong> (із капіталізацією). Яка номінальна сума буде на депозиті через 1 рік?`,
+      hint: `Додай ${p.r}% до стартової суми ${p.dep}.`,
+      okMsg: `Бездоганно! ${p.dep} + ${endSum - p.dep} = ${endSum} золотих на депозиті.`,
+      dictTerm: 'Банківський рахунок'
+    };
+  }
+
+  const AUDITOR_CASES = {
+    junior: [
+      {
+        rows: [
+          { text: 'Продаж пирогів (+15), борошно (−5) → Прибуток +10', bad: false },
+          { text: 'Закупівля борошна за новою ціною 12 з.: Запаси +12, Картка −12', bad: false },
+          { text: 'Інфляція 20%: ціна борошна 10 з. стала 10.20 з.', bad: true }
+        ],
+        okMsg: 'Браво! 20% від 10 золотих — це 2 золоті, тож нова ціна 12 золотих, а не 10.20!',
+        errMsg: 'Цей запис правильний. Перевір розрахунок +20% до ціни 10 золотих!'
+      },
+      {
+        rows: [
+          { text: '50 з. у скриньці (0%) при інфляції 20% зберігають повну силу на 5 мішків', bad: true },
+          { text: '50 з. на депозиті (20%) дають 60 з. = рівно 5 мішків по 12 з.', bad: false },
+          { text: 'Нарахування +10 з. на депозит: Депозит +10, Прибуток +10', bad: false }
+        ],
+        okMsg: 'Точно! У скриньці за 50 з. при ціні 12 з. вийде лише 4 мішки (48 з.) — сила грошей впала!',
+        errMsg: 'Тут усе вірно. Шукай помилку про скриньку під 0%!'
+      },
+      {
+        rows: [
+          { text: 'Раніше за 5 з. купували 5 яблук, тепер 4 — купівельна спроможність впала', bad: false },
+          { text: 'Депозит 20% при інфляції 20% дає реальне подвоєння багатства', bad: true },
+          { text: 'Закупівля борошна 12 з. за готівку не змінює загальний підсумок активів', bad: false }
+        ],
+        okMsg: 'Сторно! Коли ставка дорівнює інфляції, реальна дохідність = 0% (захист, а не подвоєння)!',
+        errMsg: 'Це правильний висновок. Знайди перебільшення про депозит!'
+      },
+      {
+        rows: [
+          { text: 'Вклад 12%, інфляція 15% → реальна дохідність −3%', bad: false },
+          { text: 'Вклад 15%, інфляція 10% → реальна дохідність +5%', bad: false },
+          { text: 'Вклад 10%, інфляція 20% → реальна дохідність +10%', bad: true }
+        ],
+        okMsg: 'Викрито! 10% − 20% = −10% реальної дохідності, а не +10%!',
+        errMsg: 'Цей розрахунок вірний. Перевір знак реальної дохідності!'
+      },
+      {
+        rows: [
+          { text: 'Продаж пирогів: Картка +15, Запаси −5 | Прибуток +15', bad: true },
+          { text: 'Закупівля борошна 12 з.: Картка −12, Запаси +12', bad: false },
+          { text: 'Дохід за депозитом +10: Депозит +10 | Прибуток +10', bad: false }
+        ],
+        okMsg: 'Сторно! Прибуток = Виручка (15) − Борошно (5) = +10, а не +15!',
+        errMsg: 'Цей рядок у рівновазі. Перевір чистий прибуток від продажу!'
+      },
+      {
+        rows: [
+          { text: 'Депозит 50 з. + 20% річних = 60 з. через рік', bad: false },
+          { text: 'Нова ціна 12 з. × 5 партій = 60 з.', bad: false },
+          { text: 'Купівельна спроможність — це кількість монет без урахування цін', bad: true }
+        ],
+        okMsg: 'Точно! Купівельна спроможність завжди враховує ціни — скільки товарів можна купити!',
+        errMsg: 'Цей запис правильний. Перевір визначення купівельної спроможності!'
+      }
+    ],
+    pro: [
+      {
+        rows: [
+          { text: 'Виручка за пироги 15 → Дт Картка-жетон / Кт Прибуток (15)', bad: false },
+          { text: 'Списання борошна 5 → Дт Запаси / Кт Прибуток (5)', bad: true },
+          { text: 'Закупівля борошна 12 → Дт Запаси / Кт Картка-жетон (12)', bad: false }
+        ],
+        okMsg: 'Сторно! Списання собівартості зменшує Прибуток (Дт) і Запаси (Кт)!',
+        errMsg: 'Ця проводка коректна. Перевір напрям Дт/Кт при списанні борошна!'
+      },
+      {
+        rows: [
+          { text: 'Закупівля борошна 12 → Дт Картка-жетон / Кт Запаси (12)', bad: true },
+          { text: 'Дохід за депозитом 10 → Дт Депозит / Кт Прибуток (10)', bad: false },
+          { text: 'Виручка 15 → Дт Картка-жетон / Кт Прибуток (15)', bad: false }
+        ],
+        okMsg: 'Викрито! При закупівлі зростають Запаси (Дт Запаси) і зменшується Картка (Кт)!',
+        errMsg: 'Цей запис правильний. Перевір проводку закупівлі борошна!'
+      },
+      {
+        rows: [
+          { text: 'Дохід за депозитом 10 → Дт Прибуток / Кт Депозит (10)', bad: true },
+          { text: 'Списання борошна 5 → Дт Прибуток (Витрати) / Кт Запаси (5)', bad: false },
+          { text: 'Закупівля борошна 12 → Дт Запаси / Кт Картка-жетон (12)', bad: false }
+        ],
+        okMsg: 'Сторно! Капіталізація відсотків збільшує Депозит (Дт) і Прибуток (Кт)!',
+        errMsg: 'Тут усе вірно. Перевір проводку нарахування доходу за депозитом!'
+      },
+      {
+        rows: [
+          { text: 'Номінальна ставка 20%, інфляція 20% → Реальна дохідність 0%', bad: false },
+          { text: 'Номінальна ставка 12%, інфляція 15% → Реальна дохідність +3%', bad: true },
+          { text: 'Ціна 10 з. + 20% інфляції → 12 з.', bad: false }
+        ],
+        okMsg: 'Точно! 12% − 15% = −3% реальної дохідності, а не +3%!',
+        errMsg: 'Цей показник вірний. Перевір знак реальної дохідності!'
+      },
+      {
+        rows: [
+          { text: 'Закупівля борошна 12 → Дт Прибуток (Витрати) / Кт Картка-жетон (12)', bad: true },
+          { text: 'Виручка 15 → Дт Картка-жетон / Кт Прибуток (15)', bad: false },
+          { text: 'Дохід за депозитом 10 → Дт Депозит / Кт Прибуток (10)', bad: false }
+        ],
+        okMsg: 'Блискучий аудит! Куплене борошно стає активом (Дт Запаси), а витратою воно стане при списанні у випічку!',
+        errMsg: 'Ця проводка коректна. Перевір облік закупівлі запасів!'
+      },
+      {
+        rows: [
+          { text: 'Виручка 15 → Дт Картка-жетон (15) / Кт Прибуток (10)', bad: true },
+          { text: 'Списання борошна 5 → Дт Прибуток (Витрати) / Кт Запаси (5)', bad: false },
+          { text: 'Дохід за депозитом 10 → Дт Депозит / Кт Прибуток (10)', bad: false }
+        ],
+        okMsg: 'Сторно! Порушено рівність Дт = Кт (15 ≠ 10): виручка проводиться на повну суму 15!',
+        errMsg: 'Цей запис збалансований. Шукай порушення рівності Дт = Кт!'
+      }
+    ]
   };
 
   // UI Sync
@@ -1566,6 +2251,10 @@
   };
 
   // Init
+  renderJuniorQuests();
+  renderProQuests();
+  renderAuditor('junior');
+  renderAuditor('pro');
   renderInfSvg();
   renderProCaseTabs();
   renderWorkbook();

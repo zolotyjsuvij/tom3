@@ -672,6 +672,129 @@
     padding: 16px 18px 20px;
   }
 
+
+  /* Anti-guess Detective & Auditor Mode (v5.4) */
+  .det-score-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--accent-soft);
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    padding: 9px 13px;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--accent);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .quest-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .quest-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--gold-light);
+    color: var(--gold-dark);
+  }
+  body.mode-pro .quest-badge {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .coin-pill {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #F4E9CE;
+    color: var(--muted);
+  }
+  .coin-pill.gold { background: #FFF2C2; color: #7D5308; border: 1px solid #D9A73E; }
+  .coin-pill.silver { background: #EDF1F4; color: #3D4E5C; border: 1px solid #A8BAC9; }
+  .opt-btn:disabled { cursor: default; opacity: 0.78; }
+  .opt-btn.correct:disabled { opacity: 1; }
+  .quest-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 9px;
+    align-items: center;
+  }
+  .retry-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--gold-dark);
+    background: #FFF6DC;
+    color: #5D3C08;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .retry-btn:hover { background: #F5E3B3; }
+  .dict-chip {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px dashed var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .auditor-card {
+    background: linear-gradient(180deg, #FFFDF7 0%, #FAF2DF 100%);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 16px;
+  }
+  body.mode-pro .auditor-card {
+    background: linear-gradient(180deg, #FFFFFF 0%, #EDF3F8 100%);
+    border-color: #8FB1CC;
+  }
+  .auditor-row-btn {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border-radius: 9px;
+    border: 1.5px solid #D8C59C;
+    background: #FFFDF7;
+    font-size: 0.86rem;
+    color: var(--ink);
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .auditor-row-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .auditor-row-btn.selected { border-color: var(--gold-dark); background: #FFF5D6; box-shadow: 0 0 0 2px rgba(201,154,75,0.28); }
+  .auditor-row-btn.caught { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); font-weight: 700; }
+  .auditor-row-btn:disabled { cursor: default; }
+  .auditor-tag {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #F1E5C8;
+    color: #5C4418;
+    white-space: nowrap;
+  }
+  body.mode-pro .auditor-tag { background: #DFECF5; color: var(--accent); }
+
 </style>
 </head>
 <body>
@@ -903,69 +1026,50 @@
     <!-- TAB 3: DETECTIVE -->
     <section class="tab-panel" id="tab3">
       <div class="card only-junior">
-        <h3>🔍 Справа № 3 · Детектив деталей (8–10 років)</h3>
-        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--muted);">Обери правильну відповідь А, Б або В — і перевір, як уважно ти дослідив циліндри Дубового Банку.</p>
-
-        <div class="quiz-card">
-          <div><strong>Завдання 1.</strong> Борсук Борис поклав 50 золотих на депозит під 20% річних. Скільки золотих відсотків нарахує банк за перший рік?</div>
-          <div class="quiz-opts">
-            <button class="opt-btn" onclick="checkJuniorQuiz(1, this, false)">А) 5 золотих</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(1, this, true)">Б) 10 золотих</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(1, this, false)">В) 20 золотих</button>
+        <div class="det-score-bar">
+          <span>🔍 Справа № 3 · Детектив деталей (8–10 років)</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="scoreJunior">Зараховано: 0 / 3</span>
+            <button class="btn btn-outline btn-sm" onclick="resetDetective('junior')">🔄 Нова гра</button>
           </div>
-          <div class="feedback" id="jqFb1"></div>
         </div>
-
-        <div class="quiz-card">
-          <div><strong>Завдання 2.</strong> Скільки золотих було б у циліндрі через 2 роки при <em>простому</em> відсотку (коли щороку додається лише 10 золотих від початкових 50)?</div>
-          <div class="quiz-opts">
-            <button class="opt-btn" onclick="checkJuniorQuiz(2, this, false)">А) 60 золотих</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(2, this, true)">Б) 70 золотих</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(2, this, false)">В) 72 золотих</button>
+        <div id="juniorQuestsContainer"></div>
+        <div class="auditor-card">
+          <div class="quest-head-row">
+            <span class="quest-badge">🕵️ Режим Ревізора · 1 хв гри</span>
+            <button class="btn btn-outline btn-sm" onclick="nextAuditorCase('junior')">🔄 Інший кейс</button>
           </div>
-          <div class="feedback" id="jqFb2"></div>
-        </div>
-
-        <div class="quiz-card">
-          <div><strong>Завдання 3.</strong> Чому в другому циліндрі (складний відсоток) за 2-й рік додалося 12 золотих, а не 10?</div>
-          <div class="quiz-opts">
-            <button class="opt-btn" onclick="checkJuniorQuiz(3, this, false)">А) Дубовий Банк подарував випадковий бонус</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(3, this, true)">Б) Бо 20% нарахували вже від 60 золотих</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(3, this, false)">В) Бо Лис Патрикій додав ще 2 золотих</button>
+          <h4 style="margin:4px 0 6px;color:var(--accent);">Злови помилку в розрахунках депозиту!</h4>
+          <p style="font-size:0.86rem;margin:0 0 10px;">Серед 3 записів про циліндри й депозит захована <strong>1 помилка</strong>. Обери її та зроби сторно:</p>
+          <div id="auditorJuniorRows"></div>
+          <div class="quest-actions">
+            <button class="btn btn-primary btn-sm" onclick="checkAuditorCase('junior')">🔍 Зробити сторно</button>
           </div>
-          <div class="feedback" id="jqFb3"></div>
+          <div class="feedback" id="auditorJuniorFb"></div>
         </div>
       </div>
 
       <div class="card only-pro">
-        <h3>🔍 Справа № 3 · Розрахунковий практикум (11–15+ років)</h3>
-        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--muted);">Введи точне число у кожній справі та натисни «Перевірити».</p>
-
-        <div class="quiz-card">
-          <div><strong>Справа 1.</strong> Кіт-капітан Степан розмістив у Дубовому Банку 100 золотих під 10% річних на 2 роки зі щорічною капіталізацією. Яка сума (у золотих) буде на його депозиті через 2 роки?</div>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-            <input type="number" id="pqIn1" placeholder="Відповідь...">
-            <button class="btn btn-primary btn-sm" onclick="checkProQuiz(1, 121)">Перевірити</button>
+        <div class="det-score-bar">
+          <span>🎓 Справа № 3 · Розрахунковий практикум (11–15+ років)</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="scorePro">Розв’язано: 0 / 3</span>
+            <button class="btn btn-outline btn-sm" onclick="resetDetective('pro')">🔄 Нові справи</button>
           </div>
-          <div class="feedback" id="pqFb1"></div>
         </div>
-
-        <div class="quiz-card">
-          <div><strong>Справа 2.</strong> За «Правилом 72» обчисли, приблизно за скільки років подвоїться депозит під 12% річних із капіталізацією?</div>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-            <input type="number" id="pqIn2" placeholder="Кількість років...">
-            <button class="btn btn-primary btn-sm" onclick="checkProQuiz(2, 6)">Перевірити</button>
+        <div id="proQuestsContainer"></div>
+        <div class="auditor-card">
+          <div class="quest-head-row">
+            <span class="quest-badge">🕵️ Режим Ревізора · Аудит</span>
+            <button class="btn btn-outline btn-sm" onclick="nextAuditorCase('pro')">🔄 Інший реєстр</button>
           </div>
-          <div class="feedback" id="pqFb2"></div>
-        </div>
-
-        <div class="quiz-card">
-          <div><strong>Справа 3.</strong> На скільки золотих більше принесла капіталізація (72 золотих) порівняно з простим відсотком (70 золотих) за депозитом пекарні?</div>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-            <input type="number" id="pqIn3" placeholder="Різниця в золотих...">
-            <button class="btn btn-primary btn-sm" onclick="checkProQuiz(3, 2)">Перевірити</button>
+          <h4 style="margin:4px 0 6px;color:var(--accent);">Знайди хибну проводку щодо депозиту й капіталізації!</h4>
+          <p style="font-size:0.86rem;margin:0 0 10px;">Серед 3 записів Реєстру є <strong>1 помилка</strong>. Обери її та натисни «Зробити сторно»:</p>
+          <div id="auditorProRows"></div>
+          <div class="quest-actions">
+            <button class="btn btn-primary btn-sm" onclick="checkAuditorCase('pro')">🔍 Зробити сторно</button>
           </div>
-          <div class="feedback" id="pqFb3"></div>
+          <div class="feedback" id="auditorProFb"></div>
         </div>
       </div>
     </section>
@@ -1704,42 +1808,625 @@
     `;
   };
 
-  // Detective Quizzes
-  window.checkJuniorQuiz = function(num, btn, isCorrect) {
-    const parent = btn.parentElement;
-    Array.from(parent.children).forEach(b => b.classList.remove('correct', 'wrong'));
-    const fb = document.getElementById('jqFb' + num);
-    if (isCorrect) {
-      btn.classList.add('correct');
-      fb.className = 'feedback ok';
-      const msgs = {
-        1: '✓ Точно! 20% від 50 золотих — це 10 золотих.',
-        2: '✓ Вірно! При простому відсотку: 50 + 10 + 10 = 70 золотих.',
-        3: '✓ Молодець! Це і є капіталізація: 20% за другий рік нарахували вже на 60 золотих (12 золотих).'
-      };
-      fb.textContent = msgs[num];
-    } else {
-      btn.classList.add('wrong');
-      fb.className = 'feedback err';
-      fb.textContent = 'Спробуй ще раз! Підказка є на циліндрах у першій вкладці.';
+
+  // ==================== TAB 3: DETECTIVE ENGINE (PROCEDURAL + NO-REPEAT + AUDITOR MODE) ====================
+  let solvedJunior = { 1: false, 2: false, 3: false };
+  let solvedPro = { 1: false, 2: false, 3: false };
+  let juniorTaskState = {};
+  let proTaskState = {};
+  let usedJuniorSigs = { 1: new Set(), 2: new Set(), 3: new Set() };
+  let usedProSigs = { 1: new Set(), 2: new Set(), 3: new Set() };
+  let auditorState = {
+    junior: { idx: 0, order: [], selected: null, solved: false },
+    pro: { idx: 0, order: [], selected: null, solved: false }
+  };
+
+  function randInt(min, max, step = 1) {
+    const count = Math.floor((max - min) / step) + 1;
+    return min + Math.floor(Math.random() * count) * step;
+  }
+
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function pickUniqueFromPool(pool, usedSet, getKey) {
+    let available = pool.filter(item => !usedSet.has(getKey(item)));
+    if (available.length === 0) { usedSet.clear(); available = pool.slice(); }
+    const chosen = available[Math.floor(Math.random() * available.length)];
+    usedSet.add(getKey(chosen));
+    return chosen;
+  }
+
+  window.openSlovnykTerm = function(termQuery) {
+    const fab = document.querySelector('.zs-slovnyk-fab');
+    if (fab) {
+      fab.click();
+      setTimeout(() => {
+        const inp = document.querySelector('.zs-slovnyk-search');
+        if (inp) {
+          inp.value = termQuery;
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }, 60);
     }
   };
 
-  window.checkProQuiz = function(num, expected) {
-    const val = Number(document.getElementById('pqIn' + num).value);
-    const fb = document.getElementById('pqFb' + num);
-    if (val === expected) {
-      fb.className = 'feedback ok';
-      const msgs = {
-        1: '✓ Вірно! 100 → 110 (рік 1) → 121 золотий (рік 2).',
-        2: '✓ Точно! 72 / 12 = 6 років до подвоєння капіталу.',
-        3: '✓ Бездоганно! 72 − 70 = 2 золотих чистого ефекту «снігової кулі».'
-      };
-      fb.textContent = msgs[num];
-    } else {
-      fb.className = 'feedback err';
-      fb.textContent = 'Не зовсім. Перевір розрахунок у Режимі Зошита або блоці Правила 72!';
+  function renderJuniorQuests() {
+    const container = document.getElementById('juniorQuestsContainer');
+    if (!container) return;
+    let htmlStr = '';
+    for (let i = 1; i <= 3; i++) {
+      if (!juniorTaskState[i]) {
+        juniorTaskState[i] = { data: genJuniorTask(i), retries: 0, locked: false, status: null, chosenIdx: null };
+      }
+      const st = juniorTaskState[i];
+      const d = st.data;
+      const coin = solvedJunior[i];
+      const coinBadge = coin === 'gold'
+        ? '<span class="coin-pill gold">🪙 Золота монета (з 1-ї спроби!)</span>'
+        : (coin === 'silver'
+          ? '<span class="coin-pill silver">🥈 Срібна монета (зараховано!)</span>'
+          : '<span class="coin-pill">Очікує розв’язання</span>');
+
+      const btnsHtml = d.options.map((opt, idx) => {
+        let cls = 'opt-btn';
+        if (st.locked && st.chosenIdx === idx) cls += opt.ok ? ' correct' : ' wrong';
+        const letters = ['А', 'Б', 'В'];
+        return `<button class="${cls}" ${st.locked ? 'disabled' : ''} onclick="answerJuniorQuest(${i}, ${idx})">${letters[idx]}) ${opt.text}</button>`;
+      }).join('');
+
+      let fbHtml = '';
+      if (st.status === 'ok') {
+        fbHtml = `<div class="feedback ok">✅ ${d.okMsg}</div>`;
+      } else if (st.status === 'err') {
+        const retryLabel = d.isLogic ? '🔄 Інше запитання' : '🔄 Нові числа';
+        fbHtml = `<div class="feedback err">🐦 ${d.errMsg}</div>
+          <div class="quest-actions">
+            <button class="retry-btn" onclick="retryJuniorQuest(${i})">${retryLabel}</button>
+            <button class="dict-chip" onclick="openSlovnykTerm('${d.dictTerm}')">📖 Що таке «${d.dictTerm}»?</button>
+          </div>`;
+      }
+
+      htmlStr += `<div class="quiz-card">
+        <div class="quest-head-row">
+          <span class="quest-badge">${d.badge}</span>
+          ${coinBadge}
+        </div>
+        <div><strong>${d.title}</strong></div>
+        <div style="margin:6px 0 8px;font-size:0.9rem;">${d.text}</div>
+        <div class="quiz-opts">${btnsHtml}</div>
+        ${fbHtml}
+      </div>`;
     }
+    container.innerHTML = htmlStr;
+    const vals = Object.values(solvedJunior);
+    const g = vals.filter(v => v === 'gold').length;
+    const s = vals.filter(v => v === 'silver').length;
+    const tot = g + s;
+    document.getElementById('scoreJunior').textContent = `Зараховано: ${tot} / 3` + (tot ? ` (🪙 ${g}${s ? ' · 🥈 ' + s : ''})` : '');
+  }
+
+  window.answerJuniorQuest = function(qNum, idx) {
+    const st = juniorTaskState[qNum];
+    if (!st || st.locked) return;
+    st.locked = true;
+    st.chosenIdx = idx;
+    if (st.data.options[idx].ok) {
+      st.status = 'ok';
+      solvedJunior[qNum] = st.retries === 0 ? 'gold' : 'silver';
+    } else {
+      st.status = 'err';
+    }
+    renderJuniorQuests();
+  };
+
+  window.retryJuniorQuest = function(qNum) {
+    const st = juniorTaskState[qNum];
+    juniorTaskState[qNum] = {
+      data: genJuniorTask(qNum),
+      retries: (st ? st.retries : 0) + 1,
+      locked: false, status: null, chosenIdx: null
+    };
+    renderJuniorQuests();
+  };
+
+  function renderProQuests() {
+    const container = document.getElementById('proQuestsContainer');
+    if (!container) return;
+    let htmlStr = '';
+    for (let i = 1; i <= 3; i++) {
+      if (!proTaskState[i]) {
+        proTaskState[i] = { data: genProTask(i), retries: 0, status: null, showHint: false, lastVal: '' };
+      }
+      const st = proTaskState[i];
+      const d = st.data;
+      const coin = solvedPro[i];
+      const coinBadge = coin === 'gold'
+        ? '<span class="coin-pill gold">🪙 Золото (з 1-ї спроби!)</span>'
+        : (coin === 'silver'
+          ? '<span class="coin-pill silver">🥈 Срібло (розв’язано!)</span>'
+          : '<span class="coin-pill">Відкрита справа</span>');
+
+      let fbHtml = '';
+      if (st.status === 'ok') {
+        fbHtml = `<div class="feedback ok">✅ ${d.okMsg}</div>`;
+      } else if (st.status === 'err') {
+        fbHtml = `<div class="feedback err">🐦 Поки не збігається (введено: ${st.lastVal}). Перевір формулу або візьми нові числа!</div>
+          <div class="quest-actions">
+            <button class="retry-btn" onclick="retryProQuest(${i})">🔄 Нові числа</button>
+            <button class="dict-chip" onclick="openSlovnykTerm('${d.dictTerm}')">📖 Що таке «${d.dictTerm}»?</button>
+          </div>`;
+      }
+
+      htmlStr += `<div class="quiz-card">
+        <div class="quest-head-row">
+          <span class="quest-badge">${d.badge}</span>
+          ${coinBadge}
+        </div>
+        <div><strong>${d.title}</strong></div>
+        <div style="margin:6px 0 8px;font-size:0.9rem;">${d.text}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input type="number" step="any" id="pqIn${i}" value="${st.status === 'ok' ? d.expected : st.lastVal}" placeholder="Твоя відповідь..." ${st.status === 'ok' ? 'disabled' : ''}>
+          <button class="btn btn-primary btn-sm" onclick="checkProQuest(${i})" ${st.status === 'ok' ? 'disabled' : ''}>Перевірити</button>
+          <button class="btn btn-outline btn-sm" onclick="toggleProHint(${i})">💡 Підказка</button>
+        </div>
+        ${st.showHint ? `<div class="hint-box" style="margin-top:8px;">${d.hint}</div>` : ''}
+        ${fbHtml}
+      </div>`;
+    }
+    container.innerHTML = htmlStr;
+    const vals = Object.values(solvedPro);
+    const g = vals.filter(v => v === 'gold').length;
+    const s = vals.filter(v => v === 'silver').length;
+    const tot = g + s;
+    document.getElementById('scorePro').textContent = `Розв’язано: ${tot} / 3` + (tot ? ` (🪙 ${g}${s ? ' · 🥈 ' + s : ''})` : '');
+  }
+
+  window.toggleProHint = function(qNum) {
+    if (!proTaskState[qNum]) return;
+    proTaskState[qNum].showHint = !proTaskState[qNum].showHint;
+    renderProQuests();
+  };
+
+  window.checkProQuest = function(qNum) {
+    const st = proTaskState[qNum];
+    if (!st || st.status === 'ok') return;
+    const inp = document.getElementById('pqIn' + qNum);
+    const val = Number(inp ? inp.value : NaN);
+    if (isNaN(val) || (inp && inp.value.trim() === '')) return;
+    st.lastVal = inp.value.trim();
+    if (Math.abs(val - st.data.expected) < 0.01) {
+      st.status = 'ok';
+      solvedPro[qNum] = st.retries === 0 ? 'gold' : 'silver';
+    } else {
+      st.status = 'err';
+      st.retries += 1;
+    }
+    renderProQuests();
+  };
+
+  window.retryProQuest = function(qNum) {
+    const st = proTaskState[qNum];
+    proTaskState[qNum] = {
+      data: genProTask(qNum),
+      retries: (st ? st.retries : 0) + 1,
+      status: null, showHint: false, lastVal: ''
+    };
+    renderProQuests();
+  };
+
+  function ensureAuditorOrder(level) {
+    const st = auditorState[level];
+    const len = AUDITOR_CASES[level].length;
+    if (!st.order || st.order.length !== len) {
+      st.order = shuffleArr(Array.from({ length: len }, (_, i) => i));
+      st.idx = 0;
+    }
+  }
+
+  function renderAuditor(level) {
+    ensureAuditorOrder(level);
+    const st = auditorState[level];
+    const list = AUDITOR_CASES[level];
+    const cur = list[st.order[st.idx % list.length]];
+    const rowsEl = document.getElementById(level === 'junior' ? 'auditorJuniorRows' : 'auditorProRows');
+    const fbEl = document.getElementById(level === 'junior' ? 'auditorJuniorFb' : 'auditorProFb');
+    if (!rowsEl) return;
+
+    rowsEl.innerHTML = cur.rows.map((r, idx) => {
+      let cls = 'auditor-row-btn';
+      if (st.solved && r.bad) cls += ' caught';
+      else if (st.selected === idx) cls += ' selected';
+      const neutralTag = st.solved && r.bad ? '✓ Сторно' : `Рядок ${idx + 1}`;
+      return `<button type="button" class="${cls}" ${st.solved ? 'disabled' : ''} onclick="selectAuditorRow('${level}', ${idx})">
+        <span>${idx + 1}. ${r.text}</span>
+        <span class="auditor-tag">${neutralTag}</span>
+      </button>`;
+    }).join('');
+
+    if (!st.solved && fbEl && !fbEl.dataset.keep) {
+      fbEl.className = 'feedback';
+      fbEl.textContent = '';
+    }
+  }
+
+  window.selectAuditorRow = function(level, idx) {
+    const st = auditorState[level];
+    if (st.solved) return;
+    st.selected = idx;
+    const fbEl = document.getElementById(level === 'junior' ? 'auditorJuniorFb' : 'auditorProFb');
+    if (fbEl) { fbEl.dataset.keep = ''; fbEl.className = 'feedback'; fbEl.textContent = ''; }
+    renderAuditor(level);
+  };
+
+  window.checkAuditorCase = function(level) {
+    ensureAuditorOrder(level);
+    const st = auditorState[level];
+    const list = AUDITOR_CASES[level];
+    const cur = list[st.order[st.idx % list.length]];
+    const fbEl = document.getElementById(level === 'junior' ? 'auditorJuniorFb' : 'auditorProFb');
+    if (st.selected === null) {
+      fbEl.dataset.keep = '1';
+      fbEl.className = 'feedback err';
+      fbEl.textContent = 'Спочатку натисни на підозрілий рядок вище!';
+      return;
+    }
+    if (cur.rows[st.selected].bad) {
+      st.solved = true;
+      fbEl.dataset.keep = '1';
+      fbEl.className = 'feedback ok';
+      fbEl.textContent = '✅ ' + cur.okMsg;
+    } else {
+      fbEl.dataset.keep = '1';
+      fbEl.className = 'feedback err';
+      fbEl.textContent = '🐦 ' + cur.errMsg;
+    }
+    renderAuditor(level);
+  };
+
+  window.nextAuditorCase = function(level) {
+    ensureAuditorOrder(level);
+    const st = auditorState[level];
+    st.idx += 1;
+    if (st.idx >= AUDITOR_CASES[level].length) {
+      st.order = shuffleArr(Array.from({ length: AUDITOR_CASES[level].length }, (_, i) => i));
+      st.idx = 0;
+    }
+    st.selected = null;
+    st.solved = false;
+    const fbEl = document.getElementById(level === 'junior' ? 'auditorJuniorFb' : 'auditorProFb');
+    if (fbEl) { fbEl.dataset.keep = ''; fbEl.className = 'feedback'; fbEl.textContent = ''; }
+    renderAuditor(level);
+  };
+
+  window.resetDetective = function(level) {
+    if (level === 'junior') {
+      solvedJunior = { 1: false, 2: false, 3: false };
+      juniorTaskState = {};
+      renderJuniorQuests();
+      nextAuditorCase('junior');
+    } else {
+      solvedPro = { 1: false, 2: false, 3: false };
+      proTaskState = {};
+      renderProQuests();
+      nextAuditorCase('pro');
+    }
+  };
+
+  const JUNIOR_LOGIC_Q3 = [
+    {
+      id: 'cap_why',
+      title: 'Чому в складному відсотку 2-й рік приносить більше?',
+      text: 'У другому циліндрі за 1-й рік додалося 10 золотих, а за 2-й рік — аж 12. Чому так сталося?',
+      okMsg: 'Молодець! Це і є капіталізація: 20% за другий рік нарахували вже на 60 золотих (50 + 10)!',
+      errMsg: 'Хе-хе, це не випадковий бонус! Подумай, від якої суми рахують 20% на 2-й рік, і спробуй інше запитання!',
+      dictTerm: 'Ефективна відсоткова ставка',
+      options: [
+        { text: 'Бо 20% нарахували вже від збільшеної суми (60 золотих)', ok: true },
+        { text: 'Дубовий Банк подарував випадковий бонус', ok: false },
+        { text: 'Бо Лис Патрикій додав 2 золоті', ok: false }
+      ]
+    },
+    {
+      id: 'simple_vs_comp',
+      title: 'Чим простий відсоток відрізняється від складного?',
+      text: 'Якщо щороку відсотки рахуються ТІЛЬКИ від початкового вкладу 50 золотих, як називається такий відсоток?',
+      okMsg: 'Точно! При простому відсотку щороку додається однакова сума від стартового вкладу.',
+      errMsg: 'Хе-хе, придивись до циліндрів на першій вкладці! Спробуй інше запитання!',
+      dictTerm: 'Банківський рахунок',
+      options: [
+        { text: 'Простий відсоток', ok: true },
+        { text: 'Складний відсоток (капіталізація)', ok: false },
+        { text: 'Касовий розрив', ok: false }
+      ]
+    },
+    {
+      id: 'card_token',
+      title: 'Де зберігаються гроші з картки-жетона?',
+      text: 'Борсук отримав латунну картку-жетон Дубового Банку. Чи лежать золоті монети всередині самої картки?',
+      okMsg: 'Правильно! Картка — це ключ доступу, а гроші обліковуються на банківському рахунку в Реєстрі!',
+      errMsg: 'Хе-хе, всередині латунної картки монет немає! Спробуй інше запитання!',
+      dictTerm: 'Банківський рахунок',
+      options: [
+        { text: 'Ні, картка — це ключ до рахунку в Реєстрі Дубового Банку', ok: true },
+        { text: 'Так, монети сховані всередині картки', ok: false },
+        { text: 'Ні, вони лежать у Лиса Патрикія', ok: false }
+      ]
+    },
+    {
+      id: 'year1_equal',
+      title: 'Порівняння після 1-го року',
+      text: 'Два однакових вклади по 50 золотих під 20%: один із простим %, другий зі складним %. Чи відрізняються суми після 1-го року?',
+      okMsg: 'Саме так! Після 1-го року обидва дають по 60 золотих, а «снігова куля» починає обганяти з 2-го року!',
+      errMsg: 'Хе-хе, у 1-й рік база ще однакова (50)! Спробуй інше запитання!',
+      dictTerm: 'Ефективна відсоткова ставка',
+      options: [
+        { text: 'Ні, після 1-го року в обох циліндрах однаково (по 60 золотих)', ok: true },
+        { text: 'Так, складний уже більший на 10 золотих', ok: false },
+        { text: 'Так, простий більший за складний', ok: false }
+      ]
+    },
+    {
+      id: 'rule72_idea',
+      title: 'Для чого потрібне Правило 72?',
+      text: 'Мудра Сова показала швидке «Правило 72». Що воно допомагає приблизно порахувати?',
+      okMsg: 'Браво! Поділивши 72 на ставку %, дізнаємося, приблизно за скільки років капітал подвоїться!',
+      errMsg: 'Хе-хе, Правило 72 — про подвоєння капіталу! Спробуй інше запитання!',
+      dictTerm: 'Ефективна відсоткова ставка',
+      options: [
+        { text: 'За скільки років вклад подвоїться при складному відсотку', ok: true },
+        { text: 'Скільки пирогів спече пекарня за тиждень', ok: false },
+        { text: 'Який податок треба сплатити громаді', ok: false }
+      ]
+    },
+    {
+      id: 'dep_is_asset',
+      title: 'На якій шальці лежить депозит?',
+      text: 'Борсук переказав 50 золотих із картки-жетона на депозит у Дубовому Банку. Депозит — це Актив чи Борг пекарні?',
+      okMsg: 'Точно! Депозит — це наші гроші, які працюють у банку, отже це Актив на лівій шальці!',
+      errMsg: 'Хе-хе, не плутай депозит із кредитом! Спробуй інше запитання!',
+      dictTerm: 'Активи',
+      options: [
+        { text: 'Актив (наше майно, яке приносить відсотки)', ok: true },
+        { text: 'Борг пекарні перед банком', ok: false },
+        { text: 'Витрата, яка зменшує прибуток', ok: false }
+      ]
+    }
+  ];
+
+  function genJuniorTask(qNum) {
+    const used = usedJuniorSigs[qNum];
+    if (qNum === 1) {
+      let P, r, sig;
+      const rates = [10, 20];
+      for (let t = 0; t < 40; t++) {
+        P = randInt(30, 150, 10);
+        r = rates[Math.floor(Math.random() * rates.length)];
+        sig = `${P}-${r}`;
+        if (!used.has(sig)) break;
+      }
+      used.add(sig);
+      const gain = Math.round(P * r / 100);
+      const opts = shuffleArr([
+        { text: `${gain} золотих`, ok: true },
+        { text: `${Math.max(2, Math.round(gain / 2))} золотих`, ok: false },
+        { text: `${gain + 10} золотих`, ok: false }
+      ]);
+      return {
+        sig, badge: 'Завдання 1 · Перший рік депозиту',
+        title: 'Скільки відсотків нарахує банк за 1-й рік?',
+        text: `Борсук Борис поклав <strong>${P} золотих</strong> на депозит під <strong>${r}% річних</strong>. Скільки золотих відсотків нарахує Дубовий Банк за перший рік?`,
+        okMsg: `Точно! ${r}% від ${P} золотих — це ${gain} золотих.`,
+        errMsg: `Хе-хе, порахуй ${r}% від ${P} ще раз на нових числах!`,
+        dictTerm: 'Банківський рахунок', options: opts
+      };
+    }
+    if (qNum === 2) {
+      let P, r, sig;
+      for (let t = 0; t < 40; t++) {
+        P = randInt(40, 120, 10);
+        r = [10, 20][Math.floor(Math.random() * 2)];
+        sig = `${P}-${r}`;
+        if (!used.has(sig)) break;
+      }
+      used.add(sig);
+      const yr1 = Math.round(P * r / 100);
+      const simple2 = P + yr1 * 2;
+      const comp2 = Math.round(P * Math.pow(1 + r / 100, 2));
+      const opts = shuffleArr([
+        { text: `${simple2} золотих`, ok: true },
+        { text: `${P + yr1} золотих`, ok: false },
+        { text: `${comp2 === simple2 ? simple2 + 5 : comp2} золотих`, ok: false }
+      ]);
+      return {
+        sig, badge: 'Завдання 2 · Простий відсоток за 2 роки',
+        title: 'Скільки буде в циліндрі при простому відсотку?',
+        text: `На старті <strong>${P} золотих</strong> під <strong>${r}% річних</strong> (простий відсоток — щороку додається по ${yr1} золотих). Скільки золотих буде в циліндрі через 2 роки?`,
+        okMsg: `Вірно! ${P} + ${yr1} + ${yr1} = ${simple2} золотих.`,
+        errMsg: 'Хе-хе, при простому відсотку додаємо ту саму суму двічі! Спробуй нові числа!',
+        dictTerm: 'Банківський рахунок', options: opts
+      };
+    }
+    const v = pickUniqueFromPool(JUNIOR_LOGIC_Q3, used, x => x.id);
+    return {
+      sig: v.id, badge: 'Завдання 3 · Секрет «Снігової кулі»',
+      title: v.title, text: v.text, okMsg: v.okMsg, errMsg: v.errMsg,
+      dictTerm: v.dictTerm, options: shuffleArr(v.options), isLogic: true
+    };
+  }
+
+  function genProTask(qNum) {
+    const used = usedProSigs[qNum];
+    if (qNum === 1) {
+      const presets = [
+        { P: 100, r: 10 }, { P: 200, r: 10 }, { P: 50, r: 20 },
+        { P: 100, r: 20 }, { P: 150, r: 20 }, { P: 300, r: 10 }, { P: 250, r: 20 }
+      ];
+      const p = pickUniqueFromPool(presets, used, x => `${x.P}-${x.r}`);
+      const y1 = p.P + p.P * p.r / 100;
+      const y2 = y1 + y1 * p.r / 100;
+      return {
+        sig: `${p.P}-${p.r}`, expected: y2,
+        badge: 'Справа 1 · Складний відсоток за 2 роки',
+        title: 'Обчисли підсумкову суму депозиту з капіталізацією',
+        text: `Кіт-капітан Степан розмістив у Дубовому Банку <strong>${p.P} золотих</strong> під <strong>${p.r}% річних</strong> на 2 роки зі щорічною капіталізацією. Яка сума (у золотих) буде на депозиті через 2 роки?`,
+        hint: `Рік 1: ${p.P} + ${p.r}% = ${y1}. Рік 2: нарахуй ${p.r}% уже від ${y1}!`,
+        okMsg: `Вірно! ${p.P} → ${y1} (рік 1) → ${y2} золотих (рік 2).`,
+        dictTerm: 'Ефективна відсоткова ставка'
+      };
+    }
+    if (qNum === 2) {
+      const rates = [6, 8, 9, 12, 18, 24, 36];
+      const r = pickUniqueFromPool(rates, used, x => String(x));
+      const yrs = 72 / r;
+      return {
+        sig: String(r), expected: yrs,
+        badge: 'Справа 2 · Правило 72',
+        title: 'За скільки років подвоїться капітал?',
+        text: `За «Правилом 72» обчисли, приблизно за скільки років подвоїться депозит під <strong>${r}% річних</strong> із капіталізацією?`,
+        hint: `Поділи 72 на річну ставку (${r}).`,
+        okMsg: `Точно! 72 ÷ ${r} = ${yrs} років до подвоєння капіталу.`,
+        dictTerm: 'Ефективна відсоткова ставка'
+      };
+    }
+    const presets = [
+      { P: 50, r: 20 }, { P: 100, r: 10 }, { P: 100, r: 20 },
+      { P: 200, r: 10 }, { P: 250, r: 20 }, { P: 300, r: 10 }
+    ];
+    const p = pickUniqueFromPool(presets, used, x => `${x.P}-${x.r}`);
+    const simple = p.P + 2 * (p.P * p.r / 100);
+    const comp = p.P * Math.pow(1 + p.r / 100, 2);
+    const diff = Math.round(comp - simple);
+    return {
+      sig: `${p.P}-${p.r}`, expected: diff,
+      badge: 'Справа 3 · Бонус «Снігової кулі»',
+      title: 'Чистий виграш капіталізації за 2 роки',
+      text: `Вклад <strong>${p.P} золотих</strong> під <strong>${p.r}% річних</strong> на 2 роки. На скільки золотих більше принесла капіталізація (${comp} з.) порівняно з простим відсотком (${simple} з.)?`,
+      hint: `Знайди різницю: ${comp} − ${simple}.`,
+      okMsg: `Бездоганно! ${comp} − ${simple} = ${diff} золотих чистого ефекту «снігової кулі».`,
+      dictTerm: 'Ефективна відсоткова ставка'
+    };
+  }
+
+  const AUDITOR_CASES = {
+    junior: [
+      {
+        rows: [
+          { text: 'Вклад 50 з. під 20% (1-й рік): +10 з. → стало 60 з.', bad: false },
+          { text: 'Складний % (2-й рік від 60 з. під 20%): +10 з. → стало 70 з.', bad: true },
+          { text: 'Переказ 15 з. від Лиса на картку: Кошти +15, Дебіторка −15', bad: false }
+        ],
+        okMsg: 'Браво! При складному % за 2-й рік 20% рахуємо від 60 золотих (+12 → 72), а не +10!',
+        errMsg: 'Цей запис правильний. Перевір нарахування складного відсотка за 2-й рік!'
+      },
+      {
+        rows: [
+          { text: 'Переказ 50 з. з картки на депозит: Картка −50, Депозит +50', bad: false },
+          { text: 'Відкриття депозиту 50 з.: Прибуток −50 (бо гроші пішли з картки)', bad: true },
+          { text: 'Нарахування відсотків +10 з. на депозит: Депозит +10, Прибуток +10', bad: false }
+        ],
+        okMsg: 'Точно! Переказ на депозит — це обмін активів (Картка → Депозит), прибуток тут не зменшується!',
+        errMsg: 'Тут усе чесно. Шукай, де відкриття депозиту помилково назвали збитком!'
+      },
+      {
+        rows: [
+          { text: 'Простий % (50 з., 20%, 2 роки): 50 + 10 + 10 = 70 з.', bad: false },
+          { text: 'Складний % (50 з., 20%, 2 роки): 50 + 10 + 12 = 72 з.', bad: false },
+          { text: 'Правило 72 для 12% річних: подвоєння через 12 років', bad: true }
+        ],
+        okMsg: 'Сторно! За Правилом 72: 72 ÷ 12 = 6 років, а не 12!',
+        errMsg: 'Ці циліндри пораховані вірно. Перевір Правило 72!'
+      },
+      {
+        rows: [
+          { text: 'Ярмарок: Кошти +25, Запаси −10 | Прибуток +25', bad: true },
+          { text: 'Переказ дебіторки Лиса (+15): Кошти +15, Дебіторка −15', bad: false },
+          { text: 'Депозит 100 з. під 10% (2 роки, складний %): 100 → 110 → 121 з.', bad: false }
+        ],
+        okMsg: 'Викрито! Виручка 25 мінус борошно 10 = Прибуток +15, а не +25!',
+        errMsg: 'Цей рядок без помилок. Перевір чистий прибуток від ярмарку!'
+      },
+      {
+        rows: [
+          { text: 'Картка-жетон — це ключ до рахунку в Реєстрі Дубового Банку', bad: false },
+          { text: 'Капіталізація — це коли відсотки додаються до вкладу й теж заробляють %', bad: false },
+          { text: 'Після 1-го року складний % завжди більший за простий (при річному нарахуванні)', bad: true }
+        ],
+        okMsg: 'Точно! Після 1-го року обидва варіанти рівні, а перевага складного % починається з 2-го року!',
+        errMsg: 'Це правильне визначення. Шукай помилку про 1-й рік!'
+      },
+      {
+        rows: [
+          { text: 'Вклад 100 з. під 10% (1-й рік): +10 з. → 110 з.', bad: false },
+          { text: 'Вклад 100 з. під 10% (2-й рік, складний %): +11 з. → 121 з.', bad: false },
+          { text: 'Різниця між складним і простим % за 2 роки: 11 золотих', bad: true }
+        ],
+        okMsg: 'Сторно! Простий % дав би 120 з., а складний — 121 з. Різниця становить 1 золотий!',
+        errMsg: 'Цей крок вірний. Перевір різницю між 121 і 120!'
+      }
+    ],
+    pro: [
+      {
+        rows: [
+          { text: 'Переказ Лиса 15 → Дт Каса-Рахунок / Кт Дебіторка (15)', bad: false },
+          { text: 'Відкриття депозиту 50 → Дт Каса-Рахунок / Кт Депозит (50)', bad: true },
+          { text: 'Капіталізація 1-го року 10 → Дт Депозит / Кт Прибуток (10)', bad: false }
+        ],
+        okMsg: 'Сторно! При відкритті депозиту зростає Депозит (Дт Депозит), а Картка зменшується (Кт Каса-Рахунок)!',
+        errMsg: 'Ця проводка коректна. Перевір напрям Дт/Кт при переказі коштів на депозит!'
+      },
+      {
+        rows: [
+          { text: 'Капіталізація 2-го року (20% від 60) → Дт Депозит / Кт Прибуток (10)', bad: true },
+          { text: 'Переказ Лиса 15 → Дт Каса-Рахунок / Кт Дебіторка (15)', bad: false },
+          { text: 'Відкриття депозиту 50 → Дт Депозит / Кт Каса-Рахунок (50)', bad: false }
+        ],
+        okMsg: 'Блискучий аудит! 20% від 60 золотих = 12 золотих, а не 10!',
+        errMsg: 'Тут усе вірно. Перевір суму капіталізації за 2-й рік!'
+      },
+      {
+        rows: [
+          { text: 'Нарахування % на депозит 10 → Дт Прибуток / Кт Депозит (10)', bad: true },
+          { text: 'Відкриття депозиту 50 → Дт Депозит / Кт Каса-Рахунок (50)', bad: false },
+          { text: 'Ярмарок: Дт Каса 25 / Кт Запаси 10 + Кт Прибуток 15', bad: false }
+        ],
+        okMsg: 'Викрито! Відсотковий дохід збільшує Депозит по Дебету і Прибуток по Кредиту!',
+        errMsg: 'Цей запис правильний. Перевір напрям проводки нарахування відсотків!'
+      },
+      {
+        rows: [
+          { text: 'Ярмарок: Дт Каса 25 / Кт Запаси 10 + Кт Прибуток 25', bad: true },
+          { text: 'Переказ Лиса 15 → Дт Каса-Рахунок / Кт Дебіторка (15)', bad: false },
+          { text: 'Капіталізація 2-го року → Дт Депозит / Кт Прибуток (12)', bad: false }
+        ],
+        okMsg: 'Сторно! Порушено рівність Дт = Кт (25 ≠ 10 + 25)! Чистий прибуток має бути 15.',
+        errMsg: 'Ця проводка збалансована. Шукай порушення рівності Дт = Кт!'
+      },
+      {
+        rows: [
+          { text: 'Вклад 100 з., 10%, 2 роки (капіталізація) → 121 з.', bad: false },
+          { text: 'Правило 72 при 18% річних → ~4 роки до подвоєння', bad: false },
+          { text: 'Переказ Лиса 15 → Дт Каса-Рахунок / Кт Прибуток (15)', bad: true }
+        ],
+        okMsg: 'Точно! Погашення старої дебіторки не є новим прибутком — має бути Кт Дебіторка!',
+        errMsg: 'Тут усе вірно. Шукай помилку в проводці погашення дебіторки!'
+      },
+      {
+        rows: [
+          { text: 'Правило 72 при 8% річних → ~9 років до подвоєння', bad: false },
+          { text: 'Відкриття депозиту 50 → Дт Депозит / Кт Борг банку (50)', bad: true },
+          { text: 'Капіталізація 1-го року → Дт Депозит / Кт Прибуток (10)', bad: false }
+        ],
+        okMsg: 'Сторно! Депозит відкривається з власної картки (Кт Каса-Рахунок), а не як борг банку!',
+        errMsg: 'Цей запис без помилок. Перевір джерело відкриття депозиту!'
+      }
+    ]
   };
 
   // Mode & Tabs
@@ -1814,6 +2501,10 @@
   };
 
   // Init
+  renderJuniorQuests();
+  renderProQuests();
+  renderAuditor('junior');
+  renderAuditor('pro');
   renderCylinders();
   renderProCaseTabs();
   updateRule72();
