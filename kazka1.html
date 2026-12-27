@@ -1336,6 +1336,112 @@
   }
   body.mode-teens .auditor-tag { background: #DFECF5; color: var(--teen-accent); }
 
+
+  /* Child-Friendly UX: Collapsible Passport, Checkmarks & Guided Next-Step (v5.5) */
+  .passport-toggle {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(232, 201, 135, 0.7);
+    background: rgba(255, 253, 247, 0.14);
+    color: #FFFDF7;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.18s ease;
+  }
+  .passport-toggle:hover { background: rgba(201, 154, 75, 0.35); }
+  .tab-badge {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    vertical-align: middle;
+  }
+  .tab-badge.prog { background: #EAD9B0; color: #5C4418; }
+  .tab-badge.done { background: var(--ok); color: #fff; }
+  .op-btn.done-btn {
+    background: #F1FAF5;
+    border-color: #7DC19D;
+  }
+  .op-btn.done-btn .op-title { color: var(--ok); }
+  .op-btn.next-step-btn {
+    border: 2px solid var(--gold-dark);
+    background: #FFFBF0;
+    box-shadow: 0 3px 10px rgba(158, 107, 30, 0.16);
+  }
+  .op-check {
+    display: inline-block;
+    margin-right: 4px;
+    font-weight: 900;
+    color: var(--ok);
+  }
+  .next-step-card {
+    margin: 14px 0;
+    padding: 13px 15px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #FFF7DF 0%, #E7F6EC 100%);
+    border: 2px solid var(--ok);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .next-step-text {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--emerald-dark);
+    flex: 1 1 220px;
+  }
+  .next-step-btn-cta {
+    padding: 9px 15px;
+    border: none;
+    border-radius: 9px;
+    background: var(--ok);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    font-family: system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .next-step-btn-cta:hover { filter: brightness(1.08); }
+  .ep-nav-row {
+    margin-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .ep-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    border: 1.5px solid var(--emerald);
+    color: var(--emerald);
+    background: #fff;
+  }
+  .ep-nav-link.primary {
+    background: var(--emerald);
+    color: #fff;
+  }
+  body.mode-teens .ep-nav-link { border-color: var(--teen-accent); color: var(--teen-accent); }
+  body.mode-teens .ep-nav-link.primary { background: var(--teen-accent); color: #fff; }
+
 </style>
 </head>
 <body class="mode-kids">
@@ -1349,12 +1455,18 @@
       <button class="mode-btn active" id="modeKids" onclick="setMode('kids')">🌱 8–10 років · Зрозумілі шальки</button>
       <button class="mode-btn" id="modeTeens" onclick="setMode('teens')">🎓 11–15+ років · Практикум Дт/Кт</button>
     </div>
-    <div class="guild-bar" aria-label="Посвідчення Гільдії Аудиторів">
+    <div>
+      <button type="button" class="passport-toggle" id="passportToggleBtn" onclick="togglePassportDrawer()" aria-expanded="false">
+        <span>🪪 Паспорт Гільдії ·</span>
+        <span id="headerRankBadge">🏅 Новачок Гільдії</span>
+        <span id="passportArrow">▾</span>
+      </button>
+    </div>
+    <div class="guild-bar hidden" id="guildBarDrawer" aria-label="Посвідчення Гільдії Аудиторів">
       <label class="guild-code-wrap" for="auditorCodeInput">
         <span>🪪 Шифр аудитора:</span>
         <input type="text" id="auditorCodeInput" class="guild-code-input" maxlength="20" placeholder="Введи шифр..." oninput="onAuditorCodeChange(this.value)">
       </label>
-      <span class="guild-rank-pill" id="headerRankBadge">🏅 Новачок Гільдії</span>
       <button type="button" class="guild-safe-btn" onclick="openSafeModal()">🔐 Сейф-код</button>
     </div>
   </div>
@@ -1364,10 +1476,10 @@
   </div>
 
   <div class="tabs">
-    <button class="tab-btn active" data-tab="scales" onclick="openTab('scales', this)">⚖️ Терези Балансу</button>
-    <button class="tab-btn" data-tab="workbook" onclick="openTab('workbook', this)">✍️ Режим Зошита</button>
-    <button class="tab-btn" data-tab="detective" onclick="openTab('detective', this)">🔍 Детектив деталей</button>
-    <button class="tab-btn" data-tab="roadmap" onclick="openTab('roadmap', this)">📜 Наскрізний гросбух</button>
+    <button class="tab-btn active" data-tab="scales" onclick="openTab('scales', this)">⚖️ Терези <span class="tab-badge" id="tabBadgeScales"></span></button>
+    <button class="tab-btn" data-tab="detective" onclick="openTab('detective', this)">🔍 Детектив <span class="tab-badge" id="tabBadgeDetective"></span></button>
+    <button class="tab-btn" data-tab="roadmap" onclick="openTab('roadmap', this)">📜 Гросбух <span class="tab-badge" id="tabBadgeRoadmap"></span></button>
+    <button class="tab-btn" data-tab="workbook" onclick="openTab('workbook', this)">✍️ Зошит</button>
   </div>
 
   <!-- TAB 1: SCALES -->
@@ -1447,33 +1559,33 @@
       </div>
 
       <div class="ops-grid">
-        <button class="op-btn" onclick="applyOp('start')">
-          <span class="op-title">1. Стартовий внесок (+50)</span>
+        <button class="op-btn" id="btnOp_start" onclick="applyOp('start')">
+          <span class="op-title"><span class="op-check" id="chk_start"></span>1. Стартовий внесок (+50)</span>
           <span class="op-desc">Борсук поклав власні 50 золотих у касу пекарні.</span>
         </button>
 
-        <button class="op-btn" onclick="applyOp('flour')">
-          <span class="op-title">2. Борошно в борг у Потапа (+20)</span>
+        <button class="op-btn" id="btnOp_flour" onclick="applyOp('flour')">
+          <span class="op-title"><span class="op-check" id="chk_flour"></span>2. Борошно в борг у Потапа (+20)</span>
           <span class="op-desc">Запаси зросли на 20, і з’явився борг Ведмедю на 20.</span>
         </button>
 
-        <button class="op-btn" onclick="applyOp('oven')">
-          <span class="op-title">3. Купити піч за готівку (30)</span>
+        <button class="op-btn" id="btnOp_oven" onclick="applyOp('oven')">
+          <span class="op-title"><span class="op-check" id="chk_oven"></span>3. Купити піч за готівку (30)</span>
           <span class="op-desc">Каса −30, але піч +30. Обмін усередині лівої шальки!</span>
         </button>
 
-        <button class="op-btn" onclick="applyOp('bake')">
-          <span class="op-title">4. Продати пироги (+25; борошна −10)</span>
+        <button class="op-btn" id="btnOp_bake" onclick="applyOp('bake')">
+          <span class="op-title"><span class="op-check" id="chk_bake"></span>4. Продати пироги (+25; борошна −10)</span>
           <span class="op-desc">Виручка +25, витратили борошна 10 → чистий прибуток +15!</span>
         </button>
 
-        <button class="op-btn" onclick="applyOp('payDebt')">
-          <span class="op-title">5. Повернути борг Потапу (−10)</span>
+        <button class="op-btn" id="btnOp_payDebt" onclick="applyOp('payDebt')">
+          <span class="op-title"><span class="op-check" id="chk_payDebt"></span>5. Повернути борг Потапу (−10)</span>
           <span class="op-desc">Віддали 10 із каси — і борг зменшився на 10. Перевір, яке число відкриє першу шестерню!</span>
         </button>
 
-        <button class="op-btn crow-btn" onclick="applyOp('crow')">
-          <span class="op-title">6. 🐦 Пастка Ворони Дрібний Шрифт</span>
+        <button class="op-btn crow-btn" id="btnOp_crow" onclick="applyOp('crow')">
+          <span class="op-title">6. 🐦 Пастка Ворони (експеримент)</span>
           <span class="op-desc">Ворона дописала +12 у касу, не вказавши, звідки вони!</span>
         </button>
       </div>
@@ -1533,6 +1645,11 @@
 
         <div class="builder-hint" id="teenHintBox"></div>
       </div>
+    </div>
+
+    <div id="nextFromScales" class="next-step-card hidden">
+      <div class="next-step-text">🎉 Чудово! Залізні Терези зібрано (75 = 75) і Шестерню Епізоду 1 відкрито!</div>
+      <button type="button" class="next-step-btn-cta" onclick="goToTabTop('detective')">Далі: 🔍 Детектив деталей →</button>
     </div>
 
     <div class="section-title"><span>📖 Гросбух Єнота Семена</span></div>
@@ -1835,6 +1952,10 @@
         <div class="feedback" id="auditorTeensFb"></div>
       </div>
     </div>
+    <div id="nextFromDetective" class="next-step-card hidden">
+      <div class="next-step-text">🏆 Усі 3 задачі Детектива розкрито! Можеш перевірити свою Шестерню або перейти далі.</div>
+      <button type="button" class="next-step-btn-cta" onclick="goToTabTop('roadmap')">Перейти в 📜 Гросбух →</button>
+    </div>
   </div>
 
   <!-- TAB 4: ROADMAP -->
@@ -1948,6 +2069,10 @@
         </div>
       </div>
     </div>
+    <div class="ep-nav-row">
+      <a class="ep-nav-link" href="index.html">🗺️ На карту епізодів</a>
+      <a class="ep-nav-link primary" href="kazka2.html">➡️ Далі: Епізод 2</a>
+    </div>
   </div>
 
   <div class="footer-note">
@@ -2003,6 +2128,8 @@
 
   // TAB 1 STATE (STRICTLY 6 BASIC ACCOUNTS OF EPISODE 1)
   let state = { cash: 0, inv: 0, equip: 0, capital: 0, profit: 0, debt: 0, trap: 0 };
+  let kidsOpsDone = { start: false, flour: false, oven: false, bake: false, payDebt: false };
+  const KIDS_OPS_ORDER = ['start', 'flour', 'oven', 'bake', 'payDebt'];
   let historyStack = [];
   let ledger = [];
 
@@ -2178,6 +2305,96 @@
     saveProgress();
   }
 
+
+  function togglePassportDrawer() {
+    const drawer = document.getElementById('guildBarDrawer');
+    const arrow = document.getElementById('passportArrow');
+    const btn = document.getElementById('passportToggleBtn');
+    if (!drawer) return;
+    const isHidden = drawer.classList.toggle('hidden');
+    if (arrow) arrow.textContent = isHidden ? '▾' : '▴';
+    if (btn) btn.setAttribute('aria-expanded', String(!isHidden));
+  }
+
+  function goToTabTop(tabName) {
+    openTab(tabName);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateProgressUI() {
+    // 1. Update Kids Event Buttons (checkmarks + highlight next step)
+    let nextHighlighted = false;
+    let kidsStepsCount = 0;
+    KIDS_OPS_ORDER.forEach(op => {
+      const done = Boolean(kidsOpsDone[op]);
+      if (done) kidsStepsCount++;
+      const btn = document.getElementById('btnOp_' + op);
+      const chk = document.getElementById('chk_' + op);
+      if (btn) {
+        btn.classList.toggle('done-btn', done);
+        const isNext = !done && !nextHighlighted;
+        btn.classList.toggle('next-step-btn', isNext);
+        if (isNext) nextHighlighted = true;
+      }
+      if (chk) chk.textContent = done ? '✓ ' : '';
+    });
+
+    // 2. Scales Tab Badge & Next-Step Card
+    const leftTotal = state.cash + state.inv + state.equip + state.trap;
+    const rightTotal = state.capital + state.profit + state.debt;
+    const scalesDone = (leftTotal === 75 && rightTotal === 75 && state.trap === 0);
+    const teensDoneCount = teenCases.filter(c => isCaseDone(c)).length;
+    const activeStepsCount = mode === 'kids' ? kidsStepsCount : teensDoneCount;
+
+    const bScales = document.getElementById('tabBadgeScales');
+    if (bScales) {
+      if (scalesDone) {
+        bScales.className = 'tab-badge done';
+        bScales.textContent = '✓';
+      } else if (activeStepsCount > 0) {
+        bScales.className = 'tab-badge prog';
+        bScales.textContent = `${activeStepsCount}/5`;
+      } else {
+        bScales.className = 'tab-badge';
+        bScales.textContent = '';
+      }
+    }
+    const nextScales = document.getElementById('nextFromScales');
+    if (nextScales) nextScales.classList.toggle('hidden', !scalesDone);
+
+    // 3. Detective Tab Badge & Next-Step Card
+    const solvedMap = mode === 'kids' ? solvedKids : solvedTeens;
+    const detDoneCount = Object.values(solvedMap).filter(Boolean).length;
+    const bDet = document.getElementById('tabBadgeDetective');
+    if (bDet) {
+      if (detDoneCount >= 3) {
+        bDet.className = 'tab-badge done';
+        bDet.textContent = '✓';
+      } else if (detDoneCount > 0) {
+        bDet.className = 'tab-badge prog';
+        bDet.textContent = `${detDoneCount}/3`;
+      } else {
+        bDet.className = 'tab-badge';
+        bDet.textContent = '';
+      }
+    }
+    const nextDet = document.getElementById('nextFromDetective');
+    if (nextDet) nextDet.classList.toggle('hidden', detDoneCount < 3);
+
+    // 4. Roadmap Tab Badge
+    const bRoad = document.getElementById('tabBadgeRoadmap');
+    if (bRoad) {
+      const gear1On = Boolean(guildState.gearsMask & (1 << 0));
+      if (gear1On) {
+        bRoad.className = 'tab-badge done';
+        bRoad.textContent = '✓';
+      } else {
+        bRoad.className = 'tab-badge';
+        bRoad.textContent = '';
+      }
+    }
+  }
+
   function openTab(tabName, btnEl, skipSave) {
     activeTab = tabName;
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -2261,7 +2478,7 @@
       if (caseProgress[cur.id] < cur.steps.length) {
         caseProgress[cur.id] += 1;
       }
-      historyStack.push({ state: prev, ledgerLen: ledger.length, caseProgress: prevProg });
+      historyStack.push({ state: prev, ledgerLen: ledger.length, caseProgress: prevProg, kidsOpsDone: prevOps });
       ledger.push({
         title: step.ledgerTitle,
         kidsL: step.kidsL,
@@ -2311,17 +2528,20 @@
 
     const prev = cloneObj(state);
     const prevProg = cloneObj(caseProgress);
+    const prevOps = cloneObj(kidsOpsDone);
     let msg = '';
     let entry = null;
 
     if (type === 'start') {
       state.cash += 50;
       state.capital += 50;
+      kidsOpsDone.start = true;
       msg = '<strong>Стартовий внесок:</strong> Каса поповнилася на +50, і Власний капітал Борсука виріс на +50. Терези рівні!';
       entry = { title: 'Стартовий внесок', kidsL: 'Каса +50', kidsR: 'Капітал +50', dt: 'Каса', kt: 'Власний капітал', sum: 50 };
     } else if (type === 'flour') {
       state.inv += 20;
       state.debt += 20;
+      kidsOpsDone.flour = true;
       msg = '<strong>Закупівля в борг:</strong> Борошна стало більше на +20, але й борг Ведмедю Потапу виріс на +20. Баланс збережено!';
       entry = { title: 'Борошно в борг', kidsL: 'Запаси +20', kidsR: 'Борг Потапу +20', dt: 'Запаси', kt: 'Борг постачальнику', sum: 20 };
     } else if (type === 'oven') {
@@ -2332,6 +2552,7 @@
       }
       state.cash -= 30;
       state.equip += 30;
+      kidsOpsDone.oven = true;
       msg = '<strong>Купівля печі:</strong> Із каси пішло −30, але в пекарні з’явилася піч вартістю +30! Обмін усередині лівої шальки — підсумок балансу не змінився.';
       entry = { title: 'Купівля печі', kidsL: 'Піч +30, Каса −30', kidsR: 'Без змін (0)', dt: 'Обладнання', kt: 'Каса', sum: 30 };
     } else if (type === 'bake') {
@@ -2343,6 +2564,7 @@
       state.cash += 25;
       state.inv -= 10;
       state.profit += 15;
+      kidsOpsDone.bake = true;
       msg = '<strong>Продаж пирогів:</strong> У касу прийшло +25, борошна витратили −10 (ліва шалька разом +15). На правій шальці з’явився чистий прибуток +15!';
       entry = { title: 'Продаж пирогів', kidsL: 'Каса +25, Запаси −10', kidsR: 'Прибуток +15', dt: 'Каса (+25) / Витрати (+10)', kt: 'Дохід (+25) / Запаси (−10)', sum: '15 (чистий)' };
     } else if (type === 'payDebt') {
@@ -2353,6 +2575,7 @@
       }
       state.cash -= 10;
       state.debt -= 10;
+      kidsOpsDone.payDebt = true;
       msg = '<strong>Погашення боргу:</strong> Віддали 10 із каси — і борг Потапу зменшився на 10. Обидві шальки схудли однаково!';
       entry = { title: 'Погашення боргу', kidsL: 'Каса −10', kidsR: 'Борг Потапу −10', dt: 'Борг постачальнику', kt: 'Каса', sum: 10 };
     } else if (type === 'crow') {
@@ -2364,7 +2587,7 @@
       entry = { title: '🐦 Пастка Ворони (+12)', kidsL: 'Непідтверджені +12', kidsR: 'Джерело відсутнє!', dt: 'Каса (+12?)', kt: '❌ ПОМИЛКА', sum: 12, isTrap: true };
     }
 
-    historyStack.push({ state: prev, ledgerLen: ledger.length, caseProgress: prevProg });
+    historyStack.push({ state: prev, ledgerLen: ledger.length, caseProgress: prevProg, kidsOpsDone: prevOps });
     ledger.push(entry);
     document.getElementById('lastExplain').innerHTML = msg;
     render();
@@ -2393,6 +2616,7 @@
     state = last.state;
     ledger = ledger.slice(0, last.ledgerLen);
     if (last.caseProgress) caseProgress = last.caseProgress;
+    if (last.kidsOpsDone) kidsOpsDone = last.kidsOpsDone;
     document.getElementById('lastExplain').innerHTML = 'Повернулися на один крок назад. Перевір шальки терезів!';
     renderCaseBuilder();
     render();
@@ -2404,6 +2628,7 @@
     historyStack = [];
     ledger = [];
     caseProgress = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    kidsOpsDone = { start: false, flour: false, oven: false, bake: false, payDebt: false };
     activeCaseIdx = 0;
     document.getElementById('lastExplain').innerHTML =
       'Гросбух очищено! Проведи першу операцію Епізоду 1 та спостерігай за Залізними Терезами Балансу.';
@@ -2530,6 +2755,7 @@
     }
     saveProgress();
     checkAndCelebrateGear(leftTotal === 75 && rightTotal === 75 && state.trap === 0);
+    updateProgressUI();
   }
 
   // ==================== TAB 2: WORKBOOK MODE ====================
@@ -3146,6 +3372,7 @@
     let label = `Зараховано: ${total} / 3`;
     if (total > 0) label += ` (🪙 ${gold}${silver ? ' · 🥈 ' + silver : ''})`;
     document.getElementById('scoreKids').textContent = label;
+    updateProgressUI();
   }
 
   function answerKidsQuest(qNum, idx) {
@@ -3303,6 +3530,7 @@
     let label = `Розв’язано справ: ${total} / 3`;
     if (total > 0) label += ` (🪙 ${gold}${silver ? ' · 🥈 ' + silver : ''})`;
     document.getElementById('scoreTeens').textContent = label;
+    updateProgressUI();
   }
 
   function toggleTeenQuestHint(qNum) {
@@ -3582,6 +3810,7 @@
         ledger,
         activeCaseIdx,
         caseProgress,
+        kidsOpsDone,
         wbState,
         wbHistory: wbHistory.slice(-30),
         wbLedger,
@@ -3636,6 +3865,7 @@
           if (Array.isArray(data.ledger)) ledger = data.ledger;
           if (typeof data.activeCaseIdx === 'number' && data.activeCaseIdx >= 0 && data.activeCaseIdx < teenCases.length) activeCaseIdx = data.activeCaseIdx;
           if (data.caseProgress) caseProgress = Object.assign({ 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, data.caseProgress);
+          if (data.kidsOpsDone) kidsOpsDone = Object.assign({ start: false, flour: false, oven: false, bake: false, payDebt: false }, data.kidsOpsDone);
           if (data.wbState) wbState = Object.assign({ cash: 0, inv: 0, equip: 0, capital: 0, profit: 0, debt: 0 }, data.wbState);
           if (Array.isArray(data.wbHistory)) wbHistory = data.wbHistory;
           if (Array.isArray(data.wbLedger)) wbLedger = data.wbLedger;
@@ -3816,6 +4046,7 @@
       rmCode.textContent = GUILD_RANKS.map((r, idx) => (guildState.gearsMask & (1 << idx)) ? r.code : '🔒').join(' · ');
     }
 
+    updateProgressUI();
     ['safeCodeDisplay', 'modalSafeCodeDisplay', 'gearModalSafeCode'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.textContent = safeCode;

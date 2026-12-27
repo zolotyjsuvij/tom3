@@ -1,6 +1,7 @@
 /* ==========================================================================
-   Хроніки Золотого Сувою · Том 3 · Модуль наборів зошитів (datasets.js)
-   Підтримка всіх 6 робочих зошитів (А1–А3, Б1–Б3) + ?set=A2 з QR-кодів
+   Хроніки Золотого Сувою · Том 3 · Модуль наборів зошитів (datasets.js v2)
+   Відокремлений вибір зошита всередині вкладки «Режим Зошита» (А1–А3, Б1–Б3)
+   + автоматична підтримка ?set=A2 із QR-кодів паперових зошитів
    ========================================================================== */
 (function () {
   'use strict';
@@ -65,11 +66,14 @@
     return (ep >= 1 && ep <= 7) ? ep : 1;
   }
 
+  let openedFromQrSet = false;
+
   function getInitialSet() {
     try {
       const params = new URLSearchParams(window.location.search);
       const qSet = (params.get('set') || '').toUpperCase().trim();
       if (DATASETS[qSet]) {
+        openedFromQrSet = true;
         localStorage.setItem(SET_STORAGE_KEY, qSet);
         return qSet;
       }
@@ -102,31 +106,6 @@
     const style = document.createElement('style');
     style.id = 'zs-datasets-style';
     style.textContent = `
-      .zs-set-bar {
-        margin-top: 10px;
-        padding: 7px 10px;
-        background: rgba(255, 253, 247, 0.14);
-        border: 1px solid rgba(232, 201, 135, 0.65);
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        flex-wrap: wrap;
-        font-family: system-ui, -apple-system, sans-serif;
-        font-size: 12.5px;
-        color: #F3E5C3;
-      }
-      .zs-set-bar select {
-        padding: 5px 10px;
-        border-radius: 8px;
-        border: 1px solid #E8C987;
-        background: #FFFDF7;
-        color: #1D150A;
-        font-weight: 700;
-        font-size: 12.5px;
-        cursor: pointer;
-      }
       .zs-wb-check-card {
         background: linear-gradient(135deg, #FFFDF7 0%, #FAF0D7 100%);
         border: 2px solid #C99A4B;
@@ -135,10 +114,38 @@
         margin-bottom: 14px;
         font-family: system-ui, -apple-system, sans-serif;
       }
-      .zs-wb-check-card h4 {
-        margin: 0 0 6px;
+      .zs-wb-top-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+        padding-bottom: 8px;
+        border-bottom: 1px dashed #DFC896;
+      }
+      .zs-wb-top-row h4 {
+        margin: 0;
         font-size: 15px;
         color: #1E4D3B;
+      }
+      .zs-wb-select-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #5A4B38;
+      }
+      .zs-wb-select-wrap select {
+        padding: 5px 10px;
+        border-radius: 8px;
+        border: 1.5px solid #C99A4B;
+        background: #FFFDF7;
+        color: #1D150A;
+        font-weight: 700;
+        font-size: 12.5px;
+        cursor: pointer;
       }
       .zs-wb-check-row {
         display: flex;
@@ -204,30 +211,6 @@
     document.head.appendChild(style);
   }
 
-  function renderHeaderBar() {
-    const header = document.querySelector('.header, .noble-header');
-    if (!header || document.getElementById('zsSetBar')) return;
-
-    const bar = document.createElement('div');
-    bar.id = 'zsSetBar';
-    bar.className = 'zs-set-bar';
-    const opts = Object.values(DATASETS).map(ds =>
-      `<option value="${ds.id}" ${ds.id === activeSet ? 'selected' : ''}>${ds.label}</option>`
-    ).join('');
-    bar.innerHTML = `
-      <label for="zsSetSelect" style="font-weight:700;">📘 Мій зошит:</label>
-      <select id="zsSetSelect" aria-label="Вибір робочого зошита">${opts}</select>
-      <span id="zsSetHint" style="opacity:0.9;font-size:12px;">Перевірка шестерні у вкладці «Режим Зошита»</span>
-    `;
-    header.appendChild(bar);
-
-    document.getElementById('zsSetSelect').addEventListener('change', function (e) {
-      activeSet = e.target.value;
-      try { localStorage.setItem(SET_STORAGE_KEY, activeSet); } catch (_) {}
-      renderWorkbookVerifier();
-    });
-  }
-
   function renderWorkbookVerifier() {
     const wbPanel = document.getElementById('tab-workbook') || document.getElementById('tab2');
     if (!wbPanel) return;
@@ -246,15 +229,25 @@
     const expectedGear = ds.gears[EP - 1];
     const expectedTrace = ds.traces[EP - 1];
 
+    const opts = Object.values(DATASETS).map(item =>
+      `<option value="${item.id}" ${item.id === ds.id ? 'selected' : ''}>${item.label}</option>`
+    ).join('');
+
     const gearsHtml = ds.gears.map((g, i) => {
       const on = Boolean(mask & (1 << i));
       return `<div class="zs-wb-gear ${on ? 'on' : ''}">Еп.${i + 1}<b>${on ? g : '🔒'}</b></div>`;
     }).join('');
 
     box.innerHTML = `
-      <h4>🎯 Перевірка шестерні: ${ds.title} (Епізод ${EP})</h4>
+      <div class="zs-wb-top-row">
+        <h4>🎯 Перевірка шестерні · Епізод ${EP}</h4>
+        <label class="zs-wb-select-wrap" for="zsSetSelect">
+          <span>📘 Мій зошит:</span>
+          <select id="zsSetSelect" aria-label="Вибір робочого зошита">${opts}</select>
+        </label>
+      </div>
       <div style="font-size:12.5px;color:#5A4B38;">
-        Введи підсумок своїх Залізних Терезів (Активи = Пасиви) за Епізод ${EP} із твого паперового зошита <strong>${ds.id}</strong> — система миттєво перевірить число без підказок наперед!
+        Введи підсумок своїх Залізних Терезів (Активи = Пасиви) за Епізод ${EP} із твого паперового зошита <strong>${ds.id}</strong> — система миттєво перевірить число!
       </div>
       <div class="zs-wb-check-row">
         <input type="number" id="zsWbGearInput" placeholder="Твій підсумок..." value="${unlocked ? expectedGear : ''}">
@@ -266,6 +259,12 @@
       <div class="zs-wb-gears">${gearsHtml}</div>
       ${EP === 7 ? `<div style="margin-top:8px;font-size:12px;color:#1E4D3B;">🏆 Фінальна перевірка цього зошита на стор. 19: <strong>${ds.riddle}</strong></div>` : ''}
     `;
+
+    document.getElementById('zsSetSelect').addEventListener('change', function (e) {
+      activeSet = e.target.value;
+      try { localStorage.setItem(SET_STORAGE_KEY, activeSet); } catch (_) {}
+      renderWorkbookVerifier();
+    });
 
     document.getElementById('zsWbGearBtn').addEventListener('click', function () {
       const val = parseInt(document.getElementById('zsWbGearInput').value, 10);
@@ -289,10 +288,16 @@
     });
   }
 
+  function autoOpenWorkbookIfQr() {
+    if (!openedFromQrSet) return;
+    const wbTabBtn = document.querySelector('.tab-btn[data-tab="workbook"], .tab-btn[data-tab="tab2"]');
+    if (wbTabBtn) wbTabBtn.click();
+  }
+
   function boot() {
     injectStyles();
-    renderHeaderBar();
     renderWorkbookVerifier();
+    autoOpenWorkbookIfQr();
   }
 
   if (document.readyState === 'loading') {
