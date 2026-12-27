@@ -1232,6 +1232,110 @@
     font-weight: 600;
   }
 
+
+  /* Anti-guess Detective & Auditor Mode (v5.4) */
+  .quest-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .coin-pill {
+    font-size: 12px;
+    font-weight: 700;
+    font-family: system-ui, -apple-system, sans-serif;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #F4E9CE;
+    color: var(--muted);
+  }
+  .coin-pill.gold { background: #FFF2C2; color: #7D5308; border: 1px solid #D9A73E; }
+  .coin-pill.silver { background: #EDF1F4; color: #3D4E5C; border: 1px solid #A8BAC9; }
+  .choice-btn:disabled { cursor: default; opacity: 0.78; }
+  .choice-btn.correct:disabled { opacity: 1; }
+  .quest-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 9px;
+    align-items: center;
+  }
+  .retry-btn {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--gold-dark);
+    background: #FFF6DC;
+    color: #5D3C08;
+    font-size: 12.5px;
+    font-weight: 700;
+    font-family: system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+  }
+  .retry-btn:hover { background: #F5E3B3; }
+  .dict-chip {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px dashed var(--emerald);
+    background: var(--emerald-light);
+    color: var(--emerald);
+    font-size: 12px;
+    font-weight: 700;
+    font-family: system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+  }
+  .dict-chip:hover { background: #DCECE3; }
+  body.mode-teens .dict-chip {
+    border-color: var(--teen-accent);
+    background: var(--teen-bg);
+    color: var(--teen-accent);
+  }
+  .auditor-card {
+    background: linear-gradient(180deg, #FFFDF7 0%, #FAF2DF 100%);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 18px;
+  }
+  body.mode-teens .auditor-card {
+    background: linear-gradient(180deg, #FFFFFF 0%, #EDF3F8 100%);
+    border-color: #8FB1CC;
+  }
+  .auditor-row-btn {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border-radius: 9px;
+    border: 1.5px solid #D8C59C;
+    background: #FFFDF7;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .auditor-row-btn:hover:not(:disabled) { border-color: var(--emerald); background: #F4FAF6; }
+  .auditor-row-btn.selected { border-color: var(--gold-dark); background: #FFF5D6; box-shadow: 0 0 0 2px rgba(201,154,75,0.28); }
+  .auditor-row-btn.caught { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); font-weight: 700; }
+  .auditor-row-btn.missed { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
+  .auditor-row-btn:disabled { cursor: default; }
+  .auditor-tag {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #F1E5C8;
+    color: #5C4418;
+    white-space: nowrap;
+  }
+  body.mode-teens .auditor-tag { background: #DFECF5; color: var(--teen-accent); }
+
 </style>
 </head>
 <body class="mode-kids">
@@ -1681,98 +1785,54 @@
       <div class="score-bar">
         <span>🔍 Детектив деталей · Рівень 8–10 років</span>
         <div class="score-right">
-          <span id="scoreKids">Зібрано золотих: 0 / 3 🪙</span>
-          <button class="small-btn" onclick="resetDetective('kids')">🔄 Ще раз</button>
+          <span id="scoreKids">Монети: 0 / 3</span>
+          <button class="small-btn" onclick="resetDetective('kids')">🔄 Нова гра</button>
         </div>
       </div>
 
-      <div class="quest-card" id="qk1">
-        <span class="quest-badge">Задача 1 · Каса і рух золотих</span>
-        <h4>Скільки золотих залишилося в касі?</h4>
-        <p>Уранці Борсук Борис поклав у касу <strong>50 золотих</strong>. За <strong>30 золотих</strong> купив нову піч, а потім продав пироги за <strong>25 золотих</strong>. Скільки золотих тепер дзвенить у касі?</p>
-        <div class="hint-box">Підказка Марка й Тимка: спочатку відніми ціну печі, а потім додай виручку за пироги!</div>
-        <div class="choices">
-          <button class="choice-btn" onclick="answerKidsQuest(1, false, this, 'Спробуй ще раз: 50 − 30 = 20, а потім додаємо 25.')">А) 35 золотих</button>
-          <button class="choice-btn" onclick="answerKidsQuest(1, true, this, 'Точно! 50 − 30 + 25 = 45 золотих у касі.')">Б) 45 золотих</button>
-          <button class="choice-btn" onclick="answerKidsQuest(1, false, this, 'Трохи забагато — ми ж заплатили 30 золотих за піч.')">В) 55 золотих</button>
-        </div>
-        <div class="feedback" id="fbk1"></div>
-      </div>
+      <div id="kidsQuestsContainer"></div>
 
-      <div class="quest-card" id="qk2">
-        <span class="quest-badge">Задача 2 · Логіка обміну активів</span>
-        <h4>Загадка нової печі</h4>
-        <p>Коли Борсук витратив <strong>30 золотих із каси</strong> на нову піч, Ворона закричала: «Ой, ти збіднів на цілих 30 золотих!». Чи права Ворона з погляду Залізних Терезів Балансу?</p>
-        <div class="hint-box">Підказка Бджілки-бухгалтерки: перевір на терезах, чи змінилася загальна сума лівої шальки після купівлі печі!</div>
-        <div class="choices">
-          <button class="choice-btn" onclick="answerKidsQuest(2, false, this, 'Не зовсім! Готівка зменшилася, але натомість у пекарні з’явилася цінна піч вартістю 30 золотих.')">А) Так, бо грошей у касі стало менше</button>
-          <button class="choice-btn" onclick="answerKidsQuest(2, true, this, 'Браво! Це обмін усередині лівої шальки: гроші (−30) перетворилися на піч (+30). Загальна цінність майна не зменшилася!')">Б) Ні, просто один актив (гроші) перетворився на інший актив (піч)</button>
-          <button class="choice-btn" onclick="answerKidsQuest(2, false, this, 'Боргу тут не виникало, адже піч оплатили одразу з каси.')">В) Ні, але тепер виріс борг Ведмедю</button>
+      <!-- AUDITOR MODE (KIDS) -->
+      <div class="auditor-card" id="auditorKidsCard">
+        <div class="quest-head-row">
+          <span class="quest-badge">🕵️ Режим Ревізора · 1 хв гри</span>
+          <button class="small-btn" onclick="nextAuditorCase('kids')">🔄 Інший гросбух</button>
         </div>
-        <div class="feedback" id="fbk2"></div>
-      </div>
-
-      <div class="quest-card" id="qk3">
-        <span class="quest-badge">Задача 3 · Виручка проти прибутку</span>
-        <h4>Скільки насправді заробила пекарня?</h4>
-        <p>Борсук продав пироги за <strong>25 золотих</strong>, використавши при цьому борошна на <strong>10 золотих</strong>. На скільки виріс його чистий прибуток?</p>
-        <div class="hint-box">Підказка Сови Аглаї: прибуток — це не все, що впало в касу, а те, що залишилося після вирахування витраченого борошна!</div>
-        <div class="choices">
-          <button class="choice-btn" onclick="answerKidsQuest(3, false, this, '25 — це виручка, але ж ми витратили борошно вартістю 10 золотих.')">А) На 25 золотих</button>
-          <button class="choice-btn" onclick="answerKidsQuest(3, true, this, 'Саме так! 25 (виручка) − 10 (собівартість борошна) = 15 золотих чистого прибутку.')">Б) На 15 золотих</button>
-          <button class="choice-btn" onclick="answerKidsQuest(3, false, this, 'Ні, 10 — це вартість борошна, а не прибуток.')">В) На 10 золотих</button>
+        <h4>Злови помилку Ворони Дрібний Шрифт!</h4>
+        <p style="font-size:13.5px; margin:0 0 10px;">Ворона принесла запис на 3 рядки й запевняє, що все чесно. Натисни на <strong>підозрілий рядок</strong>, де зламано правило Терезів, і зроби сторно:</p>
+        <div id="auditorKidsRows"></div>
+        <div class="quest-actions">
+          <button class="primary-btn" style="flex:0 1 auto; min-width:160px;" id="auditorKidsBtn" onclick="checkAuditorCase('kids')">🔍 Зробити сторно</button>
         </div>
-        <div class="feedback" id="fbk3"></div>
+        <div class="feedback" id="auditorKidsFb"></div>
       </div>
     </div>
 
-    <!-- TEENS DETECTIVE (11-15+ · STRICTLY BASIC ACCOUNTS OF EPISODE 1) -->
+    <!-- TEENS DETECTIVE (11-15+) -->
     <div id="detectiveTeens" class="hidden">
       <div class="score-bar">
         <span>🎓 Розрахункові справи Марка, Софійки та Дарі · 11–15+ років</span>
         <div class="score-right">
-          <span id="scoreTeens">Розв’язано справ: 0 / 3 🏆</span>
-          <button class="small-btn" onclick="resetDetective('teens')">🔄 Ще раз</button>
+          <span id="scoreTeens">Справи: 0 / 3</span>
+          <button class="small-btn" onclick="resetDetective('teens')">🔄 Нові справи</button>
         </div>
       </div>
 
-      <div class="quest-card">
-        <span class="quest-badge">Справа 1 · Базове балансове рівняння</span>
-        <h4>Знайди власний капітал пекарні</h4>
-        <p>На лівій шальці пекарні лежать: у касі <strong>28</strong> золотих, борошна в запасах на <strong>17</strong> золотих і піч вартістю <strong>45</strong> золотих. При цьому борг Ведмедю Потапу становить <strong>32</strong> золоті. Чому дорівнює <strong>власний капітал</strong> пекарні?</p>
-        <div class="num-input-row">
-          <input type="number" id="tinp1" placeholder="Твоя відповідь">
-          <button onclick="checkTeenQuest(1, 58)">Перевірити</button>
-          <button class="hint-toggle" onclick="toggleHint('thint1')">Підказка</button>
-        </div>
-        <div class="hint-box hidden" id="thint1" style="margin-top:8px;">Склади всі Активи (Каса + Запаси + Піч) і відніми Борг постачальнику: Капітал = Активи − Борги.</div>
-        <div class="feedback" id="fbt1"></div>
-      </div>
+      <div id="teensQuestsContainer"></div>
 
-      <div class="quest-card">
-        <span class="quest-badge">Справа 2 · Чистий прибуток за готівку</span>
-        <h4>Скільки чистого прибутку приніс ярмарок?</h4>
-        <p>За тиждень пекарня продала пирогів за готівку на <strong>80</strong> золотих. На випічку витрачено борошна із запасів на <strong>26</strong> золотих та дров на <strong>9</strong> золотих. Який <strong>чистий прибуток</strong> заробила пекарня?</p>
-        <div class="num-input-row">
-          <input type="number" id="tinp2" placeholder="Твоя відповідь">
-          <button onclick="checkTeenQuest(2, 45)">Перевірити</button>
-          <button class="hint-toggle" onclick="toggleHint('thint2')">Підказка</button>
+      <!-- AUDITOR MODE (TEENS) -->
+      <div class="auditor-card" id="auditorTeensCard">
+        <div class="quest-head-row">
+          <span class="quest-badge">🕵️ Режим Ревізора · Аудит Дт / Кт</span>
+          <button class="small-btn" onclick="nextAuditorCase('teens')">🔄 Інший реєстр</button>
         </div>
-        <div class="hint-box hidden" id="thint2" style="margin-top:8px;">Відніми від виручки за готівку (80) обидві прямі витрати: борошно (26) та дрова (9).</div>
-        <div class="feedback" id="fbt2"></div>
-      </div>
-
-      <div class="quest-card">
-        <span class="quest-badge">Справа 3 · Аудит пастки Ворони</span>
-        <h4>Скільки «повітряних» золотих дописала Ворона?</h4>
-        <p>Єнот Семен звів баланс наприкінці місяця: сума активів на лівій шальці показала <strong>138</strong> золотих, власний капітал із прибутком — <strong>75</strong>, а борг постачальникам — <strong>49</strong>. На скільки неіснуючих золотих Ворона завищила ліву шальку?</p>
-        <div class="num-input-row">
-          <input type="number" id="tinp3" placeholder="Твоя відповідь">
-          <button onclick="checkTeenQuest(3, 14)">Перевірити</button>
-          <button class="hint-toggle" onclick="toggleHint('thint3')">Підказка</button>
+        <h4>Знайди хибну проводку в реєстрі!</h4>
+        <p style="font-size:13.5px; margin:0 0 10px;">Серед 3 проводок захована <strong>1 помилка</strong> (переплутані Дт/Кт або порушений баланс). Обери її та натисни «Зробити сторно»:</p>
+        <div id="auditorTeensRows"></div>
+        <div class="quest-actions">
+          <button class="primary-btn" style="flex:0 1 auto; min-width:160px;" id="auditorTeensBtn" onclick="checkAuditorCase('teens')">🔍 Зробити сторно</button>
         </div>
-        <div class="hint-box hidden" id="thint3" style="margin-top:8px;">Порахуй суму правої шальки (75 + 49) і знайди різницю з лівою шалькою (138).</div>
-        <div class="feedback" id="fbt3"></div>
+        <div class="feedback" id="auditorTeensFb"></div>
       </div>
     </div>
   </div>
@@ -2784,103 +2844,540 @@
     saveProgress();
   }
 
-  // ==================== TAB 3: DETECTIVE ====================
-  function answerKidsQuest(qNum, isCorrect, btnEl, text) {
-    const card = document.getElementById('qk' + qNum);
-    card.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('correct', 'wrong'));
-    btnEl.classList.add(isCorrect ? 'correct' : 'wrong');
+  // ==================== TAB 3: DETECTIVE (ANTI-GUESS + COINS + AUDITOR MODE) ====================
+  // solvedKids / solvedTeens store: false | 'gold' | 'silver'
+  let kidsTaskState = {};
+  let teensTaskState = {};
+  let auditorState = {
+    kids: { idx: 0, selected: null, solved: false },
+    teens: { idx: 0, selected: null, solved: false }
+  };
 
-    const fb = document.getElementById('fbk' + qNum);
-    fb.textContent = text;
-    fb.className = 'feedback show ' + (isCorrect ? 'ok' : 'err');
+  function randChoice(arr, excludeVal) {
+    const pool = arr.filter(x => x !== excludeVal);
+    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : arr[0];
+  }
 
-    if (isCorrect) {
-      solvedKids[qNum] = true;
-      const total = Object.values(solvedKids).filter(Boolean).length;
-      document.getElementById('scoreKids').textContent = `Зібрано золотих: ${total} / 3 🪙`;
-      saveProgress();
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function openSlovnykTerm(termQuery) {
+    const fab = document.querySelector('.zs-slovnyk-fab');
+    if (fab) {
+      fab.click();
+      setTimeout(() => {
+        const inp = document.querySelector('.zs-slovnyk-search');
+        if (inp) {
+          inp.value = termQuery;
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }, 60);
     }
   }
 
-  function toggleHint(id) {
-    document.getElementById(id).classList.toggle('hidden');
+  // --- KIDS (8-10) DYNAMIC GENERATORS ---
+  function genKidsTask(qNum, prevSig) {
+    if (qNum === 1) {
+      const presets = [
+        { start: 50, oven: 30, sale: 25 },
+        { start: 60, oven: 25, sale: 20 },
+        { start: 40, oven: 15, sale: 30 },
+        { start: 70, oven: 35, sale: 15 },
+        { start: 80, oven: 45, sale: 25 }
+      ];
+      const p = randChoice(presets, prevSig);
+      const ans = p.start - p.oven + p.sale;
+      const opts = shuffleArr([
+        { text: `${ans} золотих`, ok: true },
+        { text: `${ans - 10} золотих`, ok: false },
+        { text: `${ans + 10} золотих`, ok: false }
+      ]);
+      return {
+        sig: p,
+        badge: 'Задача 1 · Каса і рух золотих',
+        title: 'Скільки золотих залишилося в касі?',
+        text: `Уранці Борсук Борис поклав у касу <strong>${p.start} золотих</strong>. За <strong>${p.oven} золотих</strong> купив нову піч, а потім продав пироги за <strong>${p.sale} золотих</strong>. Скільки золотих тепер дзвенить у касі?`,
+        hint: 'Підказка Марка: спочатку відніми ціну печі від стартової каси, а потім додай виручку за пироги.',
+        okMsg: `Точно! ${p.start} − ${p.oven} + ${p.sale} = ${ans} золотих у касі.`,
+        errMsg: 'Хе-хе, майже спіймала! Я вже перемішала монети — перевір порядок дій (відняти піч, додати виручку) і спробуй нові числа!',
+        dictTerm: 'Каса',
+        options: opts
+      };
+    }
+    if (qNum === 2) {
+      const variants = [
+        {
+          id: 'oven',
+          title: 'Загадка нової печі',
+          text: 'Борсук витратив <strong>30 золотих із каси</strong> на нову піч. Ворона закричала: «Ой, ти збіднів на 30 золотих!». Чи права Ворона з погляду Залізних Терезів?',
+          hint: 'Підказка Бджілки: гроші зменшилися, але натомість у пекарні з’явилася піч такої самої вартості.',
+          okMsg: 'Браво! Це обмін усередині лівої шальки: гроші (−30) перетворилися на піч (+30). Загальна цінність майна не зменшилася!',
+          errMsg: 'Хе-хе, Ворона мало не заплутала! Пригадай: піч — це теж актив на лівій шальці. Спробуй інше запитання!',
+          dictTerm: 'Активи',
+          options: shuffleArr([
+            { text: 'Ні, просто один актив (гроші) перетворився на інший актив (піч)', ok: true },
+            { text: 'Так, бо грошей у касі стало менше', ok: false },
+            { text: 'Ні, але тепер виріс борг Ведмедю', ok: false }
+          ])
+        },
+        {
+          id: 'flour',
+          title: 'Загадка борошна в борг',
+          text: 'Ведмідь Потап привіз борошно на <strong>20 золотих</strong> у борг. Чи перехиляться Залізні Терези Балансу?',
+          hint: 'Підказка Бджілки: борошно додалося на ліву шальку, а борг Потапу — на праву.',
+          okMsg: 'Саме так! Запаси (+20) і Борг (+20) виросли однаково — терези залишаються в ідеальній рівновазі!',
+          errMsg: 'Хе-хе, терези не обдуриш! Коли росте і ліва, і права шалька на одну суму — рівновага зберігається. Спробуй інше запитання!',
+          dictTerm: 'Зобов’язання',
+          options: shuffleArr([
+            { text: 'Ні, бо обидві шальки виросли однаково на +20', ok: true },
+            { text: 'Так, ліва шалька переважить на 20', ok: false },
+            { text: 'Так, бо грошей у касі не додалося', ok: false }
+          ])
+        },
+        {
+          id: 'paydebt',
+          title: 'Загадка повернення боргу',
+          text: 'Борсук віддав Потапу <strong>10 золотих</strong> із каси за старий борг. Що сталося із Залізними Терезами?',
+          hint: 'Підказка Бджілки: з лівої шальки пішла готівка (−10), а з правої зник борг (−10).',
+          okMsg: 'Точно! Обидві шальки схудли на 10 золотих, тому рівновага не порушилася.',
+          errMsg: 'Хе-хе, перевір обидві шальки: і каса, і борг зменшилися однаково! Спробуй інше запитання!',
+          dictTerm: 'Баланс',
+          options: shuffleArr([
+            { text: 'Обидві шальки зменшилися на 10, рівновага збереглася', ok: true },
+            { text: 'Терези перехилилися вправо', ok: false },
+            { text: 'Зменшився прибуток пекарні на 10', ok: false }
+          ])
+        }
+      ];
+      const v = randChoice(variants, prevSig);
+      return {
+        sig: v,
+        badge: 'Задача 2 · Логіка Залізних Терезів',
+        title: v.title,
+        text: v.text,
+        hint: v.hint,
+        okMsg: v.okMsg,
+        errMsg: v.errMsg,
+        dictTerm: v.dictTerm,
+        options: v.options,
+        isLogic: true
+      };
+    }
+    // qNum === 3
+    const presets = [
+      { rev: 25, cost: 10 },
+      { rev: 35, cost: 15 },
+      { rev: 40, cost: 12 },
+      { rev: 50, cost: 18 },
+      { rev: 30, cost: 11 }
+    ];
+    const p = randChoice(presets, prevSig);
+    const prof = p.rev - p.cost;
+    const opts = shuffleArr([
+      { text: `На ${prof} золотих`, ok: true },
+      { text: `На ${p.rev} золотих`, ok: false },
+      { text: `На ${p.cost} золотих`, ok: false }
+    ]);
+    return {
+      sig: p,
+      badge: 'Задача 3 · Виручка проти прибутку',
+      title: 'Скільки насправді заробила пекарня?',
+      text: `Борсук продав пироги за <strong>${p.rev} золотих</strong>, використавши при цьому борошна на <strong>${p.cost} золотих</strong>. На скільки виріс його чистий прибуток?`,
+      hint: 'Підказка Сови Аглаї: прибуток — це виручка мінус вартість витраченого борошна!',
+      okMsg: `Саме так! ${p.rev} (виручка) − ${p.cost} (собівартість борошна) = ${prof} золотих чистого прибутку.`,
+      errMsg: 'Хе-хе, не плутай виручку з прибутком! Відніми вартість борошна від виручки та спробуй нові числа!',
+      dictTerm: 'Прибуток',
+      options: opts
+    };
   }
 
-  function checkTeenQuest(qNum, expected) {
-    const rawVal = document.getElementById('tinp' + qNum).value;
+  function renderKidsQuests() {
+    const container = document.getElementById('kidsQuestsContainer');
+    if (!container) return;
+    let htmlStr = '';
+    for (let i = 1; i <= 3; i++) {
+      if (!kidsTaskState[i]) {
+        kidsTaskState[i] = { data: genKidsTask(i, null), retries: 0, locked: false, status: null, chosenIdx: null };
+      }
+      const st = kidsTaskState[i];
+      const d = st.data;
+      const coin = solvedKids[i];
+      const coinBadge = coin === 'gold'
+        ? '<span class="coin-pill gold">🪙 Золота монета (з 1-ї спроби!)</span>'
+        : (coin === 'silver'
+          ? '<span class="coin-pill silver">🥈 Срібна монета (зараховано!)</span>'
+          : '<span class="coin-pill">Очікує розв’язання</span>');
+
+      const btnsHtml = d.options.map((opt, idx) => {
+        let cls = 'choice-btn';
+        if (st.locked && st.chosenIdx === idx) cls += opt.ok ? ' correct' : ' wrong';
+        const letters = ['А', 'Б', 'В'];
+        return `<button class="${cls}" ${st.locked ? 'disabled' : ''} onclick="answerKidsQuest(${i}, ${idx})">${letters[idx]}) ${opt.text}</button>`;
+      }).join('');
+
+      let fbHtml = '';
+      if (st.status === 'ok') {
+        fbHtml = `<div class="feedback show ok">✅ ${d.okMsg}</div>`;
+      } else if (st.status === 'err') {
+        const retryLabel = d.isLogic ? '🔄 Інше запитання' : '🔄 Нові числа';
+        fbHtml = `<div class="feedback show err">🐦 ${d.errMsg}</div>
+          <div class="quest-actions">
+            <button class="retry-btn" onclick="retryKidsQuest(${i})">${retryLabel}</button>
+            <button class="dict-chip" onclick="openSlovnykTerm('${d.dictTerm}')">📖 Що таке «${d.dictTerm}»?</button>
+          </div>`;
+      }
+
+      htmlStr += `<div class="quest-card" id="qk${i}">
+        <div class="quest-head-row">
+          <span class="quest-badge">${d.badge}</span>
+          ${coinBadge}
+        </div>
+        <h4>${d.title}</h4>
+        <p>${d.text}</p>
+        <div class="hint-box">${d.hint}</div>
+        <div class="choices">${btnsHtml}</div>
+        ${fbHtml}
+      </div>`;
+    }
+    container.innerHTML = htmlStr;
+    updateKidsScoreBar();
+  }
+
+  function updateKidsScoreBar() {
+    const vals = Object.values(solvedKids);
+    const gold = vals.filter(v => v === 'gold' || v === true).length;
+    const silver = vals.filter(v => v === 'silver').length;
+    const total = gold + silver;
+    let label = `Зараховано: ${total} / 3`;
+    if (total > 0) label += ` (🪙 ${gold}${silver ? ' · 🥈 ' + silver : ''})`;
+    document.getElementById('scoreKids').textContent = label;
+  }
+
+  function answerKidsQuest(qNum, idx) {
+    const st = kidsTaskState[qNum];
+    if (!st || st.locked) return;
+    st.locked = true;
+    st.chosenIdx = idx;
+    const opt = st.data.options[idx];
+    if (opt.ok) {
+      st.status = 'ok';
+      solvedKids[qNum] = st.retries === 0 ? 'gold' : 'silver';
+    } else {
+      st.status = 'err';
+    }
+    renderKidsQuests();
+    saveProgress();
+  }
+
+  function retryKidsQuest(qNum) {
+    const st = kidsTaskState[qNum];
+    const nextData = genKidsTask(qNum, st ? st.data.sig : null);
+    kidsTaskState[qNum] = {
+      data: nextData,
+      retries: (st ? st.retries : 0) + 1,
+      locked: false,
+      status: null,
+      chosenIdx: null
+    };
+    renderKidsQuests();
+  }
+
+  // --- TEENS (11-15+) DYNAMIC GENERATORS ---
+  function genTeensTask(qNum, prevSig) {
+    if (qNum === 1) {
+      const presets = [
+        { cash: 28, inv: 17, equip: 45, debt: 32 },
+        { cash: 34, inv: 21, equip: 50, debt: 40 },
+        { cash: 22, inv: 18, equip: 60, debt: 35 },
+        { cash: 45, inv: 15, equip: 40, debt: 28 }
+      ];
+      const p = randChoice(presets, prevSig);
+      const expected = p.cash + p.inv + p.equip - p.debt;
+      return {
+        sig: p,
+        expected,
+        badge: 'Справа 1 · Базове балансове рівняння',
+        title: 'Знайди власний капітал пекарні',
+        text: `На лівій шальці пекарні лежать: у касі <strong>${p.cash}</strong> золотих, борошна в запасах на <strong>${p.inv}</strong> золотих і піч вартістю <strong>${p.equip}</strong> золотих. Борг Ведмедю Потапу становить <strong>${p.debt}</strong> золотих. Чому дорівнює <strong>власний капітал</strong> пекарні?`,
+        hint: 'Склади всі Активи (Каса + Запаси + Піч) і відніми Борг постачальнику: Капітал = Активи − Борги.',
+        okMsg: `Бездоганно! Активи = ${p.cash} + ${p.inv} + ${p.equip} = ${p.cash + p.inv + p.equip}. Мінус борг ${p.debt} → Власний капітал = ${expected} золотих.`,
+        dictTerm: 'Власний капітал'
+      };
+    }
+    if (qNum === 2) {
+      const presets = [
+        { rev: 80, flour: 26, wood: 9 },
+        { rev: 95, flour: 32, wood: 13 },
+        { rev: 110, flour: 38, wood: 12 },
+        { rev: 75, flour: 24, wood: 11 }
+      ];
+      const p = randChoice(presets, prevSig);
+      const expected = p.rev - p.flour - p.wood;
+      return {
+        sig: p,
+        expected,
+        badge: 'Справа 2 · Чистий прибуток за готівку',
+        title: 'Скільки чистого прибутку приніс ярмарок?',
+        text: `За тиждень пекарня продала пирогів за готівку на <strong>${p.rev}</strong> золотих. На випічку витрачено борошна із запасів на <strong>${p.flour}</strong> золотих та дров на <strong>${p.wood}</strong> золотих. Який <strong>чистий прибуток</strong> заробила пекарня?`,
+        hint: `Відніми від виручки (${p.rev}) обидві прямі витрати: борошно (${p.flour}) та дрова (${p.wood}).`,
+        okMsg: `Точно! ${p.rev} − ${p.flour} − ${p.wood} = ${expected} золотих чистого прибутку!`,
+        dictTerm: 'Собівартість'
+      };
+    }
+    const presets = [
+      { left: 138, eq: 75, debt: 49 },
+      { left: 152, eq: 84, debt: 51 },
+      { left: 126, eq: 68, debt: 45 },
+      { left: 164, eq: 90, debt: 55 }
+    ];
+    const p = randChoice(presets, prevSig);
+    const expected = p.left - (p.eq + p.debt);
+    return {
+      sig: p,
+      expected,
+      badge: 'Справа 3 · Аудит пастки Ворони',
+      title: 'Скільки «повітряних» золотих дописала Ворона?',
+      text: `Єнот Семен звів баланс наприкінці місяця: сума активів на лівій шальці показала <strong>${p.left}</strong> золотих, власний капітал із прибутком — <strong>${p.eq}</strong>, а борг постачальникам — <strong>${p.debt}</strong>. На скільки неіснуючих золотих Ворона завищила ліву шальку?`,
+      hint: `Порахуй суму правої шальки (${p.eq} + ${p.debt}) і знайди різницю з лівою шалькою (${p.left}).`,
+      okMsg: `Браво, аудит пройдено! Права шалька = ${p.eq + p.debt}. Ворона приписала ${p.left} − ${p.eq + p.debt} = ${expected} «повітряних» золотих!`,
+      dictTerm: 'Баланс'
+    };
+  }
+
+  function renderTeensQuests() {
+    const container = document.getElementById('teensQuestsContainer');
+    if (!container) return;
+    let htmlStr = '';
+    for (let i = 1; i <= 3; i++) {
+      if (!teensTaskState[i]) {
+        teensTaskState[i] = { data: genTeensTask(i, null), retries: 0, status: null, showHint: false, lastVal: '' };
+      }
+      const st = teensTaskState[i];
+      const d = st.data;
+      const coin = solvedTeens[i];
+      const coinBadge = coin === 'gold'
+        ? '<span class="coin-pill gold">🪙 Золото (з 1-ї спроби!)</span>'
+        : (coin === 'silver'
+          ? '<span class="coin-pill silver">🥈 Срібло (розв’язано!)</span>'
+          : '<span class="coin-pill">Відкрита справа</span>');
+
+      let fbHtml = '';
+      if (st.status === 'ok') {
+        fbHtml = `<div class="feedback show ok">✅ ${d.okMsg}</div>`;
+      } else if (st.status === 'err') {
+        fbHtml = `<div class="feedback show err">🐦 Поки не збігається (введено: ${st.lastVal}). Перевір формулу або візьми нові числа!</div>
+          <div class="quest-actions">
+            <button class="retry-btn" onclick="retryTeenQuest(${i})">🔄 Нові числа</button>
+            <button class="dict-chip" onclick="openSlovnykTerm('${d.dictTerm}')">📖 Що таке «${d.dictTerm}»?</button>
+          </div>`;
+      }
+
+      htmlStr += `<div class="quest-card">
+        <div class="quest-head-row">
+          <span class="quest-badge">${d.badge}</span>
+          ${coinBadge}
+        </div>
+        <h4>${d.title}</h4>
+        <p>${d.text}</p>
+        <div class="num-input-row">
+          <input type="number" id="tinp${i}" value="${st.status === 'ok' ? d.expected : st.lastVal}" placeholder="Твоя відповідь" ${st.status === 'ok' ? 'disabled' : ''}>
+          <button onclick="checkTeenQuest(${i})" ${st.status === 'ok' ? 'disabled' : ''}>Перевірити</button>
+          <button class="hint-toggle" onclick="toggleTeenQuestHint(${i})">Підказка</button>
+        </div>
+        <div class="hint-box ${st.showHint ? '' : 'hidden'}" style="margin-top:8px;">${d.hint}</div>
+        ${fbHtml}
+      </div>`;
+    }
+    container.innerHTML = htmlStr;
+    updateTeensScoreBar();
+  }
+
+  function updateTeensScoreBar() {
+    const vals = Object.values(solvedTeens);
+    const gold = vals.filter(v => v === 'gold' || v === true).length;
+    const silver = vals.filter(v => v === 'silver').length;
+    const total = gold + silver;
+    let label = `Розв’язано справ: ${total} / 3`;
+    if (total > 0) label += ` (🪙 ${gold}${silver ? ' · 🥈 ' + silver : ''})`;
+    document.getElementById('scoreTeens').textContent = label;
+  }
+
+  function toggleTeenQuestHint(qNum) {
+    if (!teensTaskState[qNum]) return;
+    teensTaskState[qNum].showHint = !teensTaskState[qNum].showHint;
+    renderTeensQuests();
+  }
+
+  function checkTeenQuest(qNum) {
+    const st = teensTaskState[qNum];
+    if (!st || st.status === 'ok') return;
+    const inp = document.getElementById('tinp' + qNum);
+    const rawVal = inp ? inp.value : '';
     const val = parseInt(rawVal, 10);
-    const fb = document.getElementById('fbt' + qNum);
-    if (isNaN(val)) {
-      fb.textContent = 'Введи число в поле вище й натисни «Перевірити».';
-      fb.className = 'feedback show err';
+    if (isNaN(val)) return;
+    st.lastVal = String(val);
+    if (val === st.data.expected) {
+      st.status = 'ok';
+      solvedTeens[qNum] = st.retries === 0 ? 'gold' : 'silver';
+      teenInputs[qNum] = String(val);
+    } else {
+      st.status = 'err';
+      st.retries += 1;
+    }
+    renderTeensQuests();
+    saveProgress();
+  }
+
+  function retryTeenQuest(qNum) {
+    const st = teensTaskState[qNum];
+    teensTaskState[qNum] = {
+      data: genTeensTask(qNum, st ? st.data.sig : null),
+      retries: (st ? st.retries : 0) + 1,
+      status: null,
+      showHint: false,
+      lastVal: ''
+    };
+    renderTeensQuests();
+  }
+
+  // --- AUDITOR MODE (РЕЖИМ РЕВІЗОРА) ---
+  const AUDITOR_CASES = {
+    kids: [
+      {
+        rows: [
+          { text: '1. Стартовий внесок: Каса +50 | Капітал +50', tag: 'Рівно', bad: false },
+          { text: '2. Борошно в борг: Запаси +20 | Джерело не записано!', tag: 'Перевір!', bad: true },
+          { text: '3. Купівля печі: Піч +30, Каса −30 | Права шалька 0', tag: 'Обмін', bad: false }
+        ],
+        okMsg: 'Браво, Ревізоре! Ворона забула записати «Борг Потапу +20» на праву шальку — без цього терези падають!',
+        errMsg: 'У цьому рядку все чесно: шальки в рівновазі. Шукай рядок, де зникла пара!'
+      },
+      {
+        rows: [
+          { text: '1. Продаж пирогів: Каса +25, Запаси −10 | Прибуток +25', tag: 'Перевір!', bad: true },
+          { text: '2. Повернення боргу: Каса −10 | Борг Потапу −10', tag: 'Рівно', bad: false },
+          { text: '3. Внесок Борсука: Каса +40 | Капітал +40', tag: 'Рівно', bad: false }
+        ],
+        okMsg: 'Точно в ціль! Ліва шалька виросла на +15 (25 − 10), а Ворона записала прибуток +25 замість +15!',
+        errMsg: 'Цей запис правильний — обидві шальки збігаються. Перевір уважно розрахунок прибутку!'
+      }
+    ],
+    teens: [
+      {
+        rows: [
+          { text: '1. Стартовий внесок 50 → Дт Каса / Кт Власний капітал (50)', tag: '50 = 50', bad: false },
+          { text: '2. Купівля печі за готівку 30 → Дт Каса / Кт Обладнання (30)', tag: 'Дт / Кт?', bad: true },
+          { text: '3. Погашення боргу Потапу 10 → Дт Борг постачальнику / Кт Каса (10)', tag: '10 = 10', bad: false }
+        ],
+        okMsg: 'Сторно проведено! При купівлі печі зростає Обладнання (Дт), а Каса зменшується (Кт) — Ворона переплутала їх місцями.',
+        errMsg: 'Ця проводка коректна. Перевір, де переплутано Дебет і Кредит при купівлі активу!'
+      },
+      {
+        rows: [
+          { text: '1. Борошно в борг 20 → Дт Запаси / Кт Борг постачальнику (20)', tag: '20 = 20', bad: false },
+          { text: '2. Виручка за пироги 25 → Дт Каса / Кт Дохід (25)', tag: '25 = 25', bad: false },
+          { text: '3. Списання борошна 10 → Дт Запаси (10) / Кт Витрати (15)', tag: '10 ≠ 15', bad: true }
+        ],
+        okMsg: 'Блискучий аудит! Порушено і суму подвійного запису (10 ≠ 15), і напрям: списання запасів іде в Кредит Запасів.',
+        errMsg: 'Цей запис без помилок. Шукай порушення рівності сум або напрямку Дт/Кт!'
+      }
+    ]
+  };
+
+  function renderAuditor(level) {
+    const st = auditorState[level];
+    const list = AUDITOR_CASES[level];
+    const cur = list[st.idx % list.length];
+    const rowsEl = document.getElementById(level === 'kids' ? 'auditorKidsRows' : 'auditorTeensRows');
+    const fbEl = document.getElementById(level === 'kids' ? 'auditorKidsFb' : 'auditorTeensFb');
+    if (!rowsEl) return;
+
+    rowsEl.innerHTML = cur.rows.map((r, idx) => {
+      let cls = 'auditor-row-btn';
+      if (st.solved && r.bad) cls += ' caught';
+      else if (st.selected === idx) cls += ' selected';
+      return `<button type="button" class="${cls}" ${st.solved ? 'disabled' : ''} onclick="selectAuditorRow('${level}', ${idx})">
+        <span>${r.text}</span>
+        <span class="auditor-tag">${st.solved && r.bad ? '✓ Сторно' : r.tag}</span>
+      </button>`;
+    }).join('');
+
+    if (!st.solved && fbEl && !fbEl.dataset.keep) {
+      fbEl.className = 'feedback';
+      fbEl.textContent = '';
+    }
+  }
+
+  function selectAuditorRow(level, idx) {
+    const st = auditorState[level];
+    if (st.solved) return;
+    st.selected = idx;
+    const fbEl = document.getElementById(level === 'kids' ? 'auditorKidsFb' : 'auditorTeensFb');
+    if (fbEl) { fbEl.dataset.keep = ''; fbEl.className = 'feedback'; fbEl.textContent = ''; }
+    renderAuditor(level);
+  }
+
+  function checkAuditorCase(level) {
+    const st = auditorState[level];
+    const cur = AUDITOR_CASES[level][st.idx % AUDITOR_CASES[level].length];
+    const fbEl = document.getElementById(level === 'kids' ? 'auditorKidsFb' : 'auditorTeensFb');
+    if (st.selected === null) {
+      fbEl.dataset.keep = '1';
+      fbEl.className = 'feedback show err';
+      fbEl.textContent = 'Спочатку натисни на підозрілий рядок вище!';
       return;
     }
-    if (val === expected) {
-      fb.textContent = '✅ ' + TEEN_OK_EXPLANATIONS[qNum];
-      fb.className = 'feedback show ok';
-      solvedTeens[qNum] = true;
-      teenInputs[qNum] = String(val);
-      const total = Object.values(solvedTeens).filter(Boolean).length;
-      document.getElementById('scoreTeens').textContent = `Розв’язано справ: ${total} / 3 🏆`;
-      saveProgress();
+    const chosen = cur.rows[st.selected];
+    if (chosen.bad) {
+      st.solved = true;
+      fbEl.dataset.keep = '1';
+      fbEl.className = 'feedback show ok';
+      fbEl.textContent = '✅ ' + cur.okMsg;
     } else {
-      fb.textContent = `Поки не збігається (твоя відповідь: ${val}). Перевір арифметику або відкрий кнопку «Підказка»!`;
-      fb.className = 'feedback show err';
+      fbEl.dataset.keep = '1';
+      fbEl.className = 'feedback show err';
+      fbEl.textContent = '🐦 ' + cur.errMsg;
     }
+    renderAuditor(level);
+  }
+
+  function nextAuditorCase(level) {
+    const st = auditorState[level];
+    st.idx = (st.idx + 1) % AUDITOR_CASES[level].length;
+    st.selected = null;
+    st.solved = false;
+    const fbEl = document.getElementById(level === 'kids' ? 'auditorKidsFb' : 'auditorTeensFb');
+    if (fbEl) { fbEl.dataset.keep = ''; fbEl.className = 'feedback'; fbEl.textContent = ''; }
+    renderAuditor(level);
   }
 
   function resetDetective(level) {
     if (level === 'kids') {
       solvedKids = { 1: false, 2: false, 3: false };
-      for (let i = 1; i <= 3; i++) {
-        const card = document.getElementById('qk' + i);
-        card.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('correct', 'wrong'));
-        const fb = document.getElementById('fbk' + i);
-        fb.textContent = '';
-        fb.className = 'feedback';
-      }
-      document.getElementById('scoreKids').textContent = 'Зібрано золотих: 0 / 3 🪙';
+      kidsTaskState = {};
+      renderKidsQuests();
+      nextAuditorCase('kids');
     } else {
       solvedTeens = { 1: false, 2: false, 3: false };
       teenInputs = { 1: '', 2: '', 3: '' };
-      for (let i = 1; i <= 3; i++) {
-        document.getElementById('tinp' + i).value = '';
-        const fb = document.getElementById('fbt' + i);
-        fb.textContent = '';
-        fb.className = 'feedback';
-      }
-      document.getElementById('scoreTeens').textContent = 'Розв’язано справ: 0 / 3 🏆';
+      teensTaskState = {};
+      renderTeensQuests();
+      nextAuditorCase('teens');
     }
     saveProgress();
   }
 
   function restoreDetectiveUI() {
-    let kTotal = 0;
-    for (let i = 1; i <= 3; i++) {
-      if (solvedKids[i]) {
-        kTotal++;
-        const card = document.getElementById('qk' + i);
-        const btns = card.querySelectorAll('.choice-btn');
-        if (btns[1]) btns[1].classList.add('correct'); // Correct option is Б (index 1) in all 3 tasks
-        const fb = document.getElementById('fbk' + i);
-        fb.textContent = KIDS_OK_EXPLANATIONS[i];
-        fb.className = 'feedback show ok';
-      }
-    }
-    document.getElementById('scoreKids').textContent = `Зібрано золотих: ${kTotal} / 3 🪙`;
-
-    let tTotal = 0;
-    const expectedTeens = { 1: '58', 2: '45', 3: '14' };
-    for (let i = 1; i <= 3; i++) {
-      if (solvedTeens[i]) {
-        tTotal++;
-        document.getElementById('tinp' + i).value = teenInputs[i] || expectedTeens[i];
-        const fb = document.getElementById('fbt' + i);
-        fb.textContent = '✅ ' + TEEN_OK_EXPLANATIONS[i];
-        fb.className = 'feedback show ok';
-      }
-    }
-    document.getElementById('scoreTeens').textContent = `Розв’язано справ: ${tTotal} / 3 🏆`;
+    renderKidsQuests();
+    renderTeensQuests();
+    renderAuditor('kids');
+    renderAuditor('teens');
   }
 
   // ==================== LOCALSTORAGE PERSISTENCE ====================
