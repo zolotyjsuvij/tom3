@@ -545,6 +545,129 @@
     .grid-3 { grid-template-columns: 1fr 1fr; }
     .gears-grid, .vault-inputs { grid-template-columns: repeat(4, 1fr); }
   }
+
+  /* Anti-guess Detective & Auditor Mode (v5.4) */
+  .det-score-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--accent-soft);
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    padding: 9px 13px;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--accent);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .quest-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .quest-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--gold-light);
+    color: var(--gold-dark);
+  }
+  body.mode-pro .quest-badge {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .coin-pill {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #F4E9CE;
+    color: var(--muted);
+  }
+  .coin-pill.gold { background: #FFF2C2; color: #7D5308; border: 1px solid #D9A73E; }
+  .coin-pill.silver { background: #EDF1F4; color: #3D4E5C; border: 1px solid #A8BAC9; }
+  .opt-btn:disabled { cursor: default; opacity: 0.78; }
+  .opt-btn.correct:disabled { opacity: 1; }
+  .quest-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 9px;
+    align-items: center;
+  }
+  .retry-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--gold-dark);
+    background: #FFF6DC;
+    color: #5D3C08;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .retry-btn:hover { background: #F5E3B3; }
+  .dict-chip {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px dashed var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .auditor-card {
+    background: linear-gradient(180deg, #FFFDF7 0%, #FAF2DF 100%);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 16px;
+  }
+  body.mode-pro .auditor-card {
+    background: linear-gradient(180deg, #FFFFFF 0%, #EDF3F8 100%);
+    border-color: #8FB1CC;
+  }
+  .auditor-row-btn {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border-radius: 9px;
+    border: 1.5px solid #D8C59C;
+    background: #FFFDF7;
+    font-size: 0.86rem;
+    color: var(--ink);
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .auditor-row-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .auditor-row-btn.selected { border-color: var(--gold-dark); background: #FFF5D6; box-shadow: 0 0 0 2px rgba(201,154,75,0.28); }
+  .auditor-row-btn.caught { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); font-weight: 700; }
+  .auditor-row-btn:disabled { cursor: default; }
+  .auditor-tag {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #F1E5C8;
+    color: #5C4418;
+    white-space: nowrap;
+  }
+  body.mode-pro .auditor-tag { background: #DFECF5; color: var(--accent); }
+
 </style>
 </head>
 <body>
@@ -754,69 +877,50 @@
     <!-- TAB 3: DETECTIVE -->
     <section class="tab-panel" id="tab3">
       <div class="card only-junior">
-        <h3>🕵️ Справа № 7 · Детектив деталей (8–10 років)</h3>
-        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--muted);">Обери правильну відповідь А, Б або В — і перевір підсумковий аудит Епізоду 7.</p>
-
-        <div class="quiz-card">
-          <div><strong>Завдання 1.</strong> На початку Епізоду 7 пекарня мала 50 золотих на картці-жетоні й повернула Дубовому Банку останні 20 золотих кредиту. Скільки боргу залишилося у пекарні?</div>
-          <div class="quiz-opts">
-            <button class="opt-btn" onclick="checkJuniorQuiz(1, this, false)">А) 20 золотих</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(1, this, false)">Б) 10 золотих</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(1, this, true)">В) 0 золотих</button>
+        <div class="det-score-bar">
+          <span>🔍 Справа № 7 · Детектив деталей (8–10 років)</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="scoreJunior">Зараховано: 0 / 3</span>
+            <button class="btn btn-outline btn-sm" onclick="resetDetective('junior')">🔄 Нова гра</button>
           </div>
-          <div class="feedback" id="jqFb1"></div>
         </div>
-
-        <div class="quiz-card">
-          <div><strong>Завдання 2.</strong> На старті в Епізоді 1 власний капітал Борсука становив 50 золотих, а на фініші року власний капітал разом із прибутком (50 + 100) досяг 150 золотих. У скільки разів зріс власний статок?</div>
-          <div class="quiz-opts">
-            <button class="opt-btn" onclick="checkJuniorQuiz(2, this, false)">А) У 2 рази</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(2, this, true)">Б) У 3 рази</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(2, this, false)">В) У 5 разів</button>
+        <div id="juniorQuestsContainer"></div>
+        <div class="auditor-card">
+          <div class="quest-head-row">
+            <span class="quest-badge">🕵️ Режим Ревізора · 1 хв гри</span>
+            <button class="btn btn-outline btn-sm" onclick="nextAuditorCase('junior')">🔄 Інший кейс</button>
           </div>
-          <div class="feedback" id="jqFb2"></div>
-        </div>
-
-        <div class="quiz-card">
-          <div><strong>Завдання 3.</strong> Яке фінальне звання відкривається у Посвідченні Гільдії Аудиторів Дубового Банку після завершення річного аудиту?</div>
-          <div class="quiz-opts">
-            <button class="opt-btn" onclick="checkJuniorQuiz(3, this, false)">А) Головний Аудитор</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(3, this, true)">Б) Рівень 7 · Майстер-Аудитор</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(3, this, false)">В) Аудитор-Аналітик</button>
+          <h4 style="margin:4px 0 6px;color:var(--accent);">Злови помилку у фінальному річному аудиті!</h4>
+          <p style="font-size:0.86rem;margin:0 0 10px;">Серед 3 записів фінального аудиту захована <strong>1 помилка</strong>. Обери її та зроби сторно:</p>
+          <div id="auditorJuniorRows"></div>
+          <div class="quest-actions">
+            <button class="btn btn-primary btn-sm" onclick="checkAuditorCase('junior')">🔍 Зробити сторно</button>
           </div>
-          <div class="feedback" id="jqFb3"></div>
+          <div class="feedback" id="auditorJuniorFb"></div>
         </div>
       </div>
 
       <div class="card only-pro">
-        <h3>🕵️ Справа № 7 · Річний аудит і коефіцієнти (11–15+ років)</h3>
-        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--muted);">Введи точне число у кожній справі та натисни «Перевірити».</p>
-
-        <div class="quiz-card">
-          <div><strong>Справа 1 · Фінансова незалежність пекарні.</strong> Наприкінці Епізоду 7 власний капітал (50) і накопичений прибуток (100) разом складають 150 золотих із 150 золотих загального балансу. Якою є частка власних джерел (у %)?</div>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-            <input type="number" id="pqIn1" placeholder="Частка у %...">
-            <button class="btn btn-primary btn-sm" onclick="checkProQuiz(1, 100)">Перевірити</button>
+        <div class="det-score-bar">
+          <span>🎓 Справа № 7 · Річний аудит і коефіцієнти (11–15+ років)</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="scorePro">Розв’язано: 0 / 3</span>
+            <button class="btn btn-outline btn-sm" onclick="resetDetective('pro')">🔄 Нові справи</button>
           </div>
-          <div class="feedback" id="pqFb1"></div>
         </div>
-
-        <div class="quiz-card">
-          <div><strong>Справа 2 · Покриття поточних боргів.</strong> Крамниця Білочки Асі має оборотних активів на 75 золотих, а короткостроковий борг постачальникам — 25 золотих. У скільки разів оборотні активи покривають короткостроковий борг?</div>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-            <input type="number" id="pqIn2" placeholder="У скільки разів...">
-            <button class="btn btn-primary btn-sm" onclick="checkProQuiz(2, 3)">Перевірити</button>
+        <div id="proQuestsContainer"></div>
+        <div class="auditor-card">
+          <div class="quest-head-row">
+            <span class="quest-badge">🕵️ Режим Ревізора · Аудит</span>
+            <button class="btn btn-outline btn-sm" onclick="nextAuditorCase('pro')">🔄 Інший реєстр</button>
           </div>
-          <div class="feedback" id="pqFb2"></div>
-        </div>
-
-        <div class="quiz-card">
-          <div><strong>Справа 3 · Підсумковий баланс Епізоду 7.</strong> Чому дорівнює фінальний збалансований підсумок лівої та правої шальок пекарні наприкінці Епізоду 7?</div>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-            <input type="number" id="pqIn3" placeholder="Баланс у золотих...">
-            <button class="btn btn-primary btn-sm" onclick="checkProQuiz(3, 150)">Перевірити</button>
+          <h4 style="margin:4px 0 6px;color:var(--accent);">Знайди хибну проводку чи коефіцієнт аудиту!</h4>
+          <p style="font-size:0.86rem;margin:0 0 10px;">Серед 3 записів Реєстру є <strong>1 помилка</strong>. Обери її та натисни «Зробити сторно»:</p>
+          <div id="auditorProRows"></div>
+          <div class="quest-actions">
+            <button class="btn btn-primary btn-sm" onclick="checkAuditorCase('pro')">🔍 Зробити сторно</button>
           </div>
-          <div class="feedback" id="pqFb3"></div>
+          <div class="feedback" id="auditorProFb"></div>
         </div>
       </div>
     </section>
@@ -1309,42 +1413,624 @@
       `<strong>Підсумок перевірки:</strong> Фінансова незалежність <strong>${indep.toFixed(1)}%</strong>, боргове навантаження <strong>${burden.toFixed(1)}%</strong>, покриття короткострокових боргів: <strong>${covText}</strong>.`;
   };
 
-  // Detective Quizzes
-  window.checkJuniorQuiz = function(num, btn, isCorrect) {
-    const parent = btn.parentElement;
-    Array.from(parent.children).forEach(b => b.classList.remove('correct', 'wrong'));
-    const fb = document.getElementById('jqFb' + num);
-    if (isCorrect) {
-      btn.classList.add('correct');
-      fb.className = 'feedback ok';
-      const msgs = {
-        1: '✓ Точно! Борсук повністю повернув 20 золотих кредиту — борг став 0.',
-        2: '✓ Вірно! 150 ÷ 50 = 3 — власні кошти зросли рівно у 3 рази (×3).',
-        3: '✓ Молодець! Фінальне звання Тому 3 — Рівень 7 · Майстер-Аудитор!'
-      };
-      fb.textContent = msgs[num];
-    } else {
-      btn.classList.add('wrong');
-      fb.className = 'feedback err';
-      fb.textContent = 'Спробуй ще раз! Підказка є у першій вкладці «Фінальний аудит».';
+
+  // ==================== TAB 3: DETECTIVE ENGINE (PROCEDURAL + NO-REPEAT + AUDITOR MODE) ====================
+  let solvedJunior = { 1: false, 2: false, 3: false };
+  let solvedPro = { 1: false, 2: false, 3: false };
+  let juniorTaskState = {};
+  let proTaskState = {};
+  let usedJuniorSigs = { 1: new Set(), 2: new Set(), 3: new Set() };
+  let usedProSigs = { 1: new Set(), 2: new Set(), 3: new Set() };
+  let auditorState = {
+    junior: { idx: 0, order: [], selected: null, solved: false },
+    pro: { idx: 0, order: [], selected: null, solved: false }
+  };
+
+  function randInt(min, max, step = 1) {
+    const count = Math.floor((max - min) / step) + 1;
+    return min + Math.floor(Math.random() * count) * step;
+  }
+
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function pickUniqueFromPool(pool, usedSet, getKey) {
+    let available = pool.filter(item => !usedSet.has(getKey(item)));
+    if (available.length === 0) { usedSet.clear(); available = pool.slice(); }
+    const chosen = available[Math.floor(Math.random() * available.length)];
+    usedSet.add(getKey(chosen));
+    return chosen;
+  }
+
+  window.openSlovnykTerm = function(termQuery) {
+    const fab = document.querySelector('.zs-slovnyk-fab');
+    if (fab) {
+      fab.click();
+      setTimeout(() => {
+        const inp = document.querySelector('.zs-slovnyk-search');
+        if (inp) {
+          inp.value = termQuery;
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }, 60);
     }
   };
 
-  window.checkProQuiz = function(num, expected) {
-    const val = Number(document.getElementById('pqIn' + num).value);
-    const fb = document.getElementById('pqFb' + num);
-    if (val === expected) {
-      fb.className = 'feedback ok';
-      const msgs = {
-        1: '✓ Точно! 150 ÷ 150 × 100% = 100% фінансової незалежності.',
-        2: '✓ Вірно! 75 ÷ 25 = 3 рази покриття короткострокових боргів.',
-        3: '✓ Бездоганно! Фінальний баланс Епізоду 7 становить 150 = 150.'
-      };
-      fb.textContent = msgs[num];
-    } else {
-      fb.className = 'feedback err';
-      fb.textContent = 'Поки не збігається. Перевір розрахунок у Режимі Зошита на другій вкладці!';
+  function renderJuniorQuests() {
+    const container = document.getElementById('juniorQuestsContainer');
+    if (!container) return;
+    let htmlStr = '';
+    for (let i = 1; i <= 3; i++) {
+      if (!juniorTaskState[i]) {
+        juniorTaskState[i] = { data: genJuniorTask(i), retries: 0, locked: false, status: null, chosenIdx: null };
+      }
+      const st = juniorTaskState[i];
+      const d = st.data;
+      const coin = solvedJunior[i];
+      const coinBadge = coin === 'gold'
+        ? '<span class="coin-pill gold">🪙 Золота монета (з 1-ї спроби!)</span>'
+        : (coin === 'silver'
+          ? '<span class="coin-pill silver">🥈 Срібна монета (зараховано!)</span>'
+          : '<span class="coin-pill">Очікує розв’язання</span>');
+
+      const btnsHtml = d.options.map((opt, idx) => {
+        let cls = 'opt-btn';
+        if (st.locked && st.chosenIdx === idx) cls += opt.ok ? ' correct' : ' wrong';
+        const letters = ['А', 'Б', 'В'];
+        return `<button class="${cls}" ${st.locked ? 'disabled' : ''} onclick="answerJuniorQuest(${i}, ${idx})">${letters[idx]}) ${opt.text}</button>`;
+      }).join('');
+
+      let fbHtml = '';
+      if (st.status === 'ok') {
+        fbHtml = `<div class="feedback ok">✅ ${d.okMsg}</div>`;
+      } else if (st.status === 'err') {
+        const retryLabel = d.isLogic ? '🔄 Інше запитання' : '🔄 Нові числа';
+        fbHtml = `<div class="feedback err">🐦 ${d.errMsg}</div>
+          <div class="quest-actions">
+            <button class="retry-btn" onclick="retryJuniorQuest(${i})">${retryLabel}</button>
+            <button class="dict-chip" onclick="openSlovnykTerm('${d.dictTerm}')">📖 Що таке «${d.dictTerm}»?</button>
+          </div>`;
+      }
+
+      htmlStr += `<div class="quiz-card">
+        <div class="quest-head-row">
+          <span class="quest-badge">${d.badge}</span>
+          ${coinBadge}
+        </div>
+        <div><strong>${d.title}</strong></div>
+        <div style="margin:6px 0 8px;font-size:0.9rem;">${d.text}</div>
+        <div class="quiz-opts">${btnsHtml}</div>
+        ${fbHtml}
+      </div>`;
     }
+    container.innerHTML = htmlStr;
+    const vals = Object.values(solvedJunior);
+    const g = vals.filter(v => v === 'gold').length;
+    const s = vals.filter(v => v === 'silver').length;
+    const tot = g + s;
+    document.getElementById('scoreJunior').textContent = `Зараховано: ${tot} / 3` + (tot ? ` (🪙 ${g}${s ? ' · 🥈 ' + s : ''})` : '');
+  }
+
+  window.answerJuniorQuest = function(qNum, idx) {
+    const st = juniorTaskState[qNum];
+    if (!st || st.locked) return;
+    st.locked = true;
+    st.chosenIdx = idx;
+    if (st.data.options[idx].ok) {
+      st.status = 'ok';
+      solvedJunior[qNum] = st.retries === 0 ? 'gold' : 'silver';
+    } else {
+      st.status = 'err';
+    }
+    renderJuniorQuests();
+  };
+
+  window.retryJuniorQuest = function(qNum) {
+    const st = juniorTaskState[qNum];
+    juniorTaskState[qNum] = {
+      data: genJuniorTask(qNum),
+      retries: (st ? st.retries : 0) + 1,
+      locked: false, status: null, chosenIdx: null
+    };
+    renderJuniorQuests();
+  };
+
+  function renderProQuests() {
+    const container = document.getElementById('proQuestsContainer');
+    if (!container) return;
+    let htmlStr = '';
+    for (let i = 1; i <= 3; i++) {
+      if (!proTaskState[i]) {
+        proTaskState[i] = { data: genProTask(i), retries: 0, status: null, showHint: false, lastVal: '' };
+      }
+      const st = proTaskState[i];
+      const d = st.data;
+      const coin = solvedPro[i];
+      const coinBadge = coin === 'gold'
+        ? '<span class="coin-pill gold">🪙 Золото (з 1-ї спроби!)</span>'
+        : (coin === 'silver'
+          ? '<span class="coin-pill silver">🥈 Срібло (розв’язано!)</span>'
+          : '<span class="coin-pill">Відкрита справа</span>');
+
+      let fbHtml = '';
+      if (st.status === 'ok') {
+        fbHtml = `<div class="feedback ok">✅ ${d.okMsg}</div>`;
+      } else if (st.status === 'err') {
+        fbHtml = `<div class="feedback err">🐦 Поки не збігається (введено: ${st.lastVal}). Перевір формулу або візьми нові числа!</div>
+          <div class="quest-actions">
+            <button class="retry-btn" onclick="retryProQuest(${i})">🔄 Нові числа</button>
+            <button class="dict-chip" onclick="openSlovnykTerm('${d.dictTerm}')">📖 Що таке «${d.dictTerm}»?</button>
+          </div>`;
+      }
+
+      htmlStr += `<div class="quiz-card">
+        <div class="quest-head-row">
+          <span class="quest-badge">${d.badge}</span>
+          ${coinBadge}
+        </div>
+        <div><strong>${d.title}</strong></div>
+        <div style="margin:6px 0 8px;font-size:0.9rem;">${d.text}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input type="number" step="any" id="pqIn${i}" value="${st.status === 'ok' ? d.expected : st.lastVal}" placeholder="Твоя відповідь..." ${st.status === 'ok' ? 'disabled' : ''}>
+          <button class="btn btn-primary btn-sm" onclick="checkProQuest(${i})" ${st.status === 'ok' ? 'disabled' : ''}>Перевірити</button>
+          <button class="btn btn-outline btn-sm" onclick="toggleProHint(${i})">💡 Підказка</button>
+        </div>
+        ${st.showHint ? `<div class="hint-box" style="margin-top:8px;">${d.hint}</div>` : ''}
+        ${fbHtml}
+      </div>`;
+    }
+    container.innerHTML = htmlStr;
+    const vals = Object.values(solvedPro);
+    const g = vals.filter(v => v === 'gold').length;
+    const s = vals.filter(v => v === 'silver').length;
+    const tot = g + s;
+    document.getElementById('scorePro').textContent = `Розв’язано: ${tot} / 3` + (tot ? ` (🪙 ${g}${s ? ' · 🥈 ' + s : ''})` : '');
+  }
+
+  window.toggleProHint = function(qNum) {
+    if (!proTaskState[qNum]) return;
+    proTaskState[qNum].showHint = !proTaskState[qNum].showHint;
+    renderProQuests();
+  };
+
+  window.checkProQuest = function(qNum) {
+    const st = proTaskState[qNum];
+    if (!st || st.status === 'ok') return;
+    const inp = document.getElementById('pqIn' + qNum);
+    const val = Number(inp ? inp.value : NaN);
+    if (isNaN(val) || (inp && inp.value.trim() === '')) return;
+    st.lastVal = inp.value.trim();
+    if (Math.abs(val - st.data.expected) < 0.01) {
+      st.status = 'ok';
+      solvedPro[qNum] = st.retries === 0 ? 'gold' : 'silver';
+    } else {
+      st.status = 'err';
+      st.retries += 1;
+    }
+    renderProQuests();
+  };
+
+  window.retryProQuest = function(qNum) {
+    const st = proTaskState[qNum];
+    proTaskState[qNum] = {
+      data: genProTask(qNum),
+      retries: (st ? st.retries : 0) + 1,
+      status: null, showHint: false, lastVal: ''
+    };
+    renderProQuests();
+  };
+
+  function ensureAuditorOrder(level) {
+    const st = auditorState[level];
+    const len = AUDITOR_CASES[level].length;
+    if (!st.order || st.order.length !== len) {
+      st.order = shuffleArr(Array.from({ length: len }, (_, i) => i));
+      st.idx = 0;
+    }
+  }
+
+  function renderAuditor(level) {
+    ensureAuditorOrder(level);
+    const st = auditorState[level];
+    const list = AUDITOR_CASES[level];
+    const cur = list[st.order[st.idx % list.length]];
+    const rowsEl = document.getElementById(level === 'junior' ? 'auditorJuniorRows' : 'auditorProRows');
+    const fbEl = document.getElementById(level === 'junior' ? 'auditorJuniorFb' : 'auditorProFb');
+    if (!rowsEl) return;
+
+    rowsEl.innerHTML = cur.rows.map((r, idx) => {
+      let cls = 'auditor-row-btn';
+      if (st.solved && r.bad) cls += ' caught';
+      else if (st.selected === idx) cls += ' selected';
+      const neutralTag = st.solved && r.bad ? '✓ Сторно' : `Рядок ${idx + 1}`;
+      return `<button type="button" class="${cls}" ${st.solved ? 'disabled' : ''} onclick="selectAuditorRow('${level}', ${idx})">
+        <span>${idx + 1}. ${r.text}</span>
+        <span class="auditor-tag">${neutralTag}</span>
+      </button>`;
+    }).join('');
+
+    if (!st.solved && fbEl && !fbEl.dataset.keep) {
+      fbEl.className = 'feedback';
+      fbEl.textContent = '';
+    }
+  }
+
+  window.selectAuditorRow = function(level, idx) {
+    const st = auditorState[level];
+    if (st.solved) return;
+    st.selected = idx;
+    const fbEl = document.getElementById(level === 'junior' ? 'auditorJuniorFb' : 'auditorProFb');
+    if (fbEl) { fbEl.dataset.keep = ''; fbEl.className = 'feedback'; fbEl.textContent = ''; }
+    renderAuditor(level);
+  };
+
+  window.checkAuditorCase = function(level) {
+    ensureAuditorOrder(level);
+    const st = auditorState[level];
+    const list = AUDITOR_CASES[level];
+    const cur = list[st.order[st.idx % list.length]];
+    const fbEl = document.getElementById(level === 'junior' ? 'auditorJuniorFb' : 'auditorProFb');
+    if (st.selected === null) {
+      fbEl.dataset.keep = '1';
+      fbEl.className = 'feedback err';
+      fbEl.textContent = 'Спочатку натисни на підозрілий рядок вище!';
+      return;
+    }
+    if (cur.rows[st.selected].bad) {
+      st.solved = true;
+      fbEl.dataset.keep = '1';
+      fbEl.className = 'feedback ok';
+      fbEl.textContent = '✅ ' + cur.okMsg;
+    } else {
+      fbEl.dataset.keep = '1';
+      fbEl.className = 'feedback err';
+      fbEl.textContent = '🐦 ' + cur.errMsg;
+    }
+    renderAuditor(level);
+  };
+
+  window.nextAuditorCase = function(level) {
+    ensureAuditorOrder(level);
+    const st = auditorState[level];
+    st.idx += 1;
+    if (st.idx >= AUDITOR_CASES[level].length) {
+      st.order = shuffleArr(Array.from({ length: AUDITOR_CASES[level].length }, (_, i) => i));
+      st.idx = 0;
+    }
+    st.selected = null;
+    st.solved = false;
+    const fbEl = document.getElementById(level === 'junior' ? 'auditorJuniorFb' : 'auditorProFb');
+    if (fbEl) { fbEl.dataset.keep = ''; fbEl.className = 'feedback'; fbEl.textContent = ''; }
+    renderAuditor(level);
+  };
+
+  window.resetDetective = function(level) {
+    if (level === 'junior') {
+      solvedJunior = { 1: false, 2: false, 3: false };
+      juniorTaskState = {};
+      renderJuniorQuests();
+      nextAuditorCase('junior');
+    } else {
+      solvedPro = { 1: false, 2: false, 3: false };
+      proTaskState = {};
+      renderProQuests();
+      nextAuditorCase('pro');
+    }
+  };
+
+  const JUNIOR_LOGIC_Q3 = [
+    {
+      id: 'final_rank',
+      title: 'Яке найвище звання Гільдії відкривається у фіналі?',
+      text: 'Після повного річного аудиту та відкриття всіх 7 шестерень яке фінальне звання отримує дослідник?',
+      okMsg: 'Молодець! Фінальне звання Тому 3 — Рівень 7 · Майстер-Аудитор Дубового Банку!',
+      errMsg: 'Хе-хе, це ще вище звання! Спробуй інше запитання!',
+      dictTerm: 'Фінансова звітність',
+      options: [
+        { text: 'Рівень 7 · Майстер-Аудитор', ok: true },
+        { text: 'Головний Аудитор', ok: false },
+        { text: 'Аудитор-Аналітик', ok: false }
+      ]
+    },
+    {
+      id: 'indep_100',
+      title: 'Що означає фінансова незалежність 100%?',
+      text: 'На фініші року в пекарні 150 золотих активів і 0 боргів (усі 150 — власний капітал + прибуток). Що це означає?',
+      okMsg: 'Точно! Усе майно пекарні повністю належить самій пекарні без жодного чужого боргу!',
+      errMsg: 'Хе-хе, 0 боргів означає повну незалежність! Спробуй інше запитання!',
+      dictTerm: 'Власний капітал',
+      options: [
+        { text: 'Усе майно пекарні повністю власне, боргів немає', ok: true },
+        { text: 'У пекарні закінчилися всі гроші в касі', ok: false },
+        { text: 'Половина пекарні належить банку', ok: false }
+      ]
+    },
+    {
+      id: 'x3_sign',
+      title: 'Що означає знак «×3» над дверцятами Скарбниці?',
+      text: 'На старті в Епізоді 1 власний капітал Борсука був 50 золотих, а наприкінці року (50 + 100) став 150. Чому над дверцятами знак ×3?',
+      okMsg: 'Браво! Власний статок пекарні зріс рівно утричі (50 × 3 = 150)!',
+      errMsg: 'Хе-хе, поділи 150 на 50 і спробуй інше запитання!',
+      dictTerm: 'Рентабельність капіталу',
+      options: [
+        { text: 'Власні кошти пекарні зросли рівно в 3 рази (50 → 150)', ok: true },
+        { text: 'У пекарні стало 3 однакові печі', ok: false },
+        { text: 'Ціни на пироги виросли в 3 рази', ok: false }
+      ]
+    },
+    {
+      id: 'liquidity_reserve',
+      title: 'Із чого складається грошовий резерв пекарні на фініші?',
+      text: 'На фініші Епізоду 7 у пекарні є 10 золотих на картці-жетоні та 60 золотих на депозиті. Скільки разом швидких коштів?',
+      okMsg: 'Саме так! 10 + 60 = 70 золотих надійного грошового резерву (ліквідності)!',
+      errMsg: 'Хе-хе, склади картку (10) та депозит (60) — спробуй інше запитання!',
+      dictTerm: 'Ліквідність',
+      options: [
+        { text: '70 золотих (картка 10 + депозит 60)', ok: true },
+        { text: 'Лише 10 золотих', ok: false },
+        { text: '150 золотих готівкою', ok: false }
+      ]
+    },
+    {
+      id: 'audit_goal',
+      title: 'Навіщо Мудра Сова проводить річний аудит?',
+      text: 'Наприкінці року команда звіряє всі 7 епізодів, баланс і коефіцієнти здоров’я. Яка головна мета аудиту?',
+      okMsg: 'Правильно! Переконатися, що всі записи чесні, баланс сходиться, а справа фінансово здорова!',
+      errMsg: 'Хе-хе, аудит — це чесна перевірка здоров’я справи! Спробуй інше запитання!',
+      dictTerm: 'Фінансова звітність',
+      options: [
+        { text: 'Перевірити чесність обліку, рівність балансу та фінансове здоров’я', ok: true },
+        { text: 'Придумати нові приховані комісії', ok: false },
+        { text: 'Закрити пекарню назавжди', ok: false }
+      ]
+    },
+    {
+      id: 'flour_season',
+      title: 'Закупівля борошна (−20) на новий сезон',
+      text: 'Наприкінці Епізоду 7 Борсук купив свіже борошно за 20 золотих із картки. Чи змінилася загальна сума балансу (150)?',
+      okMsg: 'Точно! Картка (−20) перетворилася на Запаси (+20) — загальний баланс залишився 150 = 150!',
+      errMsg: 'Хе-хе, це обмін активів усередині лівої шальки! Спробуй інше запитання!',
+      dictTerm: 'Баланс',
+      options: [
+        { text: 'Ні, це обмін активів (Картка −20, Запаси +20), баланс далі 150 = 150', ok: true },
+        { text: 'Так, баланс впав до 130', ok: false },
+        { text: 'Так, з’явився новий борг 20', ok: false }
+      ]
+    }
+  ];
+
+  function genJuniorTask(qNum) {
+    const used = usedJuniorSigs[qNum];
+    if (qNum === 1) {
+      let cash, debt, sig;
+      for (let t = 0; t < 40; t++) {
+        debt = randInt(15, 40, 5);
+        cash = randInt(debt + 10, debt + 50, 5);
+        sig = `${cash}-${debt}`;
+        if (!used.has(sig)) break;
+      }
+      used.add(sig);
+      const remCash = cash - debt;
+      const opts = shuffleArr([
+        { text: `${remCash} золотих (і борг 0)`, ok: true },
+        { text: `${cash} золотих`, ok: false },
+        { text: `${debt} золотих`, ok: false }
+      ]);
+      return {
+        sig, badge: 'Завдання 1 · Повне закриття кредиту',
+        title: 'Скільки залишилося на картці після закриття боргу?',
+        text: `На картці-жетоні було <strong>${cash} золотих</strong>. Пекарня повністю повернула Дубовому Банку залишок кредиту <strong>${debt} золотих</strong>. Скільки залишилося на картці?`,
+        okMsg: `Точно! ${cash} − ${debt} = ${remCash} золотих на картці, а борг став 0!`,
+        errMsg: 'Хе-хе, відніми суму повернутого кредиту від залишку на картці й спробуй нові числа!',
+        dictTerm: 'Зобов’язання', options: opts
+      };
+    }
+    if (qNum === 2) {
+      const presets = [
+        { start: 50, mult: 3 }, { start: 40, mult: 2 }, { start: 30, mult: 4 },
+        { start: 60, mult: 3 }, { start: 25, mult: 4 }, { start: 50, mult: 2 }
+      ];
+      const p = pickUniqueFromPool(presets, used, x => `${x.start}-${x.mult}`);
+      const end = p.start * p.mult;
+      const opts = shuffleArr([
+        { text: `У ${p.mult} рази`, ok: true },
+        { text: `У ${p.mult + 1} рази`, ok: false },
+        { text: `У ${p.mult === 2 ? 4 : p.mult - 1} рази`, ok: false }
+      ]);
+      return {
+        sig: `${p.start}-${p.mult}`, badge: 'Завдання 2 · Зростання власного капіталу',
+        title: 'У скільки разів зріс власний статок?',
+        text: `На старті року власний капітал становив <strong>${p.start} золотих</strong>, а на фініші року разом із прибутком досяг <strong>${end} золотих</strong>. У скільки разів зріс власний статок?`,
+        okMsg: `Вірно! ${end} ÷ ${p.start} = рівно у ${p.mult} рази!`,
+        errMsg: 'Хе-хе, поділи фінальну суму на стартовий капітал і спробуй нові числа!',
+        dictTerm: 'Рентабельність капіталу', options: opts
+      };
+    }
+    const v = pickUniqueFromPool(JUNIOR_LOGIC_Q3, used, x => x.id);
+    return {
+      sig: v.id, badge: 'Завдання 3 · Фінальний аудит і Гільдія',
+      title: v.title, text: v.text, okMsg: v.okMsg, errMsg: v.errMsg,
+      dictTerm: v.dictTerm, options: shuffleArr(v.options), isLogic: true
+    };
+  }
+
+  function genProTask(qNum) {
+    const used = usedProSigs[qNum];
+    if (qNum === 1) {
+      const presets = [
+        { own: 150, total: 150 }, { own: 160, total: 200 }, { own: 90, total: 120 },
+        { own: 140, total: 200 }, { own: 180, total: 200 }, { own: 75, total: 100 }
+      ];
+      const p = pickUniqueFromPool(presets, used, x => `${x.own}-${x.total}`);
+      const pct = Math.round((p.own / p.total) * 100);
+      return {
+        sig: `${p.own}-${p.total}`, expected: pct,
+        badge: 'Справа 1 · Фінансова незалежність (%)',
+        title: 'Обчисли частку власних джерел (у %)',
+        text: `Власний капітал разом із накопиченим прибутком складає <strong>${p.own} золотих</strong> із <strong>${p.total} золотих</strong> загального балансу. Якою є фінансова незалежність (у %)?`,
+        hint: `Поділи власні джерела (${p.own}) на загальний баланс (${p.total}) і помнож на 100%.`,
+        okMsg: `Точно! ${p.own} ÷ ${p.total} × 100% = ${pct}% фінансової незалежності.`,
+        dictTerm: 'Власний капітал'
+      };
+    }
+    if (qNum === 2) {
+      const presets = [
+        { liq: 75, sd: 25 }, { liq: 80, sd: 40 }, { liq: 120, sd: 30 },
+        { liq: 90, sd: 30 }, { liq: 100, sd: 20 }, { liq: 60, sd: 15 }
+      ];
+      const p = pickUniqueFromPool(presets, used, x => `${x.liq}-${x.sd}`);
+      const cov = p.liq / p.sd;
+      return {
+        sig: `${p.liq}-${p.sd}`, expected: cov,
+        badge: 'Справа 2 · Покриття поточних боргів',
+        title: 'У скільки разів оборотні активи перекривають борг?',
+        text: `Крамниця Білочки Асі має оборотних активів на <strong>${p.liq} золотих</strong>, а короткостроковий борг постачальникам — <strong>${p.sd} золотих</strong>. У скільки разів оборотні активи покривають короткостроковий борг?`,
+        hint: `Поділи оборотні активи (${p.liq}) на короткостроковий борг (${p.sd}).`,
+        okMsg: `Вірно! ${p.liq} ÷ ${p.sd} = ${cov} рази покриття поточних боргів.`,
+        dictTerm: 'Ліквідність'
+      };
+    }
+    let cash, inv, equip, dep, sig;
+    for (let t = 0; t < 40; t++) {
+      cash = randInt(10, 35, 5);
+      inv = randInt(15, 40, 5);
+      equip = randInt(50, 80, 10);
+      dep = randInt(40, 70, 10);
+      sig = `${cash}-${inv}-${equip}-${dep}`;
+      if (!used.has(sig)) break;
+    }
+    used.add(sig);
+    const total = cash + inv + equip + dep;
+    return {
+      sig, expected: total,
+      badge: 'Справа 3 · Підсумок річного балансу',
+      title: 'Знайди фінальний підсумок активів (баланс)',
+      text: `Наприкінці року в пекарні: Картка-жетон <strong>${cash}</strong>, Запаси <strong>${inv}</strong>, Обладнання <strong>${equip}</strong>, Депозит <strong>${dep}</strong> (боргів 0). Чому дорівнює підсумок річного балансу?`,
+      hint: `Склади всі 4 активи: ${cash} + ${inv} + ${equip} + ${dep}.`,
+      okMsg: `Бездоганно! ${cash} + ${inv} + ${equip} + ${dep} = ${total} золотих (баланс ${total} = ${total}).`,
+      dictTerm: 'Баланс'
+    };
+  }
+
+  const AUDITOR_CASES = {
+    junior: [
+      {
+        rows: [
+          { text: 'Повне закриття кредиту (−20): Картка −20 | Кредит банку −20', bad: false },
+          { text: 'Закупівля борошна (−20): Запаси +20, Картка −20 | Права шалька 0', bad: false },
+          { text: 'Фінальний баланс Епізоду 7: Активи 150 | Пасиви 170', bad: true }
+        ],
+        okMsg: 'Браво! У чесному балансі обидві шальки завжди рівні: 150 = 150 (бо кредит 20 закрито)!',
+        errMsg: 'Цей рядок правильний. Перевір рівність фінального балансу!'
+      },
+      {
+        rows: [
+          { text: 'Власний капітал 50 + Прибуток 100 = 150 власних золотих', bad: false },
+          { text: 'Старт 50 → Фініш 150: власні кошти зросли у 2 рази', bad: true },
+          { text: 'Кредит 0 → Боргове навантаження 0%', bad: false }
+        ],
+        okMsg: 'Сторно! 150 ÷ 50 = у 3 рази (знак ×3 над дверцятами Скарбниці), а не в 2!',
+        errMsg: 'Тут усе вірно. Перевір, у скільки разів 150 більше за 50!'
+      },
+      {
+        rows: [
+          { text: 'Картка 10 + Запаси 20 + Обладнання 60 + Депозит 60 = 150 з.', bad: false },
+          { text: 'Фінансова незалежність при 0 боргів = 100%', bad: false },
+          { text: 'Закупівля борошна на 20 з. зменшила власний прибуток до 80 з.', bad: true }
+        ],
+        okMsg: 'Точно! Закупівля борошна — це обмін активів (Картка → Запаси), прибуток залишився 100!',
+        errMsg: 'Цей розрахунок вірний. Перевір вплив закупівлі борошна на прибуток!'
+      },
+      {
+        rows: [
+          { text: 'Швидкі кошти пекарні: Картка 10 + Депозит 60 = 70 з.', bad: false },
+          { text: 'Крамниця має 75 оборотних активів і 25 боргу → покриття 3 рази', bad: false },
+          { text: 'Погашення кредиту (−20) збільшує суму балансу зі 170 до 190', bad: true }
+        ],
+        okMsg: 'Викрито! Погашення боргу зменшує обидві шальки на 20 (170 → 150), а не збільшує!',
+        errMsg: 'Цей запис правильний. Перевір, як погашення кредиту змінює баланс!'
+      },
+      {
+        rows: [
+          { text: 'Капітал 50, Прибуток 100, Кредит 0 → Пасиви 150', bad: false },
+          { text: 'Боргове навантаження при 40 з. боргу із 200 з. активів = 20%', bad: false },
+          { text: 'Фінансова незалежність при 160 власних із 200 активів = 60%', bad: true }
+        ],
+        okMsg: 'Сторно! 160 ÷ 200 × 100% = 80% фінансової незалежності, а не 60%!',
+        errMsg: 'Тут усе точно. Перевір частку 160 від 200!'
+      },
+      {
+        rows: [
+          { text: 'Річний аудит перевіряє чесність записів і коефіцієнти здоров’я', bad: false },
+          { text: 'Сейф-код переносить прогрес Гільдії між телефоном і комп’ютером', bad: false },
+          { text: 'Якщо боргів 0, то боргове навантаження становить 100%', bad: true }
+        ],
+        okMsg: 'Точно! Якщо боргів 0, то боргове навантаження = 0%, а 100% — це фінансова незалежність!',
+        errMsg: 'Це правильне твердження. Шукай плутанину між незалежністю й борговим навантаженням!'
+      }
+    ],
+    pro: [
+      {
+        rows: [
+          { text: 'Погашення кредиту 20 → Дт Кредит банку / Кт Картка-жетон (20)', bad: false },
+          { text: 'Закупівля борошна 20 → Дт Картка-жетон / Кт Запаси (20)', bad: true },
+          { text: 'Фінансова незалежність: 150 ÷ 150 = 100%', bad: false }
+        ],
+        okMsg: 'Сторно! При закупівлі зростають Запаси (Дт Запаси) і списується Картка (Кт)!',
+        errMsg: 'Цей запис коректний. Перевір напрям Дт/Кт при закупівлі борошна!'
+      },
+      {
+        rows: [
+          { text: 'Погашення кредиту 20 → Дт Прибуток / Кт Картка-жетон (20)', bad: true },
+          { text: 'Закупівля борошна 20 → Дт Запаси / Кт Картка-жетон (20)', bad: false },
+          { text: 'Покриття боргів: 75 ÷ 25 = 3.0x', bad: false }
+        ],
+        okMsg: 'Викрито! Повернення тіла кредиту зменшує зобов’язання (Дт Кредит банку), а не Прибуток!',
+        errMsg: 'Тут усе вірно. Перевір проводку погашення тіла кредиту!'
+      },
+      {
+        rows: [
+          { text: 'Активи 200, Власні 160, Борги 40 → Незалежність 80%, Борг 20%', bad: false },
+          { text: 'Активи 120, Власні 90, Борги 30 → Незалежність 75%, Борг 25%', bad: false },
+          { text: 'Погашення кредиту 20 → Дт Картка-жетон / Кт Кредит банку (20)', bad: true }
+        ],
+        okMsg: 'Сторно! Переплутано Дт і Кт: погашення боргу — це Дт Кредит банку / Кт Картка-жетон!',
+        errMsg: 'Коефіцієнти пораховано вірно. Перевір проводку погашення кредиту!'
+      },
+      {
+        rows: [
+          { text: 'Закупівля борошна 20 → Дт Прибуток (Витрати) / Кт Картка-жетон (20)', bad: true },
+          { text: 'Погашення кредиту 20 → Дт Кредит банку / Кт Картка-жетон (20)', bad: false },
+          { text: 'Підсумок річного балансу: 150 = 150', bad: false }
+        ],
+        okMsg: 'Блискучий аудит! Закуплене на новий сезон борошно — це актив (Дт Запаси), а не витрата поточного року!',
+        errMsg: 'Цей запис без помилок. Перевір облік закупівлі запасів на новий сезон!'
+      },
+      {
+        rows: [
+          { text: 'ROE при прибутку 100 на стартовий капітал 50 = 200%', bad: false },
+          { text: 'Ліквідні кошти: Картка 10 + Депозит 60 = 70 з.', bad: false },
+          { text: 'Погашення кредиту 20 → Дт Кредит банку (20) / Кт Картка-жетон (10)', bad: true }
+        ],
+        okMsg: 'Точно! Порушено подвійний запис (20 ≠ 10): з картки списується рівно 20 золотих!',
+        errMsg: 'Ці показники вірні. Шукай порушення рівності Дт = Кт!'
+      },
+      {
+        rows: [
+          { text: 'Закупівля борошна 20 → Дт Запаси / Кт Картка-жетон (20)', bad: false },
+          { text: 'Погашення кредиту 20 → Дт Кредит банку / Кт Депозит (20), хоча платили з картки', bad: true },
+          { text: 'Боргове навантаження на фініші Еп. 7 = 0%', bad: false }
+        ],
+        okMsg: 'Сторно! Депозит 60 залишився недоторканим — кредит погасили з Картки-жетона (Кт Картка-жетон)!',
+        errMsg: 'Цей запис правильний. Перевір, із якого рахунку погасили кредит!'
+      }
+    ]
   };
 
   // UI Sync
@@ -1520,6 +2206,10 @@
   };
 
   // Init
+  renderJuniorQuests();
+  renderProQuests();
+  renderAuditor('junior');
+  renderAuditor('pro');
   renderVaultSvg();
   renderProCaseTabs();
   renderWorkbook();

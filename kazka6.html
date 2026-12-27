@@ -528,6 +528,129 @@
     .grid-3 { grid-template-columns: 1fr 1fr; }
     .gears-grid { grid-template-columns: repeat(4, 1fr); }
   }
+
+  /* Anti-guess Detective & Auditor Mode (v5.4) */
+  .det-score-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--accent-soft);
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    padding: 9px 13px;
+    margin-bottom: 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--accent);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .quest-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .quest-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--gold-light);
+    color: var(--gold-dark);
+  }
+  body.mode-pro .quest-badge {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .coin-pill {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #F4E9CE;
+    color: var(--muted);
+  }
+  .coin-pill.gold { background: #FFF2C2; color: #7D5308; border: 1px solid #D9A73E; }
+  .coin-pill.silver { background: #EDF1F4; color: #3D4E5C; border: 1px solid #A8BAC9; }
+  .opt-btn:disabled { cursor: default; opacity: 0.78; }
+  .opt-btn.correct:disabled { opacity: 1; }
+  .quest-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 9px;
+    align-items: center;
+  }
+  .retry-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--gold-dark);
+    background: #FFF6DC;
+    color: #5D3C08;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .retry-btn:hover { background: #F5E3B3; }
+  .dict-chip {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px dashed var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .auditor-card {
+    background: linear-gradient(180deg, #FFFDF7 0%, #FAF2DF 100%);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 16px;
+  }
+  body.mode-pro .auditor-card {
+    background: linear-gradient(180deg, #FFFFFF 0%, #EDF3F8 100%);
+    border-color: #8FB1CC;
+  }
+  .auditor-row-btn {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border-radius: 9px;
+    border: 1.5px solid #D8C59C;
+    background: #FFFDF7;
+    font-size: 0.86rem;
+    color: var(--ink);
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .auditor-row-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .auditor-row-btn.selected { border-color: var(--gold-dark); background: #FFF5D6; box-shadow: 0 0 0 2px rgba(201,154,75,0.28); }
+  .auditor-row-btn.caught { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); font-weight: 700; }
+  .auditor-row-btn:disabled { cursor: default; }
+  .auditor-tag {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #F1E5C8;
+    color: #5C4418;
+    white-space: nowrap;
+  }
+  body.mode-pro .auditor-tag { background: #DFECF5; color: var(--accent); }
+
 </style>
 </head>
 <body>
@@ -760,69 +883,50 @@
     <!-- TAB 3: DETECTIVE -->
     <section class="tab-panel" id="tab3">
       <div class="card only-junior">
-        <h3>🕵️ Справа № 6 · Детектив деталей (8–10 років)</h3>
-        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--muted);">Обери правильну відповідь А, Б або В — і перевір, як працюють валовий прибуток, знос та скарбничка громади.</p>
-
-        <div class="quiz-card">
-          <div><strong>Завдання 1.</strong> На святковому ярмарку Борсук Борис продав пирогів на 50 золотих, використавши борошна на 12 золотих. Скільки становить валовий прибуток від ярмарку?</div>
-          <div class="quiz-opts">
-            <button class="opt-btn" onclick="checkJuniorQuiz(1, this, false)">А) 50 золотих</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(1, this, true)">Б) 38 золотих</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(1, this, false)">В) 62 золотих</button>
+        <div class="det-score-bar">
+          <span>🔍 Справа № 6 · Детектив деталей (8–10 років)</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="scoreJunior">Зараховано: 0 / 3</span>
+            <button class="btn btn-outline btn-sm" onclick="resetDetective('junior')">🔄 Нова гра</button>
           </div>
-          <div class="feedback" id="jqFb1"></div>
         </div>
-
-        <div class="quiz-card">
-          <div><strong>Завдання 2.</strong> Чому вартість обладнання пекарні зменшилася з 70 до 60 золотих?</div>
-          <div class="quiz-opts">
-            <button class="opt-btn" onclick="checkJuniorQuiz(2, this, false)">А) Частину печі продали Лису Патрикію</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(2, this, true)">Б) Обладнання попрацювало сезон і частково зносилося (амортизація −10)</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(2, this, false)">В) Ворона пропустила рядок у Гросбусі</button>
+        <div id="juniorQuestsContainer"></div>
+        <div class="auditor-card">
+          <div class="quest-head-row">
+            <span class="quest-badge">🕵️ Режим Ревізора · 1 хв гри</span>
+            <button class="btn btn-outline btn-sm" onclick="nextAuditorCase('junior')">🔄 Інший кейс</button>
           </div>
-          <div class="feedback" id="jqFb2"></div>
-        </div>
-
-        <div class="quiz-card">
-          <div><strong>Завдання 3.</strong> Скільки золотих Борсук Борис переказав до Податкової скарбнички громади, після чого на картці-жетоні залишилося 50 золотих?</div>
-          <div class="quiz-opts">
-            <button class="opt-btn" onclick="checkJuniorQuiz(3, this, true)">А) 11 золотих</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(3, this, false)">Б) 20 золотих</button>
-            <button class="opt-btn" onclick="checkJuniorQuiz(3, this, false)">В) 38 золотих</button>
+          <h4 style="margin:4px 0 6px;color:var(--accent);">Злови помилку у звіті про прибутки та знос!</h4>
+          <p style="font-size:0.86rem;margin:0 0 10px;">Серед 3 записів про ярмарок, амортизацію та податки є <strong>1 помилка</strong>. Обери її та зроби сторно:</p>
+          <div id="auditorJuniorRows"></div>
+          <div class="quest-actions">
+            <button class="btn btn-primary btn-sm" onclick="checkAuditorCase('junior')">🔍 Зробити сторно</button>
           </div>
-          <div class="feedback" id="jqFb3"></div>
+          <div class="feedback" id="auditorJuniorFb"></div>
         </div>
       </div>
 
       <div class="card only-pro">
-        <h3>🕵️ Справа № 6 · Розрахунковий практикум P&amp;L (11–15+ років)</h3>
-        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--muted);">Введи точне число у кожній справі та натисни «Перевірити».</p>
-
-        <div class="quiz-card">
-          <div><strong>Справа 1 · Чистий прибуток майстерні.</strong> За квартал майстерня Бобра Гната отримала виручку 120 золотих, собівартість матеріалів — 45 золотих, амортизація верстатів — 15 золотих, податок до бюджету громади — 12 золотих. Чому дорівнює чистий прибуток?</div>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-            <input type="number" id="pqIn1" placeholder="Чистий прибуток (з.)...">
-            <button class="btn btn-primary btn-sm" onclick="checkProQuiz(1, 48)">Перевірити</button>
+        <div class="det-score-bar">
+          <span>🎓 Справа № 6 · Розрахунковий практикум P&amp;L (11–15+ років)</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="scorePro">Розв’язано: 0 / 3</span>
+            <button class="btn btn-outline btn-sm" onclick="resetDetective('pro')">🔄 Нові справи</button>
           </div>
-          <div class="feedback" id="pqFb1"></div>
         </div>
-
-        <div class="quiz-card">
-          <div><strong>Справа 2 · Річна амортизація.</strong> Крамниця Білочки Асі придбала холодильну вітрину за 80 золотих зі строком корисного використання 4 роки (ліквідаційна вартість 0). На скільки золотих щороку зменшуватиметься балансова вартість вітрини?</div>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-            <input type="number" id="pqIn2" placeholder="Амортизація за рік...">
-            <button class="btn btn-primary btn-sm" onclick="checkProQuiz(2, 20)">Перевірити</button>
+        <div id="proQuestsContainer"></div>
+        <div class="auditor-card">
+          <div class="quest-head-row">
+            <span class="quest-badge">🕵️ Режим Ревізора · Аудит</span>
+            <button class="btn btn-outline btn-sm" onclick="nextAuditorCase('pro')">🔄 Інший реєстр</button>
           </div>
-          <div class="feedback" id="pqFb2"></div>
-        </div>
-
-        <div class="quiz-card">
-          <div><strong>Справа 3 · Підсумковий прибуток у балансі.</strong> Після ярмарку (+38), амортизації (−10) та внеску в скарбничку громади (−11) накопичений прибуток у балансі пекарні зріс із 83 до якого числа?</div>
-          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-            <input type="number" id="pqIn3" placeholder="Прибуток у балансі...">
-            <button class="btn btn-primary btn-sm" onclick="checkProQuiz(3, 100)">Перевірити</button>
+          <h4 style="margin:4px 0 6px;color:var(--accent);">Знайди хибну проводку P&amp;L чи амортизації!</h4>
+          <p style="font-size:0.86rem;margin:0 0 10px;">Серед 3 записів Реєстру є <strong>1 помилка</strong>. Обери її та натисни «Зробити сторно»:</p>
+          <div id="auditorProRows"></div>
+          <div class="quest-actions">
+            <button class="btn btn-primary btn-sm" onclick="checkAuditorCase('pro')">🔍 Зробити сторно</button>
           </div>
-          <div class="feedback" id="pqFb3"></div>
+          <div class="feedback" id="auditorProFb"></div>
         </div>
       </div>
     </section>
@@ -1361,42 +1465,633 @@
     document.getElementById('dpRate').textContent = rate.toFixed(1) + '%';
   };
 
-  // Detective Quizzes
-  window.checkJuniorQuiz = function(num, btn, isCorrect) {
-    const parent = btn.parentElement;
-    Array.from(parent.children).forEach(b => b.classList.remove('correct', 'wrong'));
-    const fb = document.getElementById('jqFb' + num);
-    if (isCorrect) {
-      btn.classList.add('correct');
-      fb.className = 'feedback ok';
-      const msgs = {
-        1: '✓ Точно! 50 − 12 = 38 золотих валового прибутку від ярмарку.',
-        2: '✓ Вірно! Знос обладнання під час роботи поступово зменшує його вартість (амортизація).',
-        3: '✓ Молодець! 61 − 50 = 11 золотих чесного внеску до скарбнички громади.'
-      };
-      fb.textContent = msgs[num];
-    } else {
-      btn.classList.add('wrong');
-      fb.className = 'feedback err';
-      fb.textContent = 'Спробуй ще раз! Підказка є у вкладці «Спільний міст і P&L».';
+
+  // ==================== TAB 3: DETECTIVE ENGINE (PROCEDURAL + NO-REPEAT + AUDITOR MODE) ====================
+  let solvedJunior = { 1: false, 2: false, 3: false };
+  let solvedPro = { 1: false, 2: false, 3: false };
+  let juniorTaskState = {};
+  let proTaskState = {};
+  let usedJuniorSigs = { 1: new Set(), 2: new Set(), 3: new Set() };
+  let usedProSigs = { 1: new Set(), 2: new Set(), 3: new Set() };
+  let auditorState = {
+    junior: { idx: 0, order: [], selected: null, solved: false },
+    pro: { idx: 0, order: [], selected: null, solved: false }
+  };
+
+  function randInt(min, max, step = 1) {
+    const count = Math.floor((max - min) / step) + 1;
+    return min + Math.floor(Math.random() * count) * step;
+  }
+
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function pickUniqueFromPool(pool, usedSet, getKey) {
+    let available = pool.filter(item => !usedSet.has(getKey(item)));
+    if (available.length === 0) { usedSet.clear(); available = pool.slice(); }
+    const chosen = available[Math.floor(Math.random() * available.length)];
+    usedSet.add(getKey(chosen));
+    return chosen;
+  }
+
+  window.openSlovnykTerm = function(termQuery) {
+    const fab = document.querySelector('.zs-slovnyk-fab');
+    if (fab) {
+      fab.click();
+      setTimeout(() => {
+        const inp = document.querySelector('.zs-slovnyk-search');
+        if (inp) {
+          inp.value = termQuery;
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }, 60);
     }
   };
 
-  window.checkProQuiz = function(num, expected) {
-    const val = Number(document.getElementById('pqIn' + num).value);
-    const fb = document.getElementById('pqFb' + num);
-    if (val === expected) {
-      fb.className = 'feedback ok';
-      const msgs = {
-        1: '✓ Точно! 120 − 45 = 75 (валовий) → − 15 (амортизація) = 60 → − 12 (податок) = 48 золотих чистого прибутку.',
-        2: '✓ Вірно! (80 − 0) ÷ 4 = 20 золотих на рік.',
-        3: '✓ Бездоганно! 83 + 38 − 10 − 11 = 100 золотих накопиченого прибутку в балансі.'
-      };
-      fb.textContent = msgs[num];
-    } else {
-      fb.className = 'feedback err';
-      fb.textContent = 'Поки не збігається. Перевір розрахунок у Конструкторі P&L на другій вкладці!';
+  function renderJuniorQuests() {
+    const container = document.getElementById('juniorQuestsContainer');
+    if (!container) return;
+    let htmlStr = '';
+    for (let i = 1; i <= 3; i++) {
+      if (!juniorTaskState[i]) {
+        juniorTaskState[i] = { data: genJuniorTask(i), retries: 0, locked: false, status: null, chosenIdx: null };
+      }
+      const st = juniorTaskState[i];
+      const d = st.data;
+      const coin = solvedJunior[i];
+      const coinBadge = coin === 'gold'
+        ? '<span class="coin-pill gold">🪙 Золота монета (з 1-ї спроби!)</span>'
+        : (coin === 'silver'
+          ? '<span class="coin-pill silver">🥈 Срібна монета (зараховано!)</span>'
+          : '<span class="coin-pill">Очікує розв’язання</span>');
+
+      const btnsHtml = d.options.map((opt, idx) => {
+        let cls = 'opt-btn';
+        if (st.locked && st.chosenIdx === idx) cls += opt.ok ? ' correct' : ' wrong';
+        const letters = ['А', 'Б', 'В'];
+        return `<button class="${cls}" ${st.locked ? 'disabled' : ''} onclick="answerJuniorQuest(${i}, ${idx})">${letters[idx]}) ${opt.text}</button>`;
+      }).join('');
+
+      let fbHtml = '';
+      if (st.status === 'ok') {
+        fbHtml = `<div class="feedback ok">✅ ${d.okMsg}</div>`;
+      } else if (st.status === 'err') {
+        const retryLabel = d.isLogic ? '🔄 Інше запитання' : '🔄 Нові числа';
+        fbHtml = `<div class="feedback err">🐦 ${d.errMsg}</div>
+          <div class="quest-actions">
+            <button class="retry-btn" onclick="retryJuniorQuest(${i})">${retryLabel}</button>
+            <button class="dict-chip" onclick="openSlovnykTerm('${d.dictTerm}')">📖 Що таке «${d.dictTerm}»?</button>
+          </div>`;
+      }
+
+      htmlStr += `<div class="quiz-card">
+        <div class="quest-head-row">
+          <span class="quest-badge">${d.badge}</span>
+          ${coinBadge}
+        </div>
+        <div><strong>${d.title}</strong></div>
+        <div style="margin:6px 0 8px;font-size:0.9rem;">${d.text}</div>
+        <div class="quiz-opts">${btnsHtml}</div>
+        ${fbHtml}
+      </div>`;
     }
+    container.innerHTML = htmlStr;
+    const vals = Object.values(solvedJunior);
+    const g = vals.filter(v => v === 'gold').length;
+    const s = vals.filter(v => v === 'silver').length;
+    const tot = g + s;
+    document.getElementById('scoreJunior').textContent = `Зараховано: ${tot} / 3` + (tot ? ` (🪙 ${g}${s ? ' · 🥈 ' + s : ''})` : '');
+  }
+
+  window.answerJuniorQuest = function(qNum, idx) {
+    const st = juniorTaskState[qNum];
+    if (!st || st.locked) return;
+    st.locked = true;
+    st.chosenIdx = idx;
+    if (st.data.options[idx].ok) {
+      st.status = 'ok';
+      solvedJunior[qNum] = st.retries === 0 ? 'gold' : 'silver';
+    } else {
+      st.status = 'err';
+    }
+    renderJuniorQuests();
+  };
+
+  window.retryJuniorQuest = function(qNum) {
+    const st = juniorTaskState[qNum];
+    juniorTaskState[qNum] = {
+      data: genJuniorTask(qNum),
+      retries: (st ? st.retries : 0) + 1,
+      locked: false, status: null, chosenIdx: null
+    };
+    renderJuniorQuests();
+  };
+
+  function renderProQuests() {
+    const container = document.getElementById('proQuestsContainer');
+    if (!container) return;
+    let htmlStr = '';
+    for (let i = 1; i <= 3; i++) {
+      if (!proTaskState[i]) {
+        proTaskState[i] = { data: genProTask(i), retries: 0, status: null, showHint: false, lastVal: '' };
+      }
+      const st = proTaskState[i];
+      const d = st.data;
+      const coin = solvedPro[i];
+      const coinBadge = coin === 'gold'
+        ? '<span class="coin-pill gold">🪙 Золото (з 1-ї спроби!)</span>'
+        : (coin === 'silver'
+          ? '<span class="coin-pill silver">🥈 Срібло (розв’язано!)</span>'
+          : '<span class="coin-pill">Відкрита справа</span>');
+
+      let fbHtml = '';
+      if (st.status === 'ok') {
+        fbHtml = `<div class="feedback ok">✅ ${d.okMsg}</div>`;
+      } else if (st.status === 'err') {
+        fbHtml = `<div class="feedback err">🐦 Поки не збігається (введено: ${st.lastVal}). Перевір формулу або візьми нові числа!</div>
+          <div class="quest-actions">
+            <button class="retry-btn" onclick="retryProQuest(${i})">🔄 Нові числа</button>
+            <button class="dict-chip" onclick="openSlovnykTerm('${d.dictTerm}')">📖 Що таке «${d.dictTerm}»?</button>
+          </div>`;
+      }
+
+      htmlStr += `<div class="quiz-card">
+        <div class="quest-head-row">
+          <span class="quest-badge">${d.badge}</span>
+          ${coinBadge}
+        </div>
+        <div><strong>${d.title}</strong></div>
+        <div style="margin:6px 0 8px;font-size:0.9rem;">${d.text}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input type="number" step="any" id="pqIn${i}" value="${st.status === 'ok' ? d.expected : st.lastVal}" placeholder="Твоя відповідь..." ${st.status === 'ok' ? 'disabled' : ''}>
+          <button class="btn btn-primary btn-sm" onclick="checkProQuest(${i})" ${st.status === 'ok' ? 'disabled' : ''}>Перевірити</button>
+          <button class="btn btn-outline btn-sm" onclick="toggleProHint(${i})">💡 Підказка</button>
+        </div>
+        ${st.showHint ? `<div class="hint-box" style="margin-top:8px;">${d.hint}</div>` : ''}
+        ${fbHtml}
+      </div>`;
+    }
+    container.innerHTML = htmlStr;
+    const vals = Object.values(solvedPro);
+    const g = vals.filter(v => v === 'gold').length;
+    const s = vals.filter(v => v === 'silver').length;
+    const tot = g + s;
+    document.getElementById('scorePro').textContent = `Розв’язано: ${tot} / 3` + (tot ? ` (🪙 ${g}${s ? ' · 🥈 ' + s : ''})` : '');
+  }
+
+  window.toggleProHint = function(qNum) {
+    if (!proTaskState[qNum]) return;
+    proTaskState[qNum].showHint = !proTaskState[qNum].showHint;
+    renderProQuests();
+  };
+
+  window.checkProQuest = function(qNum) {
+    const st = proTaskState[qNum];
+    if (!st || st.status === 'ok') return;
+    const inp = document.getElementById('pqIn' + qNum);
+    const val = Number(inp ? inp.value : NaN);
+    if (isNaN(val) || (inp && inp.value.trim() === '')) return;
+    st.lastVal = inp.value.trim();
+    if (Math.abs(val - st.data.expected) < 0.01) {
+      st.status = 'ok';
+      solvedPro[qNum] = st.retries === 0 ? 'gold' : 'silver';
+    } else {
+      st.status = 'err';
+      st.retries += 1;
+    }
+    renderProQuests();
+  };
+
+  window.retryProQuest = function(qNum) {
+    const st = proTaskState[qNum];
+    proTaskState[qNum] = {
+      data: genProTask(qNum),
+      retries: (st ? st.retries : 0) + 1,
+      status: null, showHint: false, lastVal: ''
+    };
+    renderProQuests();
+  };
+
+  function ensureAuditorOrder(level) {
+    const st = auditorState[level];
+    const len = AUDITOR_CASES[level].length;
+    if (!st.order || st.order.length !== len) {
+      st.order = shuffleArr(Array.from({ length: len }, (_, i) => i));
+      st.idx = 0;
+    }
+  }
+
+  function renderAuditor(level) {
+    ensureAuditorOrder(level);
+    const st = auditorState[level];
+    const list = AUDITOR_CASES[level];
+    const cur = list[st.order[st.idx % list.length]];
+    const rowsEl = document.getElementById(level === 'junior' ? 'auditorJuniorRows' : 'auditorProRows');
+    const fbEl = document.getElementById(level === 'junior' ? 'auditorJuniorFb' : 'auditorProFb');
+    if (!rowsEl) return;
+
+    rowsEl.innerHTML = cur.rows.map((r, idx) => {
+      let cls = 'auditor-row-btn';
+      if (st.solved && r.bad) cls += ' caught';
+      else if (st.selected === idx) cls += ' selected';
+      const neutralTag = st.solved && r.bad ? '✓ Сторно' : `Рядок ${idx + 1}`;
+      return `<button type="button" class="${cls}" ${st.solved ? 'disabled' : ''} onclick="selectAuditorRow('${level}', ${idx})">
+        <span>${idx + 1}. ${r.text}</span>
+        <span class="auditor-tag">${neutralTag}</span>
+      </button>`;
+    }).join('');
+
+    if (!st.solved && fbEl && !fbEl.dataset.keep) {
+      fbEl.className = 'feedback';
+      fbEl.textContent = '';
+    }
+  }
+
+  window.selectAuditorRow = function(level, idx) {
+    const st = auditorState[level];
+    if (st.solved) return;
+    st.selected = idx;
+    const fbEl = document.getElementById(level === 'junior' ? 'auditorJuniorFb' : 'auditorProFb');
+    if (fbEl) { fbEl.dataset.keep = ''; fbEl.className = 'feedback'; fbEl.textContent = ''; }
+    renderAuditor(level);
+  };
+
+  window.checkAuditorCase = function(level) {
+    ensureAuditorOrder(level);
+    const st = auditorState[level];
+    const list = AUDITOR_CASES[level];
+    const cur = list[st.order[st.idx % list.length]];
+    const fbEl = document.getElementById(level === 'junior' ? 'auditorJuniorFb' : 'auditorProFb');
+    if (st.selected === null) {
+      fbEl.dataset.keep = '1';
+      fbEl.className = 'feedback err';
+      fbEl.textContent = 'Спочатку натисни на підозрілий рядок вище!';
+      return;
+    }
+    if (cur.rows[st.selected].bad) {
+      st.solved = true;
+      fbEl.dataset.keep = '1';
+      fbEl.className = 'feedback ok';
+      fbEl.textContent = '✅ ' + cur.okMsg;
+    } else {
+      fbEl.dataset.keep = '1';
+      fbEl.className = 'feedback err';
+      fbEl.textContent = '🐦 ' + cur.errMsg;
+    }
+    renderAuditor(level);
+  };
+
+  window.nextAuditorCase = function(level) {
+    ensureAuditorOrder(level);
+    const st = auditorState[level];
+    st.idx += 1;
+    if (st.idx >= AUDITOR_CASES[level].length) {
+      st.order = shuffleArr(Array.from({ length: AUDITOR_CASES[level].length }, (_, i) => i));
+      st.idx = 0;
+    }
+    st.selected = null;
+    st.solved = false;
+    const fbEl = document.getElementById(level === 'junior' ? 'auditorJuniorFb' : 'auditorProFb');
+    if (fbEl) { fbEl.dataset.keep = ''; fbEl.className = 'feedback'; fbEl.textContent = ''; }
+    renderAuditor(level);
+  };
+
+  window.resetDetective = function(level) {
+    if (level === 'junior') {
+      solvedJunior = { 1: false, 2: false, 3: false };
+      juniorTaskState = {};
+      renderJuniorQuests();
+      nextAuditorCase('junior');
+    } else {
+      solvedPro = { 1: false, 2: false, 3: false };
+      proTaskState = {};
+      renderProQuests();
+      nextAuditorCase('pro');
+    }
+  };
+
+  const JUNIOR_LOGIC_Q3 = [
+    {
+      id: 'depr_why',
+      title: 'Чому зменшилася вартість обладнання пекарні?',
+      text: 'На початку Епізоду 6 обладнання пекарні коштувало 70 золотих, а наприкінці — 60 золотих. Чому так сталося?',
+      okMsg: 'Вірно! Обладнання попрацювало сезон і частково зносилося — це амортизація (−10 золотих).',
+      errMsg: 'Хе-хе, піч ніхто не продавав! Подумай про знос обладнання й спробуй інше запитання!',
+      dictTerm: 'Амортизація',
+      options: [
+        { text: 'Обладнання попрацювало сезон і частково зносилося (амортизація −10)', ok: true },
+        { text: 'Частину печі продали Лису Патрикію', ok: false },
+        { text: 'Ворона пропустила рядок у Гросбусі', ok: false }
+      ]
+    },
+    {
+      id: 'tax_purpose',
+      title: 'Навіщо громаді Податкова скарбничка?',
+      text: 'Борсук Борис переказав 11 золотих до Податкової скарбнички громади. На що йдуть ці спільні кошти?',
+      okMsg: 'Точно! На спільні речі для всього містечка: міцний міст, школу та вуличні ліхтарі!',
+      errMsg: 'Хе-хе, податки йдуть на спільні потреби громади! Спробуй інше запитання!',
+      dictTerm: 'Податки',
+      options: [
+        { text: 'На спільний міст, лісову школу та вуличні ліхтарі', ok: true },
+        { text: 'На особисті подарунки для Ворони', ok: false },
+        { text: 'На погашення боргу Лиса Патрикія', ok: false }
+      ]
+    },
+    {
+      id: 'gross_vs_net',
+      title: 'Чим валовий прибуток відрізняється від чистого?',
+      text: 'На ярмарку валовий прибуток був +38, а чистий прибуток періоду — +17. Що відняли від валового прибутку?',
+      okMsg: 'Браво! Відняли амортизацію обладнання (−10) та чесний податок громаді (−11)!',
+      errMsg: 'Хе-хе, пригадай сходинки прибутку на першій вкладці! Спробуй інше запитання!',
+      dictTerm: 'Прибуток',
+      options: [
+        { text: 'Амортизацію (знос обладнання) та податок до бюджету громади', ok: true },
+        { text: 'Лише вартість борошна вдруге', ok: false },
+        { text: 'Увесь власний капітал Борсука', ok: false }
+      ]
+    },
+    {
+      id: 'depr_cash',
+      title: 'Чи виходять монети з картки при амортизації?',
+      text: 'Коли пекарня врахувала амортизацію обладнання (−10 золотих), чи зменшилася кількість монет на картці-жетоні?',
+      okMsg: 'Саме так! Амортизація зменшує вартість обладнання та прибуток, але гроші з картки в цей момент не списуються!',
+      errMsg: 'Хе-хе, амортизація — це не платіж готівкою! Спробуй інше запитання!',
+      dictTerm: 'Амортизація',
+      options: [
+        { text: 'Ні, зменшилася вартість обладнання й прибуток, а картка не змінилася', ok: true },
+        { text: 'Так, з картки одразу списали 10 золотих', ok: false },
+        { text: 'Так, виріс кредит Дубового Банку', ok: false }
+      ]
+    },
+    {
+      id: 'public_budget',
+      title: 'Хто контролює спільний бюджет громади?',
+      text: 'У Сонячному Лісі всі мешканці бачать, скільки монет зібрано на міст, школу й ліхтарі. Чому прозорість важлива?',
+      okMsg: 'Молодець! Прозорий бюджет громади гарантує, що кожна монета піде на корисну спільну справу!',
+      errMsg: 'Хе-хе, прозорість потрібна для довіри всіх мешканців! Спробуй інше запитання!',
+      dictTerm: 'Бюджет',
+      options: [
+        { text: 'Щоб кожен бачив чесний розподіл монет на міст, школу й ліхтарі', ok: true },
+        { text: 'Щоб ніхто не знав, скільки коштує міст', ok: false },
+        { text: 'Щоб не записувати податки в гросбух', ok: false }
+      ]
+    },
+    {
+      id: 'pnl_order',
+      title: 'Яка перша сходинка звіту про прибутки (P&L)?',
+      text: 'Із чого починається розрахунок чистого прибутку в Конструкторі P&L?',
+      okMsg: 'Точно! Спочатку беремо Виручку, потім віднімаємо собівартість, знос і податок!',
+      errMsg: 'Хе-хе, починаємо завжди з Виручки від продажів! Спробуй інше запитання!',
+      dictTerm: 'Доходи',
+      options: [
+        { text: 'Із Виручки від продажу товарів', ok: true },
+        { text: 'Із залишку борошна на складі', ok: false },
+        { text: 'Із вартості нової печі', ok: false }
+      ]
+    }
+  ];
+
+  function genJuniorTask(qNum) {
+    const used = usedJuniorSigs[qNum];
+    if (qNum === 1) {
+      let rev, cogs, sig;
+      for (let t = 0; t < 40; t++) {
+        rev = randInt(40, 100, 5);
+        cogs = randInt(10, Math.floor(rev * 0.45), 2);
+        sig = `${rev}-${cogs}`;
+        if (!used.has(sig)) break;
+      }
+      used.add(sig);
+      const gross = rev - cogs;
+      const opts = shuffleArr([
+        { text: `${gross} золотих`, ok: true },
+        { text: `${rev} золотих`, ok: false },
+        { text: `${rev + cogs} золотих`, ok: false }
+      ]);
+      return {
+        sig, badge: 'Завдання 1 · Валовий прибуток',
+        title: 'Скільки становить валовий прибуток ярмарку?',
+        text: `На святковому ярмарку Борсук Борис продав пирогів на <strong>${rev} золотих</strong>, використавши борошна на <strong>${cogs} золотих</strong>. Скільки становить валовий прибуток?`,
+        okMsg: `Точно! ${rev} − ${cogs} = ${gross} золотих валового прибутку.`,
+        errMsg: 'Хе-хе, відніми вартість борошна від виручки й спробуй нові числа!',
+        dictTerm: 'Прибуток', options: opts
+      };
+    }
+    if (qNum === 2) {
+      let gross, depr, tax, sig;
+      for (let t = 0; t < 40; t++) {
+        gross = randInt(35, 75, 5);
+        depr = randInt(6, 16, 2);
+        tax = randInt(5, 14, 1);
+        sig = `${gross}-${depr}-${tax}`;
+        if (!used.has(sig)) break;
+      }
+      used.add(sig);
+      const net = gross - depr - tax;
+      const opts = shuffleArr([
+        { text: `${net} золотих`, ok: true },
+        { text: `${gross - depr} золотих`, ok: false },
+        { text: `${gross - tax} золотих`, ok: false }
+      ]);
+      return {
+        sig, badge: 'Завдання 2 · Чистий прибуток періоду',
+        title: 'Скільки чистого прибутку залишилося?',
+        text: `Валовий прибуток склав <strong>${gross} золотих</strong>. Пекарня врахувала знос обладнання <strong>−${depr}</strong> і сплатила податок у скарбничку громади <strong>−${tax}</strong>. Який чистий прибуток?`,
+        okMsg: `Молодець! ${gross} − ${depr} − ${tax} = ${net} золотих чистого прибутку!`,
+        errMsg: 'Хе-хе, відніми від валового прибутку і знос, і податок — спробуй нові числа!',
+        dictTerm: 'Прибуток', options: opts
+      };
+    }
+    const v = pickUniqueFromPool(JUNIOR_LOGIC_Q3, used, x => x.id);
+    return {
+      sig: v.id, badge: 'Завдання 3 · Амортизація та бюджет громади',
+      title: v.title, text: v.text, okMsg: v.okMsg, errMsg: v.errMsg,
+      dictTerm: v.dictTerm, options: shuffleArr(v.options), isLogic: true
+    };
+  }
+
+  function genProTask(qNum) {
+    const used = usedProSigs[qNum];
+    if (qNum === 1) {
+      let rev, cogs, depr, tax, sig;
+      for (let t = 0; t < 40; t++) {
+        rev = randInt(90, 180, 10);
+        cogs = randInt(30, 65, 5);
+        depr = randInt(10, 25, 5);
+        tax = randInt(8, 22, 2);
+        sig = `${rev}-${cogs}-${depr}-${tax}`;
+        if (!used.has(sig)) break;
+      }
+      used.add(sig);
+      const net = rev - cogs - depr - tax;
+      return {
+        sig, expected: net,
+        badge: 'Справа 1 · Чистий прибуток (P&L)',
+        title: 'Обчисли чистий прибуток майстерні',
+        text: `За квартал майстерня Бобра Гната отримала виручку <strong>${rev} золотих</strong>, собівартість матеріалів — <strong>${cogs}</strong>, амортизація верстатів — <strong>${depr}</strong>, податок громаді — <strong>${tax}</strong>. Чому дорівнює чистий прибуток?`,
+        hint: `Відніми послідовно: ${rev} − ${cogs} − ${depr} − ${tax}.`,
+        okMsg: `Точно! ${rev} − ${cogs} = ${rev - cogs} (валовий) → − ${depr} − ${tax} = ${net} золотих чистого прибутку.`,
+        dictTerm: 'Прибуток'
+      };
+    }
+    if (qNum === 2) {
+      const presets = [
+        { cost: 80, life: 4 }, { cost: 100, life: 5 }, { cost: 120, life: 6 },
+        { cost: 90, life: 3 }, { cost: 150, life: 5 }, { cost: 160, life: 8 }
+      ];
+      const p = pickUniqueFromPool(presets, used, x => `${x.cost}-${x.life}`);
+      const ann = p.cost / p.life;
+      return {
+        sig: `${p.cost}-${p.life}`, expected: ann,
+        badge: 'Справа 2 · Лінійна амортизація',
+        title: 'Знайди річну суму амортизації',
+        text: `Крамниця Білочки Асі придбала холодильну вітрину за <strong>${p.cost} золотих</strong> зі строком корисного використання <strong>${p.life} роки</strong> (ліквідаційна вартість 0). На скільки золотих щороку зменшуватиметься її вартість?`,
+        hint: `Поділи первісну вартість (${p.cost}) на строк служби (${p.life}).`,
+        okMsg: `Вірно! ${p.cost} ÷ ${p.life} = ${ann} золотих амортизації щороку.`,
+        dictTerm: 'Амортизація'
+      };
+    }
+    let startProf, gross, depr, tax, sig;
+    for (let t = 0; t < 40; t++) {
+      startProf = randInt(60, 95, 1);
+      gross = randInt(30, 50, 2);
+      depr = randInt(8, 16, 2);
+      tax = randInt(6, 15, 1);
+      sig = `${startProf}-${gross}-${depr}-${tax}`;
+      if (!used.has(sig)) break;
+    }
+    used.add(sig);
+    const endProf = startProf + gross - depr - tax;
+    return {
+      sig, expected: endProf,
+      badge: 'Справа 3 · Накопичений прибуток у балансі',
+      title: 'Знайди підсумковий прибуток у балансі',
+      text: `На старті сезону накопичений прибуток становив <strong>${startProf} золотих</strong>. Після ярмарку (<strong>+${gross}</strong>), амортизації (<strong>−${depr}</strong>) та податку (<strong>−${tax}</strong>) до якого числа зріс прибуток у балансі?`,
+      hint: `Обчисли: ${startProf} + ${gross} − ${depr} − ${tax}.`,
+      okMsg: `Бездоганно! ${startProf} + ${gross} − ${depr} − ${tax} = ${endProf} золотих у балансі.`,
+      dictTerm: 'Прибуток'
+    };
+  }
+
+  const AUDITOR_CASES = {
+    junior: [
+      {
+        rows: [
+          { text: 'Ярмарок: Виручка +50, Борошно −12 → Валовий прибуток +38', bad: false },
+          { text: 'Амортизація (−10): Картка −10 | Прибуток −10', bad: true },
+          { text: 'Внесок у скарбничку громади (−11): Картка −11 | Прибуток −11', bad: false }
+        ],
+        okMsg: 'Браво! Амортизація зменшує Обладнання (−10), а не Картку-жетон!',
+        errMsg: 'Цей запис правильний. Перевір, який актив зменшує амортизація!'
+      },
+      {
+        rows: [
+          { text: 'Виручка 50 − Борошно 12 = Валовий прибуток 38', bad: false },
+          { text: 'Валовий 38 − Знос 10 − Податок 11 = Чистий прибуток 27', bad: true },
+          { text: 'Обладнання 70 − Знос 10 = 60 золотих', bad: false }
+        ],
+        okMsg: 'Сторно! 38 − 10 − 11 = 17 золотих чистого прибутку, а не 27!',
+        errMsg: 'Цей розрахунок вірний. Перевір віднімання в чистому прибутку!'
+      },
+      {
+        rows: [
+          { text: 'Податки громади фінансують міст, школу й ліхтарі', bad: false },
+          { text: 'Сплата податку (−11) збільшує чистий прибуток пекарні на +11', bad: true },
+          { text: 'Амортизація показує поступовий знос обладнання', bad: false }
+        ],
+        okMsg: 'Точно! Податок — це обов’язковий внесок до бюджету, який зменшує чистий прибуток (−11).',
+        errMsg: 'Це правильне твердження. Шукай помилку про вплив податку на прибуток!'
+      },
+      {
+        rows: [
+          { text: 'Обладнання 80 з. на 4 роки → річна амортизація 20 з./рік', bad: false },
+          { text: 'Обладнання 100 з. на 5 років → річна амортизація 25 з./рік', bad: true },
+          { text: 'Накопичений прибуток: 83 + 17 = 100 золотих', bad: false }
+        ],
+        okMsg: 'Викрито! 100 ÷ 5 = 20 золотих на рік, а не 25!',
+        errMsg: 'Тут усе вірно. Перевір ділення для 100 золотих на 5 років!'
+      },
+      {
+        rows: [
+          { text: 'Ярмарок: Картка +50, Запаси −12 | Прибуток +50', bad: true },
+          { text: 'Амортизація: Обладнання −10 | Прибуток −10', bad: false },
+          { text: 'Податок громаді: Картка −11 | Прибуток −11', bad: false }
+        ],
+        okMsg: 'Сторно! Не відняли собівартість борошна (−12): прибуток має зрости на +38, а не +50!',
+        errMsg: 'Цей рядок у рівновазі. Перевір прибуток від ярмарку!'
+      },
+      {
+        rows: [
+          { text: 'На картці було 61, сплатили податок 11 → залишилося 50 з.', bad: false },
+          { text: 'Обладнання було 70, знос 10 → стало 60 з.', bad: false },
+          { text: 'Якщо не враховувати знос, прибуток у звіті занижується', bad: true }
+        ],
+        okMsg: 'Точно! Якщо ігнорувати знос, прибуток у звіті штучно завищується, а не занижується!',
+        errMsg: 'Цей підрахунок точний. Перевір висновок про ігнорування зносу!'
+      }
+    ],
+    pro: [
+      {
+        rows: [
+          { text: 'Виручка ярмарку 50 → Дт Картка-жетон / Кт Прибуток (50)', bad: false },
+          { text: 'Амортизація 10 → Дт Обладнання / Кт Прибуток (10)', bad: true },
+          { text: 'Податок громаді 11 → Дт Прибуток / Кт Картка-жетон (11)', bad: false }
+        ],
+        okMsg: 'Сторно! Амортизація зменшує Прибуток (Дт) і зменшує Обладнання (Кт)!',
+        errMsg: 'Ця проводка коректна. Перевір напрям Дт/Кт при амортизації!'
+      },
+      {
+        rows: [
+          { text: 'Списання борошна 12 → Дт Прибуток (Витрати) / Кт Запаси (12)', bad: false },
+          { text: 'Податок громаді 11 → Дт Картка-жетон / Кт Прибуток (11)', bad: true },
+          { text: 'Амортизація 10 → Дт Прибуток (Знос) / Кт Обладнання (10)', bad: false }
+        ],
+        okMsg: 'Викрито! Сплата податку зменшує Прибуток (Дт) і списує кошти з Картки (Кт)!',
+        errMsg: 'Цей запис правильний. Перевір проводку сплати податку!'
+      },
+      {
+        rows: [
+          { text: 'Амортизація 10 → Дт Прибуток (Знос) / Кт Картка-жетон (10)', bad: true },
+          { text: 'Виручка 50 → Дт Картка-жетон / Кт Прибуток (50)', bad: false },
+          { text: 'Списання борошна 12 → Дт Прибуток / Кт Запаси (12)', bad: false }
+        ],
+        okMsg: 'Точно! Амортизація не списує готівку — вона зменшує балансову вартість обладнання (Кт Обладнання)!',
+        errMsg: 'Тут усе вірно. Шукай помилку в кредиті проводки амортизації!'
+      },
+      {
+        rows: [
+          { text: 'P&L: Виручка 120 − Собівартість 45 − Знос 15 − Податок 12 = 48', bad: false },
+          { text: 'Лінійна амортизація (80 − 0) ÷ 4 роки = 20 з./рік (25%)', bad: false },
+          { text: 'Списання борошна 12 → Дт Запаси / Кт Прибуток (12)', bad: true }
+        ],
+        okMsg: 'Сторно! Списання запасів іде в Кредит Запасів (Дт Прибуток / Кт Запаси)!',
+        errMsg: 'Цей розрахунок вірний. Перевір проводку списання борошна!'
+      },
+      {
+        rows: [
+          { text: 'Виручка 50 → Дт Картка-жетон (50) / Кт Прибуток (38)', bad: true },
+          { text: 'Амортизація 10 → Дт Прибуток / Кт Обладнання (10)', bad: false },
+          { text: 'Податок 11 → Дт Прибуток / Кт Картка-жетон (11)', bad: false }
+        ],
+        okMsg: 'Блискучий аудит! Порушено рівність Дт = Кт (50 ≠ 38): виручка проводиться на 50, а борошно 12 списується окремо!',
+        errMsg: 'Ця проводка збалансована. Шукай порушення рівності Дт = Кт!'
+      },
+      {
+        rows: [
+          { text: 'Податок 11 → Дт Кредит банку / Кт Картка-жетон (11)', bad: true },
+          { text: 'Виручка 50 → Дт Картка-жетон / Кт Прибуток (50)', bad: false },
+          { text: 'Амортизація 10 → Дт Прибуток / Кт Обладнання (10)', bad: false }
+        ],
+        okMsg: 'Сторно! Податок зменшує прибуток (Дт Прибуток), а не кредит Дубового Банку!',
+        errMsg: 'Цей запис правильний. Перевір дебет при сплаті податку!'
+      }
+    ]
   };
 
   // UI Sync
@@ -1575,6 +2270,10 @@
   };
 
   // Init
+  renderJuniorQuests();
+  renderProQuests();
+  renderAuditor('junior');
+  renderAuditor('pro');
   renderPnlSvg();
   renderProCaseTabs();
   renderWorkbook();
