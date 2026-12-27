@@ -2076,7 +2076,7 @@
   </div>
 
   <div class="footer-note">
-    «Хто вміє рахувати й тримати баланс — того не обдурить жодна хитрість!» · Хроніки Золотого Сувою · Том 3 (Канон v5.3)
+    «Хто вміє рахувати й тримати баланс — того не обдурить жодна хитрість!» · Хроніки Золотого Сувою · Том 3 · © ДАРІКСАНВІКІ, 2026
   </div>
 </div>
 
@@ -2126,12 +2126,28 @@
   let activeTab = 'scales';
   let mode = 'kids'; // 'kids' | 'teens'
 
-  // TAB 1 STATE (STRICTLY 6 BASIC ACCOUNTS OF EPISODE 1)
-  let state = { cash: 0, inv: 0, equip: 0, capital: 0, profit: 0, debt: 0, trap: 0 };
+  // TAB 1 STATE (INDEPENDENT PER AGE MODE: KIDS vs TEENS)
+  function emptySimState() { return { cash: 0, inv: 0, equip: 0, capital: 0, profit: 0, debt: 0, trap: 0 }; }
+  let simStore = {
+    kids:  { state: emptySimState(), historyStack: [], ledger: [] },
+    teens: { state: emptySimState(), historyStack: [], ledger: [] }
+  };
+  let state = simStore.kids.state;
+  let historyStack = simStore.kids.historyStack;
+  let ledger = simStore.kids.ledger;
   let kidsOpsDone = { start: false, flour: false, oven: false, bake: false, payDebt: false };
   const KIDS_OPS_ORDER = ['start', 'flour', 'oven', 'bake', 'payDebt'];
-  let historyStack = [];
-  let ledger = [];
+
+  function syncModePointers(targetMode) {
+    // Save current pointers back before switching
+    simStore[mode].state = state;
+    simStore[mode].historyStack = historyStack;
+    simStore[mode].ledger = ledger;
+    mode = targetMode;
+    state = simStore[mode].state;
+    historyStack = simStore[mode].historyStack;
+    ledger = simStore[mode].ledger;
+  }
 
   // TAB 2 WORKBOOK STATE (INDEPENDENT SANDBOX FOR ALL 6 WORKBOOKS)
   let wbState = { cash: 0, inv: 0, equip: 0, capital: 0, profit: 0, debt: 0 };
@@ -2271,7 +2287,7 @@
   }
 
   function setMode(newMode) {
-    mode = newMode;
+    syncModePointers(newMode);
     document.body.classList.toggle('mode-kids', mode === 'kids');
     document.body.classList.toggle('mode-teens', mode === 'teens');
     document.getElementById('modeKids').classList.toggle('active', mode === 'kids');
@@ -2342,9 +2358,11 @@
     // 2. Scales Tab Badge & Next-Step Card
     const leftTotal = state.cash + state.inv + state.equip + state.trap;
     const rightTotal = state.capital + state.profit + state.debt;
-    const scalesDone = (leftTotal === 75 && rightTotal === 75 && state.trap === 0);
     const teensDoneCount = teenCases.filter(c => isCaseDone(c)).length;
     const activeStepsCount = mode === 'kids' ? kidsStepsCount : teensDoneCount;
+    const scalesDone = mode === 'kids'
+      ? (leftTotal === 75 && rightTotal === 75 && state.trap === 0)
+      : (teensDoneCount === 5 && leftTotal === 75 && rightTotal === 75 && state.trap === 0);
 
     const bScales = document.getElementById('tabBadgeScales');
     if (bScales) {
@@ -2478,7 +2496,7 @@
       if (caseProgress[cur.id] < cur.steps.length) {
         caseProgress[cur.id] += 1;
       }
-      historyStack.push({ state: prev, ledgerLen: ledger.length, caseProgress: prevProg, kidsOpsDone: prevOps });
+      historyStack.push({ state: prev, ledgerLen: ledger.length, caseProgress: prevProg });
       ledger.push({
         title: step.ledgerTitle,
         kidsL: step.kidsL,
@@ -2624,9 +2642,10 @@
 
   function resetSim() {
     gearCelebratedThisSession = false;
-    state = { cash: 0, inv: 0, equip: 0, capital: 0, profit: 0, debt: 0, trap: 0 };
+    state = emptySimState();
     historyStack = [];
     ledger = [];
+    simStore[mode] = { state, historyStack, ledger };
     caseProgress = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
     kidsOpsDone = { start: false, flour: false, oven: false, bake: false, payDebt: false };
     activeCaseIdx = 0;
@@ -3213,7 +3232,7 @@
       hint: 'Підказка Єнота Семена: у бухгалтерії сторінки не виривають, а скасовують помилковий запис.',
       okMsg: 'Саме так! Сторно — це чесний виправний запис, який прибирає помилку й повертає баланс.',
       errMsg: 'Хе-хе, сторінки з гросбуха не виривають! Спробуй інше запитання!',
-      dictTerm: 'Первинний документ',
+      dictTerm: 'Сторно',
       options: [
         { text: 'Виправний запис, який скасовує помилку й повертає рівновагу', ok: true },
         { text: 'Виривання зіпсованої сторінки з гросбуха', ok: false },
@@ -3808,6 +3827,10 @@
         state,
         historyStack: historyStack.slice(-30),
         ledger,
+        simStore: {
+          kids: { state: simStore.kids.state, historyStack: simStore.kids.historyStack.slice(-20), ledger: simStore.kids.ledger },
+          teens: { state: simStore.teens.state, historyStack: simStore.teens.historyStack.slice(-20), ledger: simStore.teens.ledger }
+        },
         activeCaseIdx,
         caseProgress,
         kidsOpsDone,
@@ -3860,9 +3883,21 @@
         if (data && typeof data === 'object') {
           if (data.mode === 'kids' || data.mode === 'teens') mode = data.mode;
           if (['scales', 'workbook', 'detective', 'roadmap'].includes(data.activeTab)) activeTab = data.activeTab;
-          if (data.state) state = Object.assign({ cash: 0, inv: 0, equip: 0, capital: 0, profit: 0, debt: 0, trap: 0 }, data.state);
-          if (Array.isArray(data.historyStack)) historyStack = data.historyStack;
-          if (Array.isArray(data.ledger)) ledger = data.ledger;
+          if (data.simStore && data.simStore.kids && data.simStore.teens) {
+            simStore.kids.state = Object.assign(emptySimState(), data.simStore.kids.state || {});
+            simStore.kids.historyStack = Array.isArray(data.simStore.kids.historyStack) ? data.simStore.kids.historyStack : [];
+            simStore.kids.ledger = Array.isArray(data.simStore.kids.ledger) ? data.simStore.kids.ledger : [];
+            simStore.teens.state = Object.assign(emptySimState(), data.simStore.teens.state || {});
+            simStore.teens.historyStack = Array.isArray(data.simStore.teens.historyStack) ? data.simStore.teens.historyStack : [];
+            simStore.teens.ledger = Array.isArray(data.simStore.teens.ledger) ? data.simStore.teens.ledger : [];
+          } else if (data.state) {
+            simStore[mode].state = Object.assign(emptySimState(), data.state);
+            simStore[mode].historyStack = Array.isArray(data.historyStack) ? data.historyStack : [];
+            simStore[mode].ledger = Array.isArray(data.ledger) ? data.ledger : [];
+          }
+          state = simStore[mode].state;
+          historyStack = simStore[mode].historyStack;
+          ledger = simStore[mode].ledger;
           if (typeof data.activeCaseIdx === 'number' && data.activeCaseIdx >= 0 && data.activeCaseIdx < teenCases.length) activeCaseIdx = data.activeCaseIdx;
           if (data.caseProgress) caseProgress = Object.assign({ 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, data.caseProgress);
           if (data.kidsOpsDone) kidsOpsDone = Object.assign({ start: false, flour: false, oven: false, bake: false, payDebt: false }, data.kidsOpsDone);
