@@ -1442,6 +1442,94 @@
   body.mode-teens .ep-nav-link { border-color: var(--teen-accent); color: var(--teen-accent); }
   body.mode-teens .ep-nav-link.primary { background: var(--teen-accent); color: #fff; }
 
+
+  /* Gear Lock (Manual Calculation) & Safe Reset (v5.6) */
+  .gear-lock-card {
+    margin: 14px 0;
+    padding: 15px 16px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #FFF8E1 0%, #F7E8BE 100%);
+    border: 2.5px solid var(--gold-dark);
+    box-shadow: 0 4px 14px rgba(158, 107, 30, 0.18);
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .gear-lock-card h4 {
+    margin: 0 0 6px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 16px;
+    color: var(--emerald-dark);
+  }
+  body.mode-teens .gear-lock-card {
+    background: linear-gradient(135deg, #EDF5FB 0%, #DAE8F4 100%);
+    border-color: var(--teen-accent);
+  }
+  body.mode-teens .gear-lock-card h4 { color: var(--teen-accent); }
+  .gear-lock-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 10px;
+  }
+  .gear-lock-row input {
+    width: 140px;
+    padding: 9px 11px;
+    border-radius: 8px;
+    border: 2px solid var(--gold-dark);
+    font-size: 16px;
+    font-weight: 800;
+    background: #fff;
+    color: var(--ink);
+  }
+  .gear-lock-row button {
+    padding: 9px 15px;
+    border: none;
+    border-radius: 8px;
+    background: var(--emerald);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  body.mode-teens .gear-lock-row button { background: var(--teen-accent); }
+  .gear-lock-fb {
+    margin-top: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    min-height: 16px;
+  }
+  .gear-lock-fb.err { color: var(--danger); }
+  .safe-reset-details {
+    margin-top: 18px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px dashed #CDB27B;
+    background: rgba(255, 253, 247, 0.6);
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .safe-reset-details summary {
+    cursor: pointer;
+    font-weight: 700;
+    user-select: none;
+  }
+  .danger-reset-btn {
+    margin-top: 10px;
+    padding: 8px 13px;
+    border-radius: 8px;
+    border: 1.5px solid var(--danger);
+    background: #FFF5F4;
+    color: var(--danger);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .danger-reset-btn.armed {
+    background: var(--danger);
+    color: #fff;
+  }
+
 </style>
 </head>
 <body class="mode-kids">
@@ -1645,6 +1733,18 @@
 
         <div class="builder-hint" id="teenHintBox"></div>
       </div>
+    </div>
+
+    <div id="gearLockCard" class="gear-lock-card hidden">
+      <h4>🔐 Замок Шестерні Епізоду 1 — порахуй сам!</h4>
+      <div style="font-size:13px; color:var(--ink);">
+        Усі 5 подій проведено, але підсумок на терезах сховано під <strong>?</strong>. Склади всі 3 рядки лівої шальки (<strong>Каса + Запаси + Піч</strong>) і введи число, щоб відкрити першу Шестерню!
+      </div>
+      <div class="gear-lock-row">
+        <input type="number" id="gearLockInput" placeholder="Скільки разом?">
+        <button type="button" onclick="checkGearLock()">🔑 Відкрити Шестерню</button>
+      </div>
+      <div class="gear-lock-fb" id="gearLockFb"></div>
     </div>
 
     <div id="nextFromScales" class="next-step-card hidden">
@@ -2069,6 +2169,12 @@
         </div>
       </div>
     </div>
+    <details class="safe-reset-details" id="safeResetDetails">
+      <summary>⚙️ Додатково: скинути прогрес Епізоду 1</summary>
+      <p style="margin:8px 0 4px;">Потрібно, якщо хочеш пройти Епізод 1 з самого початку (очистить Терези, Детектива та зніме Шестерню Епізоду 1 у цьому браузері).</p>
+      <button type="button" class="danger-reset-btn" id="safeResetBtn" onclick="handleSafeResetClick()">🗑️ Скинути прогрес Епізоду 1</button>
+    </details>
+
     <div class="ep-nav-row">
       <a class="ep-nav-link" href="index.html">🗺️ На карту епізодів</a>
       <a class="ep-nav-link primary" href="kazka2.html">➡️ Далі: Епізод 2</a>
@@ -2137,6 +2243,9 @@
   let ledger = simStore.kids.ledger;
   let kidsOpsDone = { start: false, flour: false, oven: false, bake: false, payDebt: false };
   const KIDS_OPS_ORDER = ['start', 'flour', 'oven', 'bake', 'payDebt'];
+  let gearUnlockedByMode = { kids: false, teens: false };
+  let safeResetArmed = false;
+  let safeResetTimer = null;
 
   function syncModePointers(targetMode) {
     // Save current pointers back before switching
@@ -2322,6 +2431,67 @@
   }
 
 
+
+  function isReadyForGearLock() {
+    const leftTotal = state.cash + state.inv + state.equip + state.trap;
+    const rightTotal = state.capital + state.profit + state.debt;
+    if (leftTotal !== 75 || rightTotal !== 75 || state.trap !== 0) return false;
+    if (mode === 'teens') {
+      return teenCases.filter(c => isCaseDone(c)).length === 5;
+    }
+    return true;
+  }
+
+  function checkGearLock() {
+    const inp = document.getElementById('gearLockInput');
+    const fb = document.getElementById('gearLockFb');
+    const val = parseInt(inp ? inp.value : '', 10);
+    if (isNaN(val) || val <= 0) {
+      fb.className = 'gear-lock-fb err';
+      fb.textContent = 'Введи суму всіх трьох рядків лівої шальки (Каса + Запаси + Піч).';
+      return;
+    }
+    if (val === 75) {
+      gearUnlockedByMode[mode] = true;
+      fb.className = 'gear-lock-fb';
+      fb.textContent = '';
+      if (inp) inp.value = '';
+      render();
+      checkAndCelebrateGear(true);
+    } else {
+      fb.className = 'gear-lock-fb err';
+      fb.textContent = `Поки не сходиться (ти ввів ${val}). Перевір додавання: ${state.cash} (Каса) + ${state.inv} (Запаси) + ${state.equip} (Піч)!`;
+    }
+  }
+
+  function handleSafeResetClick() {
+    const btn = document.getElementById('safeResetBtn');
+    if (!safeResetArmed) {
+      safeResetArmed = true;
+      btn.classList.add('armed');
+      btn.textContent = '⚠️ Точно скинути? Натисни ще раз';
+      clearTimeout(safeResetTimer);
+      safeResetTimer = setTimeout(() => {
+        safeResetArmed = false;
+        btn.classList.remove('armed');
+        btn.textContent = '🗑️ Скинути прогрес Епізоду 1';
+      }, 3500);
+      return;
+    }
+    clearTimeout(safeResetTimer);
+    safeResetArmed = false;
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      const master = readMasterSafe();
+      if (master.ep1) delete master.ep1;
+      if (master.guild && typeof master.guild.gearsMask === 'number') {
+        master.guild.gearsMask &= ~(1 << 0);
+      }
+      writeMasterSafe(master);
+    } catch (_) {}
+    location.reload();
+  }
+
   function togglePassportDrawer() {
     const drawer = document.getElementById('guildBarDrawer');
     const arrow = document.getElementById('passportArrow');
@@ -2360,9 +2530,7 @@
     const rightTotal = state.capital + state.profit + state.debt;
     const teensDoneCount = teenCases.filter(c => isCaseDone(c)).length;
     const activeStepsCount = mode === 'kids' ? kidsStepsCount : teensDoneCount;
-    const scalesDone = mode === 'kids'
-      ? (leftTotal === 75 && rightTotal === 75 && state.trap === 0)
-      : (teensDoneCount === 5 && leftTotal === 75 && rightTotal === 75 && state.trap === 0);
+    const scalesDone = Boolean(gearUnlockedByMode[mode]);
 
     const bScales = document.getElementById('tabBadgeScales');
     if (bScales) {
@@ -2402,7 +2570,7 @@
     // 4. Roadmap Tab Badge
     const bRoad = document.getElementById('tabBadgeRoadmap');
     if (bRoad) {
-      const gear1On = Boolean(guildState.gearsMask & (1 << 0));
+      const gear1On = Boolean(gearUnlockedByMode[mode]);
       if (gear1On) {
         bRoad.className = 'tab-badge done';
         bRoad.textContent = '✓';
@@ -2678,10 +2846,15 @@
     document.getElementById('leftCardTitle').textContent = mode === 'kids' ? 'Ліва шалька: Що маємо' : 'АКТИВИ (Дебет)';
     document.getElementById('rightCardTitle').textContent = mode === 'kids' ? 'Права шалька: Джерела' : 'ПАСИВИ (Капітал + Борг)';
 
-    document.getElementById('svgLeftVal').textContent = leftTotal;
-    document.getElementById('svgRightVal').textContent = rightTotal;
-    document.getElementById('leftTotal').textContent = leftTotal;
-    document.getElementById('rightTotal').textContent = rightTotal;
+    const awaitingLock = isReadyForGearLock() && !gearUnlockedByMode[mode];
+    const displayL = awaitingLock ? '?' : leftTotal;
+    const displayR = awaitingLock ? '?' : rightTotal;
+    document.getElementById('svgLeftVal').textContent = displayL;
+    document.getElementById('svgRightVal').textContent = displayR;
+    document.getElementById('leftTotal').textContent = displayL;
+    document.getElementById('rightTotal').textContent = displayR;
+    const lockCard = document.getElementById('gearLockCard');
+    if (lockCard) lockCard.classList.toggle('hidden', !awaitingLock);
 
     document.getElementById('valCash').textContent = state.cash;
     document.getElementById('valInv').textContent = state.inv;
@@ -2706,9 +2879,13 @@
     const banner = document.getElementById('statusBanner');
     if (diff === 0) {
       banner.className = 'status-banner status-ok';
-      banner.textContent = mode === 'kids'
-        ? `⚖️ Терези в ідеальній рівновазі: ${leftTotal} = ${rightTotal} золотих`
-        : `⚖️ Баланс зійшовся! Активи (${leftTotal}) = Капітал (${totalEquity}) + Борги (${totalLiab})`;
+      if (awaitingLock) {
+        banner.textContent = '🔐 Терези в рівновазі! Порахуй суму шальки нижче, щоб відкрити Шестерню!';
+      } else {
+        banner.textContent = mode === 'kids'
+          ? `⚖️ Терези в ідеальній рівновазі: ${leftTotal} = ${rightTotal} золотих`
+          : `⚖️ Баланс зійшовся! Активи (${leftTotal}) = Капітал (${totalEquity}) + Борги (${totalLiab})`;
+      }
     } else {
       banner.className = 'status-banner status-alert';
       banner.textContent = `⚠️ ДИСБАЛАНС! Ліва шалька (${leftTotal}) ≠ Права шалька (${rightTotal}) · Різниця: ${Math.abs(diff)} золотих!`;
@@ -2773,7 +2950,7 @@
       }
     }
     saveProgress();
-    checkAndCelebrateGear(leftTotal === 75 && rightTotal === 75 && state.trap === 0);
+    // Gear unlocks strictly after manual calculation in checkGearLock()
     updateProgressUI();
   }
 
@@ -3834,6 +4011,7 @@
         activeCaseIdx,
         caseProgress,
         kidsOpsDone,
+        gearUnlockedByMode,
         wbState,
         wbHistory: wbHistory.slice(-30),
         wbLedger,
@@ -3863,7 +4041,7 @@
         capital: state.capital,
         profit: state.profit,
         debt: state.debt,
-        codeNumber: (leftTotal === 75 && rightTotal === 75 && state.trap === 0) ? 75 : null,
+        codeNumber: (gearUnlockedByMode.kids || gearUnlockedByMode.teens) ? 75 : null,
         updatedAt: new Date().toISOString()
       };
       localStorage.setItem(MASTER_LEDGER_KEY, JSON.stringify(master));
@@ -3901,6 +4079,7 @@
           if (typeof data.activeCaseIdx === 'number' && data.activeCaseIdx >= 0 && data.activeCaseIdx < teenCases.length) activeCaseIdx = data.activeCaseIdx;
           if (data.caseProgress) caseProgress = Object.assign({ 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, data.caseProgress);
           if (data.kidsOpsDone) kidsOpsDone = Object.assign({ start: false, flour: false, oven: false, bake: false, payDebt: false }, data.kidsOpsDone);
+          if (data.gearUnlockedByMode) gearUnlockedByMode = Object.assign({ kids: false, teens: false }, data.gearUnlockedByMode);
           if (data.wbState) wbState = Object.assign({ cash: 0, inv: 0, equip: 0, capital: 0, profit: 0, debt: 0 }, data.wbState);
           if (Array.isArray(data.wbHistory)) wbHistory = data.wbHistory;
           if (Array.isArray(data.wbLedger)) wbLedger = data.wbLedger;
