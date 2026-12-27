@@ -2844,18 +2844,20 @@
     saveProgress();
   }
 
-  // ==================== TAB 3: DETECTIVE (ANTI-GUESS + COINS + AUDITOR MODE) ====================
+  // ==================== TAB 3: DETECTIVE (PROCEDURAL ANTI-GUESS + NO-REPEAT + AUDITOR MODE) ====================
   // solvedKids / solvedTeens store: false | 'gold' | 'silver'
   let kidsTaskState = {};
   let teensTaskState = {};
+  let usedKidsSigs = { 1: new Set(), 2: new Set(), 3: new Set() };
+  let usedTeensSigs = { 1: new Set(), 2: new Set(), 3: new Set() };
   let auditorState = {
-    kids: { idx: 0, selected: null, solved: false },
-    teens: { idx: 0, selected: null, solved: false }
+    kids: { idx: 0, order: [], selected: null, solved: false },
+    teens: { idx: 0, order: [], selected: null, solved: false }
   };
 
-  function randChoice(arr, excludeVal) {
-    const pool = arr.filter(x => x !== excludeVal);
-    return pool.length ? pool[Math.floor(Math.random() * pool.length)] : arr[0];
+  function randInt(min, max, step = 1) {
+    const count = Math.floor((max - min) / step) + 1;
+    return min + Math.floor(Math.random() * count) * step;
   }
 
   function shuffleArr(arr) {
@@ -2865,6 +2867,17 @@
       [a[i], a[j]] = [a[j], a[i]];
     }
     return a;
+  }
+
+  function pickUniqueFromPool(pool, usedSet, getKey) {
+    let available = pool.filter(item => !usedSet.has(getKey(item)));
+    if (available.length === 0) {
+      usedSet.clear();
+      available = pool.slice();
+    }
+    const chosen = available[Math.floor(Math.random() * available.length)];
+    usedSet.add(getKey(chosen));
+    return chosen;
   }
 
   function openSlovnykTerm(termQuery) {
@@ -2881,83 +2894,158 @@
     }
   }
 
-  // --- KIDS (8-10) DYNAMIC GENERATORS ---
-  function genKidsTask(qNum, prevSig) {
+  // --- KIDS (8-10) PROCEDURAL GENERATORS (NO REPEATS) ---
+  const KIDS_LOGIC_VARIANTS = [
+    {
+      id: 'oven',
+      title: 'Загадка нової печі',
+      text: 'Борсук витратив <strong>30 золотих із каси</strong> на нову піч. Ворона закричала: «Ой, ти збіднів на 30 золотих!». Чи права Ворона з погляду Залізних Терезів?',
+      hint: 'Підказка Бджілки: гроші зменшилися, але натомість у пекарні з’явилася піч такої самої вартості.',
+      okMsg: 'Браво! Це обмін усередині лівої шальки: гроші (−30) перетворилися на піч (+30). Загальна цінність майна не зменшилася!',
+      errMsg: 'Хе-хе, Ворона мало не заплутала! Пригадай: піч — це теж актив на лівій шальці. Спробуй інше запитання!',
+      dictTerm: 'Активи',
+      options: [
+        { text: 'Ні, просто один актив (гроші) перетворився на інший актив (піч)', ok: true },
+        { text: 'Так, бо грошей у касі стало менше', ok: false },
+        { text: 'Ні, але тепер виріс борг Ведмедю', ok: false }
+      ]
+    },
+    {
+      id: 'flour',
+      title: 'Загадка борошна в борг',
+      text: 'Ведмідь Потап привіз борошно на <strong>20 золотих</strong> у борг. Чи перехиляться Залізні Терези Балансу?',
+      hint: 'Підказка Бджілки: борошно додалося на ліву шальку, а борг Потапу — на праву.',
+      okMsg: 'Саме так! Запаси (+20) і Борг (+20) виросли однаково — терези залишаються в ідеальній рівновазі!',
+      errMsg: 'Хе-хе, терези не обдуриш! Коли росте і ліва, і права шалька на одну суму — рівновага зберігається. Спробуй інше запитання!',
+      dictTerm: 'Зобов’язання',
+      options: [
+        { text: 'Ні, бо обидві шальки виросли однаково на +20', ok: true },
+        { text: 'Так, ліва шалька переважить на 20', ok: false },
+        { text: 'Так, бо грошей у касі не додалося', ok: false }
+      ]
+    },
+    {
+      id: 'paydebt',
+      title: 'Загадка повернення боргу',
+      text: 'Борсук віддав Потапу <strong>10 золотих</strong> із каси за старий борг. Що сталося із Залізними Терезами?',
+      hint: 'Підказка Бджілки: з лівої шальки пішла готівка (−10), а з правої зник борг (−10).',
+      okMsg: 'Точно! Обидві шальки схудли на 10 золотих, тому рівновага не порушилася.',
+      errMsg: 'Хе-хе, перевір обидві шальки: і каса, і борг зменшилися однаково! Спробуй інше запитання!',
+      dictTerm: 'Баланс',
+      options: [
+        { text: 'Обидві шальки зменшилися на 10, рівновага збереглася', ok: true },
+        { text: 'Терези перехилилися вправо', ok: false },
+        { text: 'Зменшився прибуток пекарні на 10', ok: false }
+      ]
+    },
+    {
+      id: 'crow_air',
+      title: 'Загадка «повітряних» монет',
+      text: 'Ворона потай дописала <strong>+15 золотих у касу</strong>, але нічого не записала на правій шальці. Що покажуть Залізні Терези?',
+      hint: 'Підказка Єнота Семена: кожна монета на лівій шальці мусить мати своє джерело на правій.',
+      okMsg: 'Правильно! Без джерела на правій шальці терези миттєво перехиляться вліво й викриють помилку.',
+      errMsg: 'Хе-хе, не так просто! Якщо додати лише на одну шальку — рівновага зламається. Спробуй інше запитання!',
+      dictTerm: 'Подвійний запис',
+      options: [
+        { text: 'Терези перехиляться вліво й викриють дисбаланс', ok: true },
+        { text: 'Нічого не зміниться, грошей просто стане більше', ok: false },
+        { text: 'Автоматично виросте власний капітал', ok: false }
+      ]
+    },
+    {
+      id: 'owner_add',
+      title: 'Додатковий внесок власника',
+      text: 'Борсук приніс із дому ще <strong>25 власних золотих</strong> і поклав їх у касу пекарні. Чи це зароблений прибуток?',
+      hint: 'Підказка Сови Аглаї: прибуток з’являється від продажу пирогів, а не від того, що власник переклав гроші з власної кишені.',
+      okMsg: 'Молодець! Це збільшення власного капіталу, а не прибуток від продажів.',
+      errMsg: 'Хе-хе, обережно! Внесок власника — це його капітал, а не прибуток. Спробуй інше запитання!',
+      dictTerm: 'Власний капітал',
+      options: [
+        { text: 'Ні, це поповнення власного капіталу, а не прибуток', ok: true },
+        { text: 'Так, усе, що потрапило в касу, — це прибуток', ok: false },
+        { text: 'Ні, це новий борг постачальнику', ok: false }
+      ]
+    },
+    {
+      id: 'apples_cash',
+      title: 'Закупівля яблук за готівку',
+      text: 'Пекарня купила яблука для начинки за <strong>12 золотих готівкою</strong>. Чи змінився загальний підсумок лівої шальки?',
+      hint: 'Підказка Марка: із каси пішло −12, але в запасах з’явилося яблук на +12.',
+      okMsg: 'Точно! Готівка перетворилася на запаси — загальна сума лівої шальки залишилася такою самою.',
+      errMsg: 'Хе-хе, порахуй ліву шальку: −12 у касі та +12 у запасах дають 0 змін! Спробуй інше запитання!',
+      dictTerm: 'Запаси',
+      options: [
+        { text: 'Ні, бо гроші (−12) просто обмінялися на запаси (+12)', ok: true },
+        { text: 'Так, ліва шалька зменшилася на 12 золотих', ok: false },
+        { text: 'Так, права шалька зменшилася на 12 золотих', ok: false }
+      ]
+    },
+    {
+      id: 'storno_rule',
+      title: 'Як виправити помилку в гросбусі?',
+      text: 'Єнот Семен знайшов зайвий запис Ворони на +12 золотих. Що означає слово <strong>«сторно»</strong>?',
+      hint: 'Підказка Єнота Семена: у бухгалтерії сторінки не виривають, а скасовують помилковий запис.',
+      okMsg: 'Саме так! Сторно — це чесний виправний запис, який прибирає помилку й повертає баланс.',
+      errMsg: 'Хе-хе, сторінки з гросбуха не виривають! Спробуй інше запитання!',
+      dictTerm: 'Первинний документ',
+      options: [
+        { text: 'Виправний запис, який скасовує помилку й повертає рівновагу', ok: true },
+        { text: 'Виривання зіпсованої сторінки з гросбуха', ok: false },
+        { text: 'Штраф, який платить пекарня', ok: false }
+      ]
+    },
+    {
+      id: 'doc_proof',
+      title: 'Навіщо пекарні накладна?',
+      text: 'Ведмідь Потап привіз борошно й дав підписану накладну. Навіщо Єноту Семену цей папірець?',
+      hint: 'Підказка Бджілки: без підтвердження будь-хто міг би вигадати цифри, як Ворона.',
+      okMsg: 'Браво! Первинний документ підтверджує, що операція справді відбулася.',
+      errMsg: 'Хе-хе, накладна — це не реклама, а доказ реальної операції! Спробуй інше запитання!',
+      dictTerm: 'Первинний документ',
+      options: [
+        { text: 'Щоб підтвердити, що борошно справді отримано на вказану суму', ok: true },
+        { text: 'Щоб прикрасити стіну пекарні', ok: false },
+        { text: 'Щоб не записувати борг у гросбух', ok: false }
+      ]
+    }
+  ];
+
+  function genKidsTask(qNum) {
+    const used = usedKidsSigs[qNum];
     if (qNum === 1) {
-      const presets = [
-        { start: 50, oven: 30, sale: 25 },
-        { start: 60, oven: 25, sale: 20 },
-        { start: 40, oven: 15, sale: 30 },
-        { start: 70, oven: 35, sale: 15 },
-        { start: 80, oven: 45, sale: 25 }
-      ];
-      const p = randChoice(presets, prevSig);
-      const ans = p.start - p.oven + p.sale;
+      let start, oven, sale, sig;
+      for (let tries = 0; tries < 40; tries++) {
+        start = randInt(35, 95, 5);
+        oven = randInt(15, start - 10, 5);
+        sale = randInt(10, 45, 5);
+        sig = `${start}-${oven}-${sale}`;
+        if (!used.has(sig)) break;
+      }
+      used.add(sig);
+      const ans = start - oven + sale;
+      const d1 = ans + randInt(5, 15, 5);
+      const d2 = Math.max(5, ans - randInt(5, 15, 5));
       const opts = shuffleArr([
         { text: `${ans} золотих`, ok: true },
-        { text: `${ans - 10} золотих`, ok: false },
-        { text: `${ans + 10} золотих`, ok: false }
+        { text: `${d1} золотих`, ok: false },
+        { text: `${d2 === ans ? ans + 20 : d2} золотих`, ok: false }
       ]);
       return {
-        sig: p,
+        sig,
         badge: 'Задача 1 · Каса і рух золотих',
         title: 'Скільки золотих залишилося в касі?',
-        text: `Уранці Борсук Борис поклав у касу <strong>${p.start} золотих</strong>. За <strong>${p.oven} золотих</strong> купив нову піч, а потім продав пироги за <strong>${p.sale} золотих</strong>. Скільки золотих тепер дзвенить у касі?`,
+        text: `Уранці Борсук Борис поклав у касу <strong>${start} золотих</strong>. За <strong>${oven} золотих</strong> купив нову піч, а потім продав пироги за <strong>${sale} золотих</strong>. Скільки золотих тепер дзвенить у касі?`,
         hint: 'Підказка Марка: спочатку відніми ціну печі від стартової каси, а потім додай виручку за пироги.',
-        okMsg: `Точно! ${p.start} − ${p.oven} + ${p.sale} = ${ans} золотих у касі.`,
-        errMsg: 'Хе-хе, майже спіймала! Я вже перемішала монети — перевір порядок дій (відняти піч, додати виручку) і спробуй нові числа!',
+        okMsg: `Точно! ${start} − ${oven} + ${sale} = ${ans} золотих у касі.`,
+        errMsg: 'Хе-хе, майже спіймала! Я вже підкинула інші монети — перевір порядок дій (відняти піч, додати виручку) і розв’яжи новий варіант!',
         dictTerm: 'Каса',
         options: opts
       };
     }
     if (qNum === 2) {
-      const variants = [
-        {
-          id: 'oven',
-          title: 'Загадка нової печі',
-          text: 'Борсук витратив <strong>30 золотих із каси</strong> на нову піч. Ворона закричала: «Ой, ти збіднів на 30 золотих!». Чи права Ворона з погляду Залізних Терезів?',
-          hint: 'Підказка Бджілки: гроші зменшилися, але натомість у пекарні з’явилася піч такої самої вартості.',
-          okMsg: 'Браво! Це обмін усередині лівої шальки: гроші (−30) перетворилися на піч (+30). Загальна цінність майна не зменшилася!',
-          errMsg: 'Хе-хе, Ворона мало не заплутала! Пригадай: піч — це теж актив на лівій шальці. Спробуй інше запитання!',
-          dictTerm: 'Активи',
-          options: shuffleArr([
-            { text: 'Ні, просто один актив (гроші) перетворився на інший актив (піч)', ok: true },
-            { text: 'Так, бо грошей у касі стало менше', ok: false },
-            { text: 'Ні, але тепер виріс борг Ведмедю', ok: false }
-          ])
-        },
-        {
-          id: 'flour',
-          title: 'Загадка борошна в борг',
-          text: 'Ведмідь Потап привіз борошно на <strong>20 золотих</strong> у борг. Чи перехиляться Залізні Терези Балансу?',
-          hint: 'Підказка Бджілки: борошно додалося на ліву шальку, а борг Потапу — на праву.',
-          okMsg: 'Саме так! Запаси (+20) і Борг (+20) виросли однаково — терези залишаються в ідеальній рівновазі!',
-          errMsg: 'Хе-хе, терези не обдуриш! Коли росте і ліва, і права шалька на одну суму — рівновага зберігається. Спробуй інше запитання!',
-          dictTerm: 'Зобов’язання',
-          options: shuffleArr([
-            { text: 'Ні, бо обидві шальки виросли однаково на +20', ok: true },
-            { text: 'Так, ліва шалька переважить на 20', ok: false },
-            { text: 'Так, бо грошей у касі не додалося', ok: false }
-          ])
-        },
-        {
-          id: 'paydebt',
-          title: 'Загадка повернення боргу',
-          text: 'Борсук віддав Потапу <strong>10 золотих</strong> із каси за старий борг. Що сталося із Залізними Терезами?',
-          hint: 'Підказка Бджілки: з лівої шальки пішла готівка (−10), а з правої зник борг (−10).',
-          okMsg: 'Точно! Обидві шальки схудли на 10 золотих, тому рівновага не порушилася.',
-          errMsg: 'Хе-хе, перевір обидві шальки: і каса, і борг зменшилися однаково! Спробуй інше запитання!',
-          dictTerm: 'Баланс',
-          options: shuffleArr([
-            { text: 'Обидві шальки зменшилися на 10, рівновага збереглася', ok: true },
-            { text: 'Терези перехилилися вправо', ok: false },
-            { text: 'Зменшився прибуток пекарні на 10', ok: false }
-          ])
-        }
-      ];
-      const v = randChoice(variants, prevSig);
+      const v = pickUniqueFromPool(KIDS_LOGIC_VARIANTS, used, x => x.id);
       return {
-        sig: v,
+        sig: v.id,
         badge: 'Задача 2 · Логіка Залізних Терезів',
         title: v.title,
         text: v.text,
@@ -2965,32 +3053,33 @@
         okMsg: v.okMsg,
         errMsg: v.errMsg,
         dictTerm: v.dictTerm,
-        options: v.options,
+        options: shuffleArr(v.options),
         isLogic: true
       };
     }
-    // qNum === 3
-    const presets = [
-      { rev: 25, cost: 10 },
-      { rev: 35, cost: 15 },
-      { rev: 40, cost: 12 },
-      { rev: 50, cost: 18 },
-      { rev: 30, cost: 11 }
-    ];
-    const p = randChoice(presets, prevSig);
-    const prof = p.rev - p.cost;
+    // qNum === 3 (procedural)
+    let rev, cost, sig;
+    for (let tries = 0; tries < 40; tries++) {
+      rev = randInt(25, 90, 5);
+      cost = randInt(8, rev - 7, 1);
+      if (cost === rev - cost) continue; // avoid prof === cost
+      sig = `${rev}-${cost}`;
+      if (!used.has(sig)) break;
+    }
+    used.add(sig);
+    const prof = rev - cost;
     const opts = shuffleArr([
       { text: `На ${prof} золотих`, ok: true },
-      { text: `На ${p.rev} золотих`, ok: false },
-      { text: `На ${p.cost} золотих`, ok: false }
+      { text: `На ${rev} золотих`, ok: false },
+      { text: `На ${cost} золотих`, ok: false }
     ]);
     return {
-      sig: p,
+      sig,
       badge: 'Задача 3 · Виручка проти прибутку',
       title: 'Скільки насправді заробила пекарня?',
-      text: `Борсук продав пироги за <strong>${p.rev} золотих</strong>, використавши при цьому борошна на <strong>${p.cost} золотих</strong>. На скільки виріс його чистий прибуток?`,
+      text: `Борсук продав пироги за <strong>${rev} золотих</strong>, використавши при цьому борошна на <strong>${cost} золотих</strong>. На скільки виріс його чистий прибуток?`,
       hint: 'Підказка Сови Аглаї: прибуток — це виручка мінус вартість витраченого борошна!',
-      okMsg: `Саме так! ${p.rev} (виручка) − ${p.cost} (собівартість борошна) = ${prof} золотих чистого прибутку.`,
+      okMsg: `Саме так! ${rev} (виручка) − ${cost} (собівартість борошна) = ${prof} золотих чистого прибутку.`,
       errMsg: 'Хе-хе, не плутай виручку з прибутком! Відніми вартість борошна від виручки та спробуй нові числа!',
       dictTerm: 'Прибуток',
       options: opts
@@ -3003,7 +3092,7 @@
     let htmlStr = '';
     for (let i = 1; i <= 3; i++) {
       if (!kidsTaskState[i]) {
-        kidsTaskState[i] = { data: genKidsTask(i, null), retries: 0, locked: false, status: null, chosenIdx: null };
+        kidsTaskState[i] = { data: genKidsTask(i), retries: 0, locked: false, status: null, chosenIdx: null };
       }
       const st = kidsTaskState[i];
       const d = st.data;
@@ -3077,7 +3166,7 @@
 
   function retryKidsQuest(qNum) {
     const st = kidsTaskState[qNum];
-    const nextData = genKidsTask(qNum, st ? st.data.sig : null);
+    const nextData = genKidsTask(qNum);
     kidsTaskState[qNum] = {
       data: nextData,
       retries: (st ? st.retries : 0) + 1,
@@ -3088,64 +3177,72 @@
     renderKidsQuests();
   }
 
-  // --- TEENS (11-15+) DYNAMIC GENERATORS ---
-  function genTeensTask(qNum, prevSig) {
+  // --- TEENS (11-15+) PROCEDURAL GENERATORS (NO REPEATS) ---
+  function genTeensTask(qNum) {
+    const used = usedTeensSigs[qNum];
     if (qNum === 1) {
-      const presets = [
-        { cash: 28, inv: 17, equip: 45, debt: 32 },
-        { cash: 34, inv: 21, equip: 50, debt: 40 },
-        { cash: 22, inv: 18, equip: 60, debt: 35 },
-        { cash: 45, inv: 15, equip: 40, debt: 28 }
-      ];
-      const p = randChoice(presets, prevSig);
-      const expected = p.cash + p.inv + p.equip - p.debt;
+      let cash, inv, equip, debt, sig;
+      for (let tries = 0; tries < 40; tries++) {
+        cash = randInt(18, 56, 2);
+        inv = randInt(12, 34, 1);
+        equip = randInt(35, 75, 5);
+        debt = randInt(20, cash + inv + equip - 25, 1);
+        sig = `${cash}-${inv}-${equip}-${debt}`;
+        if (!used.has(sig)) break;
+      }
+      used.add(sig);
+      const expected = cash + inv + equip - debt;
       return {
-        sig: p,
+        sig,
         expected,
         badge: 'Справа 1 · Базове балансове рівняння',
         title: 'Знайди власний капітал пекарні',
-        text: `На лівій шальці пекарні лежать: у касі <strong>${p.cash}</strong> золотих, борошна в запасах на <strong>${p.inv}</strong> золотих і піч вартістю <strong>${p.equip}</strong> золотих. Борг Ведмедю Потапу становить <strong>${p.debt}</strong> золотих. Чому дорівнює <strong>власний капітал</strong> пекарні?`,
+        text: `На лівій шальці пекарні лежать: у касі <strong>${cash}</strong> золотих, борошна в запасах на <strong>${inv}</strong> золотих і піч вартістю <strong>${equip}</strong> золотих. Борг Ведмедю Потапу становить <strong>${debt}</strong> золотих. Чому дорівнює <strong>власний капітал</strong> пекарні?`,
         hint: 'Склади всі Активи (Каса + Запаси + Піч) і відніми Борг постачальнику: Капітал = Активи − Борги.',
-        okMsg: `Бездоганно! Активи = ${p.cash} + ${p.inv} + ${p.equip} = ${p.cash + p.inv + p.equip}. Мінус борг ${p.debt} → Власний капітал = ${expected} золотих.`,
+        okMsg: `Бездоганно! Активи = ${cash} + ${inv} + ${equip} = ${cash + inv + equip}. Мінус борг ${debt} → Власний капітал = ${expected} золотих.`,
         dictTerm: 'Власний капітал'
       };
     }
     if (qNum === 2) {
-      const presets = [
-        { rev: 80, flour: 26, wood: 9 },
-        { rev: 95, flour: 32, wood: 13 },
-        { rev: 110, flour: 38, wood: 12 },
-        { rev: 75, flour: 24, wood: 11 }
-      ];
-      const p = randChoice(presets, prevSig);
-      const expected = p.rev - p.flour - p.wood;
+      let rev, flour, wood, sig;
+      for (let tries = 0; tries < 40; tries++) {
+        rev = randInt(70, 145, 5);
+        flour = randInt(20, Math.floor(rev * 0.45), 1);
+        wood = randInt(7, 19, 1);
+        sig = `${rev}-${flour}-${wood}`;
+        if (!used.has(sig)) break;
+      }
+      used.add(sig);
+      const expected = rev - flour - wood;
       return {
-        sig: p,
+        sig,
         expected,
         badge: 'Справа 2 · Чистий прибуток за готівку',
         title: 'Скільки чистого прибутку приніс ярмарок?',
-        text: `За тиждень пекарня продала пирогів за готівку на <strong>${p.rev}</strong> золотих. На випічку витрачено борошна із запасів на <strong>${p.flour}</strong> золотих та дров на <strong>${p.wood}</strong> золотих. Який <strong>чистий прибуток</strong> заробила пекарня?`,
-        hint: `Відніми від виручки (${p.rev}) обидві прямі витрати: борошно (${p.flour}) та дрова (${p.wood}).`,
-        okMsg: `Точно! ${p.rev} − ${p.flour} − ${p.wood} = ${expected} золотих чистого прибутку!`,
+        text: `За тиждень пекарня продала пирогів за готівку на <strong>${rev}</strong> золотих. На випічку витрачено борошна із запасів на <strong>${flour}</strong> золотих та дров на <strong>${wood}</strong> золотих. Який <strong>чистий прибуток</strong> заробила пекарня?`,
+        hint: `Відніми від виручки (${rev}) обидві прямі витрати: борошно (${flour}) та дрова (${wood}).`,
+        okMsg: `Точно! ${rev} − ${flour} − ${wood} = ${expected} золотих чистого прибутку!`,
         dictTerm: 'Собівартість'
       };
     }
-    const presets = [
-      { left: 138, eq: 75, debt: 49 },
-      { left: 152, eq: 84, debt: 51 },
-      { left: 126, eq: 68, debt: 45 },
-      { left: 164, eq: 90, debt: 55 }
-    ];
-    const p = randChoice(presets, prevSig);
-    const expected = p.left - (p.eq + p.debt);
+    let eq, debt, fake, left, sig;
+    for (let tries = 0; tries < 40; tries++) {
+      eq = randInt(60, 110, 1);
+      debt = randInt(35, 70, 1);
+      fake = randInt(9, 27, 1);
+      left = eq + debt + fake;
+      sig = `${left}-${eq}-${debt}`;
+      if (!used.has(sig)) break;
+    }
+    used.add(sig);
     return {
-      sig: p,
-      expected,
+      sig,
+      expected: fake,
       badge: 'Справа 3 · Аудит пастки Ворони',
       title: 'Скільки «повітряних» золотих дописала Ворона?',
-      text: `Єнот Семен звів баланс наприкінці місяця: сума активів на лівій шальці показала <strong>${p.left}</strong> золотих, власний капітал із прибутком — <strong>${p.eq}</strong>, а борг постачальникам — <strong>${p.debt}</strong>. На скільки неіснуючих золотих Ворона завищила ліву шальку?`,
-      hint: `Порахуй суму правої шальки (${p.eq} + ${p.debt}) і знайди різницю з лівою шалькою (${p.left}).`,
-      okMsg: `Браво, аудит пройдено! Права шалька = ${p.eq + p.debt}. Ворона приписала ${p.left} − ${p.eq + p.debt} = ${expected} «повітряних» золотих!`,
+      text: `Єнот Семен звів баланс наприкінці місяця: сума активів на лівій шальці показала <strong>${left}</strong> золотих, власний капітал із прибутком — <strong>${eq}</strong>, а борг постачальникам — <strong>${debt}</strong>. На скільки неіснуючих золотих Ворона завищила ліву шальку?`,
+      hint: `Порахуй суму правої шальки (${eq} + ${debt}) і знайди різницю з лівою шалькою (${left}).`,
+      okMsg: `Браво, аудит пройдено! Права шалька = ${eq + debt}. Ворона приписала ${left} − ${eq + debt} = ${fake} «повітряних» золотих!`,
       dictTerm: 'Баланс'
     };
   }
@@ -3156,7 +3253,7 @@
     let htmlStr = '';
     for (let i = 1; i <= 3; i++) {
       if (!teensTaskState[i]) {
-        teensTaskState[i] = { data: genTeensTask(i, null), retries: 0, status: null, showHint: false, lastVal: '' };
+        teensTaskState[i] = { data: genTeensTask(i), retries: 0, status: null, showHint: false, lastVal: '' };
       }
       const st = teensTaskState[i];
       const d = st.data;
@@ -3237,7 +3334,7 @@
   function retryTeenQuest(qNum) {
     const st = teensTaskState[qNum];
     teensTaskState[qNum] = {
-      data: genTeensTask(qNum, st ? st.data.sig : null),
+      data: genTeensTask(qNum),
       retries: (st ? st.retries : 0) + 1,
       status: null,
       showHint: false,
@@ -3246,54 +3343,136 @@
     renderTeensQuests();
   }
 
-  // --- AUDITOR MODE (РЕЖИМ РЕВІЗОРА) ---
+  // --- AUDITOR MODE (РЕЖИМ РЕВІЗОРА — 6 CASES PER LEVEL, NEUTRAL TAGS, NO SPOILERS) ---
   const AUDITOR_CASES = {
     kids: [
       {
         rows: [
-          { text: '1. Стартовий внесок: Каса +50 | Капітал +50', tag: 'Рівно', bad: false },
-          { text: '2. Борошно в борг: Запаси +20 | Джерело не записано!', tag: 'Перевір!', bad: true },
-          { text: '3. Купівля печі: Піч +30, Каса −30 | Права шалька 0', tag: 'Обмін', bad: false }
+          { text: 'Стартовий внесок: Каса +50 | Капітал +50', bad: false },
+          { text: 'Борошно в борг: Запаси +20 | Права шалька 0', bad: true },
+          { text: 'Купівля печі: Піч +30, Каса −30 | Права шалька 0', bad: false }
         ],
         okMsg: 'Браво, Ревізоре! Ворона забула записати «Борг Потапу +20» на праву шальку — без цього терези падають!',
         errMsg: 'У цьому рядку все чесно: шальки в рівновазі. Шукай рядок, де зникла пара!'
       },
       {
         rows: [
-          { text: '1. Продаж пирогів: Каса +25, Запаси −10 | Прибуток +25', tag: 'Перевір!', bad: true },
-          { text: '2. Повернення боргу: Каса −10 | Борг Потапу −10', tag: 'Рівно', bad: false },
-          { text: '3. Внесок Борсука: Каса +40 | Капітал +40', tag: 'Рівно', bad: false }
+          { text: 'Продаж пирогів: Каса +25, Запаси −10 | Прибуток +25', bad: true },
+          { text: 'Повернення боргу: Каса −10 | Борг Потапу −10', bad: false },
+          { text: 'Внесок Борсука: Каса +40 | Капітал +40', bad: false }
         ],
         okMsg: 'Точно в ціль! Ліва шалька виросла на +15 (25 − 10), а Ворона записала прибуток +25 замість +15!',
         errMsg: 'Цей запис правильний — обидві шальки збігаються. Перевір уважно розрахунок прибутку!'
+      },
+      {
+        rows: [
+          { text: 'Купівля яблук за готівку: Запаси +12, Каса −12 | Права шалька 0', bad: false },
+          { text: 'Погашення боргу Потапу: Каса −15 | Борг Потапу −15', bad: false },
+          { text: 'Купівля міксера за готівку: Обладнання +20, Каса −20 | Прибуток −20', bad: true }
+        ],
+        okMsg: 'Чудово! Купівля обладнання за готівку — це обмін усередині лівої шальки, прибуток тут не зменшується!',
+        errMsg: 'Тут баланс не порушено. Шукай рядок, де зайвий раз зменшили праву шальку!'
+      },
+      {
+        rows: [
+          { text: 'Закупівля цукру в борг: Запаси +18 | Борг Потапу +18', bad: false },
+          { text: 'Знайдені «повітряні» монети: Каса +12 | Права шалька 0', bad: true },
+          { text: 'Продаж булочок: Каса +30, Запаси −12 | Прибуток +18', bad: false }
+        ],
+        okMsg: 'Викрито! 12 золотих у касі без жодного джерела на правій шальці — класична пастка Ворони!',
+        errMsg: 'Цей рядок у рівновазі. Знайди запис, де монети з’явилися «з повітря»!'
+      },
+      {
+        rows: [
+          { text: 'Продаж торта: Каса +45, Запаси −15 | Прибуток +30', bad: false },
+          { text: 'Повернення боргу: Каса −20 | Борг Потапу +20', bad: true },
+          { text: 'Новий внесок власника: Каса +35 | Капітал +35', bad: false }
+        ],
+        okMsg: 'Браво! Коли віддаємо борг, він зменшується (−20), а Ворона його збільшила (+20)!',
+        errMsg: 'У цьому рядку обидві шальки сходяться. Перевір знаки + та − при поверненні боргу!'
+      },
+      {
+        rows: [
+          { text: 'Купівля борошна в борг: Запаси +25 | Капітал +25', bad: true },
+          { text: 'Продаж пирогів: Каса +40, Запаси −16 | Прибуток +24', bad: false },
+          { text: 'Купівля форми для випічки: Обладнання +14, Каса −14 | Права шалька 0', bad: false }
+        ],
+        okMsg: 'Точно! Борошно в борг збільшує «Борг Потапу», а не «Власний капітал»!',
+        errMsg: 'Цей запис правильний. Перевір, чи правильно вказано джерело для покупки в борг!'
       }
     ],
     teens: [
       {
         rows: [
-          { text: '1. Стартовий внесок 50 → Дт Каса / Кт Власний капітал (50)', tag: '50 = 50', bad: false },
-          { text: '2. Купівля печі за готівку 30 → Дт Каса / Кт Обладнання (30)', tag: 'Дт / Кт?', bad: true },
-          { text: '3. Погашення боргу Потапу 10 → Дт Борг постачальнику / Кт Каса (10)', tag: '10 = 10', bad: false }
+          { text: 'Стартовий внесок 50 → Дт Каса / Кт Власний капітал (50)', bad: false },
+          { text: 'Купівля печі за готівку 30 → Дт Каса / Кт Обладнання (30)', bad: true },
+          { text: 'Погашення боргу Потапу 10 → Дт Борг постачальнику / Кт Каса (10)', bad: false }
         ],
         okMsg: 'Сторно проведено! При купівлі печі зростає Обладнання (Дт), а Каса зменшується (Кт) — Ворона переплутала їх місцями.',
         errMsg: 'Ця проводка коректна. Перевір, де переплутано Дебет і Кредит при купівлі активу!'
       },
       {
         rows: [
-          { text: '1. Борошно в борг 20 → Дт Запаси / Кт Борг постачальнику (20)', tag: '20 = 20', bad: false },
-          { text: '2. Виручка за пироги 25 → Дт Каса / Кт Дохід (25)', tag: '25 = 25', bad: false },
-          { text: '3. Списання борошна 10 → Дт Запаси (10) / Кт Витрати (15)', tag: '10 ≠ 15', bad: true }
+          { text: 'Борошно в борг 20 → Дт Запаси / Кт Борг постачальнику (20)', bad: false },
+          { text: 'Виручка за пироги 25 → Дт Каса / Кт Дохід (25)', bad: false },
+          { text: 'Списання борошна 10 → Дт Запаси (10) / Кт Витрати (15)', bad: true }
         ],
         okMsg: 'Блискучий аудит! Порушено і суму подвійного запису (10 ≠ 15), і напрям: списання запасів іде в Кредит Запасів.',
         errMsg: 'Цей запис без помилок. Шукай порушення рівності сум або напрямку Дт/Кт!'
+      },
+      {
+        rows: [
+          { text: 'Повернення боргу 15 → Дт Каса / Кт Борг постачальнику (15)', bad: true },
+          { text: 'Закупівля яблук за готівку 12 → Дт Запаси / Кт Каса (12)', bad: false },
+          { text: 'Додатковий внесок 40 → Дт Каса / Кт Власний капітал (40)', bad: false }
+        ],
+        okMsg: 'Точно! Погашення боргу зменшує Борг (Дт Борг постачальнику) і зменшує Касу (Кт Каса).',
+        errMsg: 'Ця проводка правильна. Перевір напрям Дт/Кт при погашенні боргу!'
+      },
+      {
+        rows: [
+          { text: 'Виручка за торти 60 → Дт Каса / Кт Дохід (60)', bad: false },
+          { text: 'Борошно в борг 30 → Дт Запаси / Кт Власний капітал (30)', bad: true },
+          { text: 'Списання борошна 20 → Дт Витрати / Кт Запаси (20)', bad: false }
+        ],
+        okMsg: 'Сторно! Товар у борг формує зобов’язання (Кт Борг постачальнику), а не Власний капітал.',
+        errMsg: 'Ця проводка коректна. Шукай підміну боргу на власний капітал!'
+      },
+      {
+        rows: [
+          { text: 'Купівля печі 45 → Дт Обладнання / Кт Каса (45)', bad: false },
+          { text: 'Погашення боргу 20 → Дт Борг постачальнику / Кт Каса (20)', bad: false },
+          { text: 'Виручка за булочки 35 → Дт Дохід / Кт Каса (35)', bad: true }
+        ],
+        okMsg: 'Викрито! Надходження грошей у касу — це завжди Дебет Каса, а Дохід — Кредит.',
+        errMsg: 'Тут усе вірно. Перевір, де переплутано Дт і Кт при отриманні виручки!'
+      },
+      {
+        rows: [
+          { text: 'Внесок власника 80 → Дт Каса (80) / Кт Власний капітал (70)', bad: true },
+          { text: 'Закупівля цукру в борг 24 → Дт Запаси / Кт Борг постачальнику (24)', bad: false },
+          { text: 'Списання цукру 8 → Дт Витрати / Кт Запаси (8)', bad: false }
+        ],
+        okMsg: 'Точно! Сума Дт (80) не дорівнює сумі Кт (70) — пряме порушення подвійного запису!',
+        errMsg: 'Ця проводка бездоганна. Шукай, де не збігаються суми Дт і Кт!'
       }
     ]
   };
 
+  function ensureAuditorOrder(level) {
+    const st = auditorState[level];
+    const len = AUDITOR_CASES[level].length;
+    if (!st.order || st.order.length !== len) {
+      st.order = shuffleArr(Array.from({ length: len }, (_, i) => i));
+      st.idx = 0;
+    }
+  }
+
   function renderAuditor(level) {
+    ensureAuditorOrder(level);
     const st = auditorState[level];
     const list = AUDITOR_CASES[level];
-    const cur = list[st.idx % list.length];
+    const cur = list[st.order[st.idx % list.length]];
     const rowsEl = document.getElementById(level === 'kids' ? 'auditorKidsRows' : 'auditorTeensRows');
     const fbEl = document.getElementById(level === 'kids' ? 'auditorKidsFb' : 'auditorTeensFb');
     if (!rowsEl) return;
@@ -3302,9 +3481,10 @@
       let cls = 'auditor-row-btn';
       if (st.solved && r.bad) cls += ' caught';
       else if (st.selected === idx) cls += ' selected';
+      const neutralTag = st.solved && r.bad ? '✓ Сторно' : `Рядок ${idx + 1}`;
       return `<button type="button" class="${cls}" ${st.solved ? 'disabled' : ''} onclick="selectAuditorRow('${level}', ${idx})">
-        <span>${r.text}</span>
-        <span class="auditor-tag">${st.solved && r.bad ? '✓ Сторно' : r.tag}</span>
+        <span>${idx + 1}. ${r.text}</span>
+        <span class="auditor-tag">${neutralTag}</span>
       </button>`;
     }).join('');
 
@@ -3324,8 +3504,10 @@
   }
 
   function checkAuditorCase(level) {
+    ensureAuditorOrder(level);
     const st = auditorState[level];
-    const cur = AUDITOR_CASES[level][st.idx % AUDITOR_CASES[level].length];
+    const list = AUDITOR_CASES[level];
+    const cur = list[st.order[st.idx % list.length]];
     const fbEl = document.getElementById(level === 'kids' ? 'auditorKidsFb' : 'auditorTeensFb');
     if (st.selected === null) {
       fbEl.dataset.keep = '1';
@@ -3348,8 +3530,13 @@
   }
 
   function nextAuditorCase(level) {
+    ensureAuditorOrder(level);
     const st = auditorState[level];
-    st.idx = (st.idx + 1) % AUDITOR_CASES[level].length;
+    st.idx += 1;
+    if (st.idx >= AUDITOR_CASES[level].length) {
+      st.order = shuffleArr(Array.from({ length: AUDITOR_CASES[level].length }, (_, i) => i));
+      st.idx = 0;
+    }
     st.selected = null;
     st.solved = false;
     const fbEl = document.getElementById(level === 'kids' ? 'auditorKidsFb' : 'auditorTeensFb');
