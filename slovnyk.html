@@ -117,6 +117,31 @@
       cursor: pointer;
       font-family: Georgia, serif;
     }
+
+    .coin-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(158,107,30,.14);
+      color: var(--ochre);
+    }
+    .coin-tag.gold { background: #FFF2C2; color: #7D5308; border: 1px solid #D9A73E; }
+    .coin-tag.silver { background: #EDF1F4; color: #3D4E5C; border: 1px solid #A8BAC9; }
+    .opt-btn:disabled { cursor: default; opacity: 0.8; }
+    .opt-btn.is-correct:disabled { opacity: 1; }
+    .retry-quiz-btn {
+      margin-top: 8px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--ochre);
+      background: #FFF6DC;
+      color: #5D3C08;
+      font-family: Georgia, serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -282,23 +307,58 @@
             return;
           }
 
+          if (!window._zsTermOrder) window._zsTermOrder = {};
+          function getOrder(t) {
+            if (!window._zsTermOrder[t.id]) {
+              var arr = t.quiz.options.map(function (_, idx) { return idx; });
+              for (var k = arr.length - 1; k > 0; k--) {
+                var r = Math.floor(Math.random() * (k + 1));
+                var tmp = arr[k]; arr[k] = arr[r]; arr[r] = tmp;
+              }
+              window._zsTermOrder[t.id] = arr;
+            }
+            return window._zsTermOrder[t.id];
+          }
+
           root.innerHTML = list.map(function (t) {
             var ans = state.answers[t.id] || null;
-            var optsHtml = t.quiz.options.map(function (opt, i) {
+            var isLocked = Boolean(ans && ans.locked !== false);
+            var order = getOrder(t);
+            var coinHtml = "";
+            if (ans && ans.lastCorrect) {
+              coinHtml = ans.firstTryCorrect
+                ? '<span class="coin-tag gold">🪙 Золото (з 1-ї спроби)</span>'
+                : '<span class="coin-tag silver">🥈 Срібло (зараховано)</span>';
+            }
+
+            var optsHtml = order.map(function (origIdx) {
+              var opt = t.quiz.options[origIdx];
               var cls = "opt-btn";
-              if (ans) {
-                if (i === t.quiz.correctIndex) cls += " is-correct";
-                else if (i === ans.selectedIndex && !ans.lastCorrect) cls += " is-wrong";
+              var suffix = "";
+              if (ans && isLocked && origIdx === ans.selectedIndex) {
+                cls += ans.lastCorrect ? " is-correct" : " is-wrong";
+                var exp = t.quiz.optionExplanations[origIdx] || "";
+                if (exp) suffix = ' — <small>' + esc(exp) + '</small>';
               }
-              var exp = t.quiz.optionExplanations[i] || "";
-              return '<button type="button" class="' + cls + '" data-term="' + esc(t.id) + '" data-idx="' + i + '">' +
-                esc(opt) + (ans ? ' — <small>' + esc(exp) + '</small>' : '') +
+              return '<button type="button" class="' + cls + '" ' + (isLocked ? 'disabled' : '') +
+                ' data-term="' + esc(t.id) + '" data-idx="' + origIdx + '">' +
+                esc(opt) + suffix +
               '</button>';
             }).join("");
 
+            var feedbackHtml = "";
+            if (ans && isLocked) {
+              if (ans.lastCorrect) {
+                feedbackHtml = '<div style="margin-top:6px"><small>✅ ' + esc(t.quiz.explanation) + '</small></div>';
+              } else {
+                feedbackHtml = '<div style="margin-top:6px"><small>🐦 Не поспішай! Прочитай підказку вище й спробуй ще раз — варіанти перемішаються.</small></div>' +
+                  '<button type="button" class="retry-quiz-btn" data-retry="' + esc(t.id) + '">🔄 Спробувати ще раз</button>';
+              }
+            }
+
             return '<article class="card" id="term-' + esc(t.id) + '">' +
               '<div class="card-head">' +
-                '<h2>' + esc(t.term) + '</h2>' +
+                '<h2>' + esc(t.term) + ' ' + coinHtml + '</h2>' +
                 '<button type="button" class="btn" data-copy="' + esc(t.id) + '">Копіювати посилання</button>' +
               '</div>' +
               '<div><small>Епізоди: ' + t.episodes.join(", ") + '</small></div>' +
@@ -308,7 +368,7 @@
               '<div class="quiz-box">' +
                 '<div><strong>Бліц-питання:</strong> ' + esc(t.quiz.question) + '</div>' +
                 optsHtml +
-                (ans ? '<div style="margin-top:6px"><small>' + esc(t.quiz.explanation) + '</small></div>' : '') +
+                feedbackHtml +
               '</div>' +
             '</article>';
           }).join("");
@@ -320,14 +380,29 @@
               var termObj = api.terms.find(function (x) { return x.id === tid; });
               if (!termObj) return;
               var prev = state.answers[tid];
+              if (prev && prev.locked !== false) return;
               var isCorrect = idx === termObj.quiz.correctIndex;
               state.answers[tid] = {
                 selectedIndex: idx,
                 lastCorrect: isCorrect,
                 firstTryCorrect: prev ? Boolean(prev.firstTryCorrect) : isCorrect,
-                attempts: (prev ? prev.attempts : 0) + 1
+                attempts: (prev ? prev.attempts : 0) + 1,
+                locked: true
               };
               api.saveQuizState(state);
+              renderAll();
+            });
+          });
+
+          root.querySelectorAll("[data-retry]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var tid = btn.getAttribute("data-retry");
+              if (window._zsTermOrder) delete window._zsTermOrder[tid];
+              var prev = state.answers[tid];
+              if (prev) {
+                prev.locked = false;
+                api.saveQuizState(state);
+              }
               renderAll();
             });
           });
