@@ -308,22 +308,37 @@
           }
 
           if (!window._zsTermOrder) window._zsTermOrder = {};
-          function getOrder(t) {
-            if (!window._zsTermOrder[t.id]) {
-              var arr = t.quiz.options.map(function (_, idx) { return idx; });
+          function getQuizPool(t) {
+            var pool = [t.quiz];
+            if (Array.isArray(t.altQuizzes) && t.altQuizzes.length) {
+              pool = pool.concat(t.altQuizzes);
+            }
+            return pool;
+          }
+          function getActiveQuiz(t, ans) {
+            var pool = getQuizPool(t);
+            var qIdx = (ans && typeof ans.quizIndex === "number") ? (ans.quizIndex % pool.length) : 0;
+            return { q: pool[qIdx], qIdx: qIdx, total: pool.length };
+          }
+          function getOrder(t, qIdx, qObj) {
+            var key = t.id + "_" + qIdx;
+            if (!window._zsTermOrder[key]) {
+              var arr = qObj.options.map(function (_, idx) { return idx; });
               for (var k = arr.length - 1; k > 0; k--) {
                 var r = Math.floor(Math.random() * (k + 1));
                 var tmp = arr[k]; arr[k] = arr[r]; arr[r] = tmp;
               }
-              window._zsTermOrder[t.id] = arr;
+              window._zsTermOrder[key] = arr;
             }
-            return window._zsTermOrder[t.id];
+            return window._zsTermOrder[key];
           }
 
           root.innerHTML = list.map(function (t) {
             var ans = state.answers[t.id] || null;
             var isLocked = Boolean(ans && ans.locked !== false);
-            var order = getOrder(t);
+            var active = getActiveQuiz(t, ans);
+            var qObj = active.q;
+            var order = getOrder(t, active.qIdx, qObj);
             var coinHtml = "";
             if (ans && ans.lastCorrect) {
               coinHtml = ans.firstTryCorrect
@@ -332,12 +347,12 @@
             }
 
             var optsHtml = order.map(function (origIdx) {
-              var opt = t.quiz.options[origIdx];
+              var opt = qObj.options[origIdx];
               var cls = "opt-btn";
               var suffix = "";
               if (ans && isLocked && origIdx === ans.selectedIndex) {
                 cls += ans.lastCorrect ? " is-correct" : " is-wrong";
-                var exp = t.quiz.optionExplanations[origIdx] || "";
+                var exp = (qObj.optionExplanations && qObj.optionExplanations[origIdx]) || "";
                 if (exp) suffix = ' — <small>' + esc(exp) + '</small>';
               }
               return '<button type="button" class="' + cls + '" ' + (isLocked ? 'disabled' : '') +
@@ -349,10 +364,10 @@
             var feedbackHtml = "";
             if (ans && isLocked) {
               if (ans.lastCorrect) {
-                feedbackHtml = '<div style="margin-top:6px"><small>✅ ' + esc(t.quiz.explanation) + '</small></div>';
+                feedbackHtml = '<div style="margin-top:6px"><small>✅ ' + esc(qObj.explanation) + '</small></div>';
               } else {
-                feedbackHtml = '<div style="margin-top:6px"><small>🐦 Не поспішай! Прочитай підказку вище й спробуй ще раз — варіанти перемішаються.</small></div>' +
-                  '<button type="button" class="retry-quiz-btn" data-retry="' + esc(t.id) + '">🔄 Спробувати ще раз</button>';
+                feedbackHtml = '<div style="margin-top:6px"><small>🐦 Не поспішай! Прочитай пояснення вище й спробуй інше запитання на цю ж тему.</small></div>' +
+                  '<button type="button" class="retry-quiz-btn" data-retry="' + esc(t.id) + '">🔄 Інше бліц-питання</button>';
               }
             }
 
@@ -366,7 +381,7 @@
               '<p><strong>Сонячний Ліс:</strong> ' + esc(t.forestExample) + '</p>' +
               '<p><strong>Реальне життя:</strong> ' + esc(t.realExample) + '</p>' +
               '<div class="quiz-box">' +
-                '<div><strong>Бліц-питання:</strong> ' + esc(t.quiz.question) + '</div>' +
+                '<div><strong>Бліц-питання (' + (active.qIdx + 1) + '/' + active.total + '):</strong> ' + esc(qObj.question) + '</div>' +
                 optsHtml +
                 feedbackHtml +
               '</div>' +
@@ -381,12 +396,14 @@
               if (!termObj) return;
               var prev = state.answers[tid];
               if (prev && prev.locked !== false) return;
-              var isCorrect = idx === termObj.quiz.correctIndex;
+              var active = getActiveQuiz(termObj, prev);
+              var isCorrect = idx === active.q.correctIndex;
               state.answers[tid] = {
                 selectedIndex: idx,
                 lastCorrect: isCorrect,
                 firstTryCorrect: prev ? Boolean(prev.firstTryCorrect) : isCorrect,
                 attempts: (prev ? prev.attempts : 0) + 1,
+                quizIndex: active.qIdx,
                 locked: true
               };
               api.saveQuizState(state);
@@ -397,10 +414,15 @@
           root.querySelectorAll("[data-retry]").forEach(function (btn) {
             btn.addEventListener("click", function () {
               var tid = btn.getAttribute("data-retry");
-              if (window._zsTermOrder) delete window._zsTermOrder[tid];
+              var termObj = api.terms.find(function (x) { return x.id === tid; });
+              if (!termObj) return;
+              var poolLen = getQuizPool(termObj).length;
               var prev = state.answers[tid];
               if (prev) {
+                var nextIdx = ((typeof prev.quizIndex === "number" ? prev.quizIndex : 0) + 1) % poolLen;
+                prev.quizIndex = nextIdx;
                 prev.locked = false;
+                if (window._zsTermOrder) delete window._zsTermOrder[tid + "_" + nextIdx];
                 api.saveQuizState(state);
               }
               renderAll();
