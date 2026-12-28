@@ -1699,6 +1699,7 @@
         <input type="text" id="auditorCodeInput" class="guild-code-input" maxlength="20" placeholder="Введи шифр..." oninput="onAuditorCodeChange(this.value)">
       </label>
       <button type="button" class="guild-safe-btn" onclick="openSafeModal()">🔐 Сейф-код</button>
+      <button type="button" class="guild-safe-btn" id="headerResetBtn" onclick="handleSafeResetClick(this)">🗑️ Скинути Еп.1</button>
     </div>
   </div>
 
@@ -2569,6 +2570,7 @@
 
     renderCaseBuilder();
     render();
+    renderGuildUI();
     renderWorkbook();
     saveProgress();
   }
@@ -2607,17 +2609,22 @@
     }
   }
 
-  function handleSafeResetClick() {
-    const btn = document.getElementById('safeResetBtn');
+  function handleSafeResetClick(btnEl) {
+    const btn = btnEl || document.getElementById('safeResetBtn');
+    const defaultLabel = btn && btn.id === 'headerResetBtn' ? '🗑️ Скинути Еп.1' : '🗑️ Скинути прогрес Епізоду 1';
     if (!safeResetArmed) {
       safeResetArmed = true;
-      btn.classList.add('armed');
-      btn.textContent = '⚠️ Точно скинути? Натисни ще раз';
+      if (btn) {
+        btn.classList.add('armed');
+        btn.textContent = '⚠️ Точно скинути? Натисни ще раз';
+      }
       clearTimeout(safeResetTimer);
       safeResetTimer = setTimeout(() => {
         safeResetArmed = false;
-        btn.classList.remove('armed');
-        btn.textContent = '🗑️ Скинути прогрес Епізоду 1';
+        if (btn) {
+          btn.classList.remove('armed');
+          btn.textContent = defaultLabel;
+        }
       }, 3500);
       return;
     }
@@ -2995,13 +3002,17 @@
 
   function resetSim() {
     gearCelebratedThisSession = false;
+    gearUnlockedByMode[mode] = false;
     state = emptySimState();
     historyStack = [];
     ledger = [];
     simStore[mode] = { state, historyStack, ledger };
-    caseProgress = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-    kidsOpsDone = { start: false, flour: false, oven: false, bake: false, payDebt: false };
-    activeCaseIdx = 0;
+    if (mode === 'kids') {
+      kidsOpsDone = { start: false, flour: false, oven: false, bake: false, payDebt: false };
+    } else {
+      caseProgress = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+      activeCaseIdx = 0;
+    }
     document.getElementById('lastExplain').innerHTML =
       'Гросбух очищено! Проведи першу операцію Епізоду 1 та спостерігай за Залізними Терезами Балансу.';
     renderCaseBuilder();
@@ -4393,7 +4404,8 @@
   function getHighestRank() {
     let highest = null;
     for (let i = 0; i < GUILD_RANKS.length; i++) {
-      if (guildState.gearsMask & (1 << i)) highest = GUILD_RANKS[i];
+      const unlocked = (i === 0) ? Boolean(gearUnlockedByMode[mode]) : Boolean(guildState.gearsMask & (1 << i));
+      if (unlocked) highest = GUILD_RANKS[i];
     }
     return highest;
   }
@@ -4461,7 +4473,7 @@
     const strip = document.getElementById('gearsStrip');
     if (strip) {
       strip.innerHTML = GUILD_RANKS.map((r, idx) => {
-        const on = Boolean(guildState.gearsMask & (1 << idx));
+        const on = (idx === 0) ? Boolean(gearUnlockedByMode[mode]) : Boolean(guildState.gearsMask & (1 << idx));
         return `<div class="gear-slot ${on ? 'unlocked' : ''}" title="Епізод ${r.ep}">
           <span class="g-ep">Еп. ${r.ep}</span>
           <span class="g-num">${on ? r.code : '⚙️'}</span>

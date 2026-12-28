@@ -31,7 +31,7 @@
 
   body {
     margin: 0;
-    padding: 12px 10px 40px;
+    padding: 12px 10px 92px;
     background: radial-gradient(circle at top, #FFFDF7 0%, #F5EBCE 100%);
     color: var(--ink);
     font-family: Georgia, "Times New Roman", serif;
@@ -1451,12 +1451,63 @@
   }
   body.mode-teens .auditor-tag { background: #DFECF5; color: var(--teen-accent); }
 
+
+  /* Unified Final UX (Back to Map, Collapsible Passport, Badges, Safe Reset, Nav) */
+  .header { position: relative; }
+  .back-map-btn {
+    position: absolute; top: 12px; left: 12px;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 10px; border-radius: 999px;
+    border: 1px solid rgba(232, 201, 135, 0.7);
+    background: rgba(255, 253, 247, 0.14); color: #FFFDF7;
+    text-decoration: none; font-family: system-ui, sans-serif;
+    font-size: 12px; font-weight: 700;
+  }
+  .back-map-btn:hover { background: rgba(201, 154, 75, 0.35); }
+  @media (max-width: 480px) { .back-map-btn { position: static; margin-bottom: 8px; } }
+  .passport-toggle {
+    margin-top: 10px; display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 13px; border-radius: 999px;
+    border: 1px solid rgba(232, 201, 135, 0.7);
+    background: rgba(255, 253, 247, 0.14); color: #FFFDF7;
+    font-family: system-ui, sans-serif; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .passport-toggle:hover { background: rgba(201, 154, 75, 0.35); }
+  .tab-badge {
+    display: inline-block; margin-left: 4px; padding: 1px 6px;
+    border-radius: 999px; font-size: 10.5px; font-weight: 800; vertical-align: middle;
+  }
+  .tab-badge.done { background: var(--ok); color: #fff; }
+  .safe-reset-details {
+    margin-top: 18px; padding: 10px 12px; border-radius: 10px;
+    border: 1px dashed #CDB27B; background: rgba(255, 253, 247, 0.6);
+    font-family: system-ui, sans-serif; font-size: 12.5px; color: var(--muted);
+  }
+  .safe-reset-details summary { cursor: pointer; font-weight: 700; user-select: none; }
+  .danger-reset-btn {
+    margin-top: 10px; padding: 8px 13px; border-radius: 8px;
+    border: 1.5px solid var(--danger); background: #FFF5F4; color: var(--danger);
+    font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .danger-reset-btn.armed { background: var(--danger); color: #fff; }
+  .ep-nav-row { margin-top: 16px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .ep-nav-link {
+    display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
+    border-radius: 9px; text-decoration: none; font-family: system-ui, sans-serif;
+    font-size: 13px; font-weight: 700; border: 1.5px solid var(--emerald);
+    color: var(--emerald); background: #fff;
+  }
+  .ep-nav-link.primary { background: var(--emerald); color: #fff; }
+  body.mode-teens .ep-nav-link { border-color: var(--teen-accent); color: var(--teen-accent); }
+  body.mode-teens .ep-nav-link.primary { background: var(--teen-accent); color: #fff; }
+
 </style>
 </head>
 <body class="mode-kids">
 
 <div class="book-shell">
   <div class="header">
+    <a href="index.html" class="back-map-btn">← Карта</a>
     <div class="series-kicker">Хроніки Золотого Сувою: Таємниця Дубового Банку · Том 3 · Епізод 2</div>
     <h1>Пастка порожньої каси</h1>
     <div class="subtitle">Календар грошового потоку, дебіторка та аванси · Єнот Семен, Бджілка, Марко, Софійка та Дарі</div>
@@ -1464,13 +1515,20 @@
       <button class="mode-btn active" id="modeKids" onclick="setMode('kids')">🌱 8–10 років · Зрозумілий календар</button>
       <button class="mode-btn" id="modeTeens" onclick="setMode('teens')">🎓 11–15+ років · Практикум Дт/Кт</button>
     </div>
-    <div class="guild-bar" aria-label="Посвідчення Гільдії Аудиторів">
+    <div>
+      <button type="button" class="passport-toggle" id="passportToggleBtn" onclick="togglePassportDrawer()" aria-expanded="false">
+        <span>🪪 Паспорт Гільдії ·</span>
+        <span id="headerRankBadge">🏅 Новачок Гільдії</span>
+        <span id="passportArrow">▾</span>
+      </button>
+    </div>
+    <div class="guild-bar hidden" id="guildBarDrawer" aria-label="Посвідчення Гільдії Аудиторів">
       <label class="guild-code-wrap" for="auditorCodeInput">
         <span>🪪 Шифр аудитора:</span>
         <input type="text" id="auditorCodeInput" class="guild-code-input" maxlength="20" placeholder="Введи шифр..." oninput="onAuditorCodeChange(this.value)">
       </label>
-      <span class="guild-rank-pill" id="headerRankBadge">🏅 Новачок Гільдії</span>
       <button type="button" class="guild-safe-btn" onclick="openSafeModal()">🔐 Сейф-код</button>
+      <button type="button" class="guild-safe-btn" id="headerResetBtn" onclick="handleSafeResetClick(this)">🗑️ Скинути Еп.2</button>
     </div>
   </div>
 
@@ -1479,10 +1537,10 @@
   </div>
 
   <div class="tabs">
-    <button class="tab-btn active" data-tab="calendar" onclick="openTab('calendar', this)">📅 Грошовий потік</button>
-    <button class="tab-btn" data-tab="workbook" onclick="openTab('workbook', this)">✍️ Режим Зошита</button>
-    <button class="tab-btn" data-tab="detective" onclick="openTab('detective', this)">🔍 Детектив деталей</button>
-    <button class="tab-btn" data-tab="roadmap" onclick="openTab('roadmap', this)">📜 Наскрізний гросбух</button>
+    <button class="tab-btn active" data-tab="calendar" onclick="openTab('calendar', this)">📅 Календар <span class="tab-badge" id="tabBadgeMain"></span></button>
+    <button class="tab-btn" data-tab="detective" onclick="openTab('detective', this)">🔍 Детектив</button>
+    <button class="tab-btn" data-tab="roadmap" onclick="openTab('roadmap', this)">📜 Гросбух</button>
+    <button class="tab-btn" data-tab="workbook" onclick="openTab('workbook', this)">✍️ Зошит</button>
   </div>
 
   <!-- TAB 1: CASH FLOW CALENDAR & RECEIVABLES SIMULATOR -->
@@ -1971,10 +2029,19 @@
         </div>
       </div>
     </div>
+    <details class="safe-reset-details">
+      <summary>⚙️ Додатково: скинути прогрес Епізоду 2</summary>
+      <p style="margin:8px 0 4px;">Очистить стан Епізоду 2 та зніме Шестерню Епізоду 2 у цьому браузері.</p>
+      <button type="button" class="danger-reset-btn" id="safeResetBtn" onclick="handleSafeResetClick(this)">🗑️ Скинути прогрес Епізоду 2</button>
+    </details>
+    <div class="ep-nav-row">
+      <a class="ep-nav-link" href="index.html">🗺️ На карту епізодів</a>
+      <a class="ep-nav-link primary" href="kazka3.html">➡️ Далі: Епізод 3</a>
+    </div>
   </div>
 
   <div class="footer-note">
-    «Прибуток на папері гріє душу, але рахунки оплачує жива каса!» · Хроніки Золотого Сувою · Том 3 (Канон v5.3)
+    «Прибуток на папері гріє душу, але рахунки оплачує жива каса!» · Хроніки Золотого Сувою · Том 3 · © ДАРІКСАНВІКІ, 2026
   </div>
 </div>
 
@@ -2168,6 +2235,35 @@
     render();
     renderWorkbook();
     saveProgress();
+  }
+
+
+  function togglePassportDrawer() {
+    const d = document.getElementById('guildBarDrawer');
+    const a = document.getElementById('passportArrow');
+    if (!d) return;
+    const h = d.classList.toggle('hidden');
+    if (a) a.textContent = h ? '▾' : '▴';
+  }
+  let safeResetArmed = false, safeResetTimer = null;
+  function handleSafeResetClick(btnEl) {
+    const btn = btnEl || document.getElementById('safeResetBtn');
+    const def = btn && btn.id === 'headerResetBtn' ? '🗑️ Скинути Еп.2' : '🗑️ Скинути прогрес Епізоду 2';
+    if (!safeResetArmed) {
+      safeResetArmed = true;
+      if (btn) { btn.classList.add('armed'); btn.textContent = '⚠️ Точно? Натисни ще раз'; }
+      clearTimeout(safeResetTimer);
+      safeResetTimer = setTimeout(() => { safeResetArmed = false; if (btn) { btn.classList.remove('armed'); btn.textContent = def; } }, 3500);
+      return;
+    }
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      const m = readMasterSafe();
+      if (m.ep2) delete m.ep2;
+      if (m.guild && typeof m.guild.gearsMask === 'number') m.guild.gearsMask &= ~(1 << 1);
+      writeMasterSafe(m);
+    } catch (_) {}
+    location.reload();
   }
 
   function openTab(tabName, btnEl, skipSave) {

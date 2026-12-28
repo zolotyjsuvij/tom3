@@ -165,6 +165,71 @@
   .fb { margin-top: 8px; font-size: 12.5px; font-weight: 600; }
   .fb.ok { color: var(--ok); }
   .fb.err { color: var(--err); }
+
+  /* Soft Lock (Variant B) */
+  .stop-card.next-up {
+    border: 2.5px solid var(--bronze);
+    background: linear-gradient(135deg, #FFFDF7 0%, #FFF3D1 100%);
+    box-shadow: 0 6px 18px rgba(158, 107, 30, 0.22);
+  }
+  .stop-card.locked {
+    opacity: 0.72;
+    background: #F6F1E3;
+    border-style: dashed;
+  }
+  .stop-card.locked:hover {
+    opacity: 0.92;
+  }
+  .map-pin.next-up {
+    background: var(--gold);
+    color: #1D150A;
+    border-color: #FFFDF7;
+    box-shadow: 0 0 0 4px rgba(201, 154, 75, 0.45);
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+  .map-pin.locked {
+    opacity: 0.68;
+    background: #7A7264;
+  }
+  .soft-modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .soft-btn-primary {
+    display: block;
+    width: 100%;
+    padding: 11px 14px;
+    border: none;
+    border-radius: 10px;
+    background: var(--emerald);
+    color: #FFFDF7;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+  }
+  .soft-btn-primary:hover { filter: brightness(1.08); }
+  .soft-btn-ghost {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px dashed var(--bronze);
+    border-radius: 9px;
+    background: transparent;
+    color: var(--muted);
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+  }
+  .soft-btn-ghost:hover { background: rgba(201, 154, 75, 0.16); color: var(--ink); }
+
 </style>
 </head>
 <body>
@@ -225,6 +290,20 @@
       <button class="btn btn-out" onclick="closeSafeModal()">Закрити</button>
     </div>
     <div class="fb" id="safeFb"></div>
+  </div>
+</div>
+
+
+<div class="modal-backdrop" id="softLockModal" onclick="if(event.target===this) closeSoftLock()">
+  <div class="modal-box" style="text-align:center;">
+    <div style="font-size:2.1rem;margin-bottom:4px;">🔒</div>
+    <h3 id="softLockTitle" style="margin:0 0 8px;">Цей епізод ще попереду!</h3>
+    <p id="softLockText" style="font-size:0.9rem;color:var(--muted);margin:0 0 10px;"></p>
+    <div class="soft-modal-actions">
+      <a id="softLockRecBtn" class="soft-btn-primary" href="kazka1.html">➡️ Відкрити Епізод 1</a>
+      <a id="softLockForceBtn" class="soft-btn-ghost" href="kazka2.html">Усе одно зайти</a>
+      <button type="button" class="soft-btn-ghost" style="border:none;" onclick="closeSoftLock()">Скасувати</button>
+    </div>
   </div>
 </div>
 
@@ -304,26 +383,59 @@
       return `<span class="g-chip ${on ? 'on' : ''}">Еп.${s.ep}: ${on ? s.code : '🔒'}</span>`;
     }).join('');
 
+    // Determine first uncompleted episode (nextStepIdx)
+    let nextStepIdx = STOPS.findIndex((_, i) => !(mask & (1 << i)));
+    if (nextStepIdx === -1) nextStepIdx = STOPS.length; // all done
+
     document.getElementById('mapPins').innerHTML = STOPS.map((s, i) => {
       const on = !!(mask & (1 << i));
-      return `<a class="map-pin ${on ? 'done' : ''}" href="${s.file}" style="left:${s.x}%; top:${s.y}%;" title="Епізод ${s.ep}: ${s.title}">
-        ${on ? '✓' : s.ep}
-        <span class="pin-label">${s.ep}. ${s.short}${on ? ' · ' + s.code : ''}</span>
+      const isNext = (i === nextStepIdx);
+      const isLocked = (!on && i > nextStepIdx);
+      const cls = on ? 'done' : (isNext ? 'next-up' : 'locked');
+      const clickAttr = isLocked ? `onclick="return onLockedEpisodeClick(event, ${s.ep}, '${s.file}', ${nextStepIdx + 1}, '${STOPS[nextStepIdx].file}')"` : '';
+      return `<a class="map-pin ${cls}" href="${s.file}" ${clickAttr} style="left:${s.x}%; top:${s.y}%;" title="Епізод ${s.ep}: ${s.title}">
+        ${on ? '✓' : (isLocked ? '🔒' : s.ep)}
+        <span class="pin-label">${s.ep}. ${s.short}${on ? ' · ' + s.code : (isNext ? ' · Далі' : '')}</span>
       </a>`;
     }).join('');
 
     document.getElementById('mapGrid').innerHTML = STOPS.map((s, i) => {
       const on = !!(mask & (1 << i));
-      return `<a class="stop-card ${on ? 'done' : ''}" href="${s.file}">
+      const isNext = (i === nextStepIdx);
+      const isLocked = (!on && i > nextStepIdx);
+      const cls = on ? 'done' : (isNext ? 'next-up' : 'locked');
+      const clickAttr = isLocked ? `onclick="return onLockedEpisodeClick(event, ${s.ep}, '${s.file}', ${nextStepIdx + 1}, '${STOPS[nextStepIdx].file}')"` : '';
+      const badge = on ? ('✓ ' + s.code) : (isNext ? '⭐ Наступний крок' : '🔒 Попереду');
+      const footLeft = on ? '✓ Шестерню відкрито' : (isNext ? 'Почати зараз' : 'Ще не відкрито');
+      return `<a class="stop-card ${cls}" href="${s.file}" ${clickAttr}>
         <div>
-          <div class="stop-top"><span class="stop-num">${s.icon} Зупинка ${s.ep} · ${s.rank}</span><span class="stop-gear">${on ? '⚙️ ' + s.code : '🔒 Закрито'}</span></div>
+          <div class="stop-top"><span class="stop-num">${s.icon} Зупинка ${s.ep} · ${s.rank}</span><span class="stop-gear">${badge}</span></div>
           <h2 class="stop-title">${s.title}</h2>
           <p class="stop-desc">${s.desc}</p>
         </div>
-        <div class="stop-foot"><span>${on ? '✓ Шестерню відкрито' : 'Відкрити тренажер'}</span><span>Перейти →</span></div>
+        <div class="stop-foot"><span>${footLeft}</span><span>${isLocked ? '🔒' : 'Перейти →'}</span></div>
       </a>`;
     }).join('');
   }
+
+
+  window.onLockedEpisodeClick = function(ev, targetEp, targetFile, recEp, recFile) {
+    ev.preventDefault();
+    document.getElementById('softLockTitle').textContent = 'Епізод ' + targetEp + ' ще попереду!';
+    document.getElementById('softLockText').innerHTML =
+      'Ти ще не відкрив Шестерню <strong>Епізоду ' + recEp + '</strong>. Щоб зібрати всі 7 чисел Коду Скарбниці, краще йти по черзі!';
+    const recBtn = document.getElementById('softLockRecBtn');
+    recBtn.href = recFile;
+    recBtn.textContent = '➡️ Відкрити Епізод ' + recEp;
+    const forceBtn = document.getElementById('softLockForceBtn');
+    forceBtn.href = targetFile;
+    forceBtn.textContent = 'Усе одно зайти в Епізод ' + targetEp;
+    document.getElementById('softLockModal').classList.add('open');
+    return false;
+  };
+  window.closeSoftLock = function() {
+    document.getElementById('softLockModal').classList.remove('open');
+  };
 
   window.saveAuditor = function(v) { master.guild.auditorCode = v.trim(); saveMaster(); render(); };
   window.openSafeModal = function() { document.getElementById('safeFb').textContent = ''; document.getElementById('safeModal').classList.add('open'); };

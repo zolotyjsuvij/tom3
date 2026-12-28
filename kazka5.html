@@ -651,6 +651,50 @@
   }
   body.mode-pro .auditor-tag { background: #DFECF5; color: var(--accent); }
 
+
+  /* Unified Final UX: Back to Map, Collapsible Passport, Safe Reset, Bottom Padding */
+  body { padding-bottom: 92px !important; }
+  .noble-header { position: relative; }
+  .back-map-btn {
+    position: absolute; top: 12px; left: 12px;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 10px; border-radius: 999px;
+    border: 1px solid rgba(232, 201, 135, 0.7);
+    background: rgba(255, 253, 247, 0.14); color: #FFFDF7;
+    text-decoration: none; font-family: system-ui, sans-serif;
+    font-size: 12px; font-weight: 700;
+  }
+  .back-map-btn:hover { background: rgba(201, 154, 75, 0.35); }
+  @media (max-width: 480px) { .back-map-btn { position: static; margin-bottom: 8px; } }
+  .passport-toggle {
+    margin-top: 10px; display: inline-flex; align-items: center; gap: 7px;
+    padding: 6px 13px; border-radius: 999px;
+    border: 1px solid rgba(232, 201, 135, 0.7);
+    background: rgba(255, 253, 247, 0.14); color: #FFFDF7;
+    font-family: system-ui, sans-serif; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .passport-toggle:hover { background: rgba(201, 154, 75, 0.35); }
+  .guild-bar.is-collapsed { display: none !important; }
+  .safe-reset-details {
+    margin-top: 16px; padding: 10px 12px; border-radius: 10px;
+    border: 1px dashed var(--gold); background: rgba(255, 253, 247, 0.7);
+    font-size: 0.84rem; color: var(--muted);
+  }
+  .safe-reset-details summary { cursor: pointer; font-weight: 700; user-select: none; }
+  .danger-reset-btn {
+    margin-top: 10px; padding: 8px 13px; border-radius: 8px;
+    border: 1.5px solid var(--danger); background: var(--danger-soft); color: var(--danger);
+    font-size: 0.84rem; font-weight: 700; cursor: pointer;
+  }
+  .danger-reset-btn.armed { background: var(--danger); color: #fff; }
+  .ep-nav-row { margin-top: 16px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .ep-nav-link {
+    display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px;
+    border-radius: 9px; text-decoration: none; font-size: 0.88rem; font-weight: 700;
+    border: 1.5px solid var(--accent); color: var(--accent); background: #fff;
+  }
+  .ep-nav-link.primary { background: var(--accent); color: #fff; }
+
 </style>
 </head>
 <body>
@@ -659,6 +703,7 @@
 
     <!-- HEADER -->
     <header class="noble-header">
+      <a href="index.html" class="back-map-btn">← Карта</a>
       <div class="series-kicker">Хроніки Золотого Сувою: Таємниця Дубового Банку · Том 3 · Епізод 5</div>
       <h1>Невидимий вітер Інфляції</h1>
       <div class="subtitle">Машина часу цін, купівельна спроможність, номінальна vs реальна дохідність · Тимко, Марко, Софійка, Дарі та Білочка Ася</div>
@@ -666,23 +711,30 @@
         <button class="age-btn active" id="btnJunior" onclick="setMode('junior')">🌱 8–10 років · Машина часу цін</button>
         <button class="age-btn" id="btnPro" onclick="setMode('pro')">🎓 11–15+ років · Практикум Дт/Кт</button>
       </div>
-      <div class="guild-bar" aria-label="Посвідчення Гільдії Аудиторів">
+      <div>
+        <button type="button" class="passport-toggle" onclick="togglePassportDrawer()">
+          <span>🪪 Паспорт Гільдії ·</span>
+          <span id="rankBadge">🏅 Новачок Гільдії</span>
+          <span id="passportArrow">▾</span>
+        </button>
+      </div>
+      <div class="guild-bar is-collapsed" id="guildBarDrawer" aria-label="Посвідчення Гільдії Аудиторів">
         <div class="guild-field">
           <span>🪪 Шифр аудитора:</span>
           <input type="text" id="auditorInput" maxlength="20" placeholder="Наприклад: МАРКО-05" oninput="saveAuditorCode(this.value)">
         </div>
-        <div class="rank-pill" id="rankBadge">🏅 Новачок Гільдії</div>
         <button class="safe-btn" onclick="openSafeModal()">🔐 Сейф-код</button>
+        <button class="safe-btn" id="headerResetBtn" onclick="handleSafeResetClick(this)">🗑️ Скинути Еп.5</button>
       </div>
     </header>
 
     <div class="content-body">
     <!-- TABS -->
     <nav class="tabs">
-      <button class="tab-btn active" data-tab="tab1" onclick="switchTab('tab1', this)">⏳ Машина часу цін</button>
-      <button class="tab-btn" data-tab="tab2" onclick="switchTab('tab2', this)">✍️ Режим Зошита</button>
-      <button class="tab-btn" data-tab="tab3" onclick="switchTab('tab3', this)">🕵️ Детектив деталей</button>
-      <button class="tab-btn" data-tab="tab4" onclick="switchTab('tab4', this)">📜 Наскрізний гросбух</button>
+      <button class="tab-btn active" data-tab="tab1" onclick="switchTab('tab1', this)">⏳ Інфляція</button>
+      <button class="tab-btn" data-tab="tab3" onclick="switchTab('tab3', this)">🕵️ Детектив</button>
+      <button class="tab-btn" data-tab="tab4" onclick="switchTab('tab4', this)">📜 Гросбух</button>
+      <button class="tab-btn" data-tab="tab2" onclick="switchTab('tab2', this)">✍️ Зошит</button>
     </nav>
 
     <!-- TAB 1: INFLATION TIME MACHINE & EP5 OPERATIONS -->
@@ -1003,6 +1055,15 @@
         </div>
       </div>
 
+      <details class="safe-reset-details">
+        <summary>⚙️ Додатково: скинути прогрес Епізоду 5</summary>
+        <p style="margin:8px 0 4px;">Зніме Шестерню Епізоду 5 та очистить поточний стан у цьому браузері.</p>
+        <button type="button" class="danger-reset-btn" id="safeResetBtn" onclick="handleSafeResetClick(this)">🗑️ Скинути прогрес Епізоду 5</button>
+      </details>
+      <div class="ep-nav-row">
+        <a class="ep-nav-link" href="index.html">🗺️ На карту епізодів</a>
+        <a class="ep-nav-link primary" href="kazka6.html">➡️ Далі: Епізод 6</a>
+      </div>
     </section>
     </div>
   </div>
@@ -2186,6 +2247,41 @@
     document.body.classList.toggle('mode-pro', m === 'pro');
     document.getElementById('btnJunior').classList.toggle('active', m === 'junior');
     document.getElementById('btnPro').classList.toggle('active', m === 'pro');
+  };
+
+
+  window.togglePassportDrawer = function() {
+    const d = document.getElementById('guildBarDrawer');
+    const a = document.getElementById('passportArrow');
+    if (!d) return;
+    const collapsed = d.classList.toggle('is-collapsed');
+    if (a) a.textContent = collapsed ? '▾' : '▴';
+  };
+  let safeResetArmed = false, safeResetTimer = null;
+  window.handleSafeResetClick = function(btnEl) {
+    const btn = btnEl || document.getElementById('safeResetBtn');
+    const def = btn && btn.id === 'headerResetBtn' ? '🗑️ Скинути Еп.5' : '🗑️ Скинути прогрес Епізоду 5';
+    if (!safeResetArmed) {
+      safeResetArmed = true;
+      if (btn) { btn.classList.add('armed'); btn.textContent = '⚠️ Точно? Натисни ще раз'; }
+      clearTimeout(safeResetTimer);
+      safeResetTimer = setTimeout(() => {
+        safeResetArmed = false;
+        if (btn) { btn.classList.remove('armed'); btn.textContent = def; }
+      }, 3500);
+      return;
+    }
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const m = JSON.parse(raw);
+        if (m.ep5) delete m.ep5;
+        if (m.balances && m.balances.ep5) delete m.balances.ep5;
+        if (m.guild && typeof m.guild.gearsMask === 'number') m.guild.gearsMask &= ~(1 << 4);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(m));
+      }
+    } catch (_) {}
+    location.reload();
   };
 
   window.switchTab = function(tabId, btn) {
