@@ -1501,9 +1501,66 @@
   body.mode-teens .ep-nav-link { border-color: var(--teen-accent); color: var(--teen-accent); }
   body.mode-teens .ep-nav-link.primary { background: var(--teen-accent); color: #fff; }
 
+
+  /* Sticky Mini-Bar, Action Toast & Gear Lock (v5.9) */
+  .sticky-mini-bar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 9980;
+    background: rgba(48, 30, 19, 0.96); color: #FDF8EC;
+    border-bottom: 2px solid var(--gold); padding: 7px 10px;
+    font-family: system-ui, sans-serif; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.24);
+    transform: translateY(-110%); transition: transform 0.22s ease;
+  }
+  body.mode-teens .sticky-mini-bar { background: rgba(18, 40, 54, 0.96); }
+  .sticky-mini-bar.visible { transform: translateY(0); }
+  .sticky-pill {
+    padding: 2px 7px; border-radius: 999px;
+    background: rgba(255,253,247,0.14); border: 1px solid rgba(232,201,135,0.45);
+    white-space: nowrap;
+  }
+  .sticky-pill.ok { background: #246A47; border-color: #8AD4AC; color: #fff; }
+  .sticky-pill.alert { background: #B83B2A; border-color: #F7B7AE; color: #fff; }
+  .action-toast {
+    position: fixed; left: 50%; top: 48px; transform: translate(-50%, -18px);
+    max-width: min(94vw, 460px); padding: 10px 14px; border-radius: 11px;
+    font-family: system-ui, sans-serif; font-size: 13px; font-weight: 700; line-height: 1.35;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.26); z-index: 10010;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; text-align: center;
+  }
+  .action-toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .action-toast.ok { background: #1E4D3B; color: #FFFDF7; border: 1.5px solid #8AD4AC; }
+  .action-toast.err { background: #B83B2A; color: #FFFDF7; border: 1.5px solid #F7B7AE; }
+  .gear-lock-card {
+    margin: 14px 0; padding: 15px 16px; border-radius: 12px;
+    background: linear-gradient(135deg, #FFF8E1 0%, #F7E8BE 100%);
+    border: 2.5px solid var(--gold-dark); box-shadow: 0 4px 14px rgba(158, 107, 30, 0.18);
+    font-family: system-ui, sans-serif;
+  }
+  .gear-lock-card h4 { margin: 0 0 6px; font-family: Georgia, serif; font-size: 16px; color: var(--emerald-dark); }
+  body.mode-teens .gear-lock-card { background: linear-gradient(135deg, #EDF5FB 0%, #DAE8F4 100%); border-color: var(--teen-accent); }
+  body.mode-teens .gear-lock-card h4 { color: var(--teen-accent); }
+  .gear-lock-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .gear-lock-row input {
+    width: 140px; padding: 9px 11px; border-radius: 8px; border: 2px solid var(--gold-dark);
+    font-size: 16px; font-weight: 800; background: #fff; color: var(--ink);
+  }
+  .gear-lock-row button {
+    padding: 9px 15px; border: none; border-radius: 8px;
+    background: var(--emerald); color: #fff; font-size: 13.5px; font-weight: 800; cursor: pointer;
+  }
+  body.mode-teens .gear-lock-row button { background: var(--teen-accent); }
+  .gear-lock-fb { margin-top: 8px; font-size: 12.5px; font-weight: 700; min-height: 16px; color: var(--danger); }
+
 </style>
 </head>
 <body class="mode-kids">
+<div id="stickyMiniBar" class="sticky-mini-bar" aria-live="polite">
+  <span class="sticky-pill" id="smCash">🪙 Каса: 35</span>
+  <span class="sticky-pill" id="smReceiv">🧾 Деб: 0</span>
+  <span class="sticky-pill" id="smInv">🌾 Зап: 10</span>
+  <span class="sticky-pill ok" id="smStatus">⚖️ 75 = 75</span>
+</div>
 
 <div class="book-shell">
   <div class="header">
@@ -1734,6 +1791,18 @@
 
         <div class="builder-hint" id="teenHintBox"></div>
       </div>
+    </div>
+
+    <div id="gearLockCard" class="gear-lock-card hidden">
+      <h4>🔐 Замок Шестерні Епізоду 2 — порахуй сам!</h4>
+      <div style="font-size:13px; color:var(--ink);">
+        Усі 4 події проведено, але підсумок на терезах сховано під <strong>?</strong>. Склади всі 4 рядки лівої шальки (<strong>Каса + Дебіторка + Запаси + Піч</strong>) і введи число, щоб відкрити другу Шестерню!
+      </div>
+      <div class="gear-lock-row">
+        <input type="number" id="gearLockInput" placeholder="Скільки разом?">
+        <button type="button" onclick="checkGearLock()">🔑 Відкрити Шестерню</button>
+      </div>
+      <div class="gear-lock-fb" id="gearLockFb"></div>
     </div>
 
     <div class="section-title"><span>📖 Гросбух Епізоду 2 (Єнот Семен)</span></div>
@@ -2266,6 +2335,47 @@
     location.reload();
   }
 
+
+  let gear2ManualUnlocked = false;
+  let toastTimer = null;
+  function showActionToast(text, isErr) {
+    const el = document.getElementById('actionToast');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'action-toast show ' + (isErr ? 'err' : 'ok');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), isErr ? 3400 : 2800);
+  }
+  function isReadyForGear2Lock() {
+    const leftTotal = state.cash + state.receiv + state.inv + state.equip;
+    const rightTotal = state.capital + state.profit + state.debt + state.adv;
+    return stepsDone.payPotap && leftTotal === 80 && rightTotal === 80 && state.debt === 0 && state.adv === 0;
+  }
+  function checkGearLock() {
+    const inp = document.getElementById('gearLockInput');
+    const fb = document.getElementById('gearLockFb');
+    const val = parseInt(inp ? inp.value : '', 10);
+    if (isNaN(val) || val <= 0) {
+      fb.textContent = 'Склади всі 4 рядки лівої шальки: Каса + Дебіторка + Запаси + Піч!';
+      return;
+    }
+    if (val === 80) {
+      gear2ManualUnlocked = true;
+      fb.textContent = '';
+      if (inp) inp.value = '';
+      render();
+      checkAndCelebrateGear(true);
+    } else {
+      fb.textContent = `Поки не сходиться (введено ${val}). Перевір: ${state.cash} + ${state.receiv} + ${state.inv} + ${state.equip}!`;
+    }
+  }
+  function updateStickyVisibility() {
+    const bar = document.getElementById('stickyMiniBar');
+    if (!bar) return;
+    bar.classList.toggle('visible', activeTab === 'calendar' && window.scrollY > 240);
+  }
+  window.addEventListener('scroll', updateStickyVisibility, { passive: true });
+
   function openTab(tabName, btnEl, skipSave) {
     activeTab = tabName;
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -2275,6 +2385,7 @@
     const targetBtn = btnEl || document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
     if (targetBtn) targetBtn.classList.add('active');
     if (!skipSave) saveProgress();
+    updateStickyVisibility();
   }
 
   function setExplain(html, kind) {
@@ -2305,6 +2416,7 @@
         cashMove: '−30', kidsBal: 'Каса 5, Запаси 40 (75 = 75)',
         dt: 'Запаси', kt: 'Каса', sum: 30
       });
+      showActionToast('✓ Каса 35 → 5 (−30) · Запаси 10 → 40 (+30)', false);
       setExplain('<strong>День 1 проведено:</strong> борошна стало багато (40), але в касі залишилося всього <strong>5 золотих</strong>! А на День 3 треба віддати 10 Ведмедю Потапу!', '');
     } else if (type === 'sellFox') {
       if (stepsDone.sellFox) {
@@ -2327,6 +2439,7 @@
         dt: 'Дебіторка (+40) / Витрати (+25)', kt: 'Дохід (+40) / Запаси (−25)', sum: '15 (приб.)',
         isWarn: true
       });
+      showActionToast('⚠️ Дебіторка +40 · Запаси −25 · Прибуток +15 · Каса 5!', true);
       setExplain('<strong>🚨 ПАСТКА ПОРОЖНЬОЇ КАСИ!</strong> Прибуток пекарні виріс до <strong>30 золотих</strong>, але Лис заплатить аж на 5-й день! У касі досі <strong>5 золотих</strong>, а на червоній даті (День 3) Потапу треба віддати <strong>10</strong>!', 'danger');
     } else if (type === 'collectFox') {
       if (stepsDone.collectFox) {
@@ -2347,6 +2460,7 @@
         cashMove: '+25', kidsBal: 'Каса 30, Дебіторка 15 (90 = 90)',
         dt: 'Каса', kt: 'Дебіторка покупців', sum: 25
       });
+      showActionToast('✓ Каса 5 → 30 (+25) · Дебіторка 40 → 15 (−25)', false);
       setExplain('<strong>✅ Касовий розрив подолано!</strong> Марко й Софійка ввічливо домовилися з Лисом про часткову оплату <strong>25 золотих</strong> раніше. У касі стало <strong>30</strong>, а борг Лиса зменшився до <strong>15</strong>. Зверни увагу: прибуток не змінився (30), бо ми його вже порахували на Кроці 2!', 'ok');
     } else if (type === 'payPotap') {
       if (stepsDone.payPotap) {
@@ -2354,6 +2468,7 @@
         return;
       }
       if (state.cash < 10) {
+        showActionToast('🚨 У касі лише ' + state.cash + ', а Потапу треба 10! Спочатку крок 3.', true);
         setExplain('<strong>🔴 КАСОВИЙ РОЗРИВ! Неможливо сплатити Потапу 10 золотих:</strong> у касі зараз лише <strong>' + state.cash + '</strong> золотих (не вистачає ' + (10 - state.cash) + ')! Спочатку виконай Крок 3 — домовся з Лисом про часткову оплату дебіторки (або протестуй Аванс Білочки).', 'danger');
         return;
       }
@@ -2367,6 +2482,7 @@
         cashMove: '−10', kidsBal: 'Каса 20, Борг 0 (80 = 80)',
         dt: 'Борг постачальнику', kt: 'Каса', sum: 10
       });
+      showActionToast('🔐 Каса 30 → 20 (−10) · Борг 10 → 0! Порахуй підсумок!', false);
       setExplain('<strong>🏆 ЧЕСНИЙ ФІНІШ ЕПІЗОДУ 2!</strong> Борг Потапу = 0, у касі <strong>20</strong>, дебіторка Лиса <strong>15</strong>, запаси <strong>15</strong>, піч <strong>30</strong> → Баланс <strong>80 = 80</strong>! Ти відкрив друге число Коду Скарбниці Мудрої Сови: <strong>80</strong>!', 'ok');
     } else if (type === 'advanceTest') {
       if (state.adv >= 10) {
@@ -2540,6 +2656,7 @@
 
   function resetSim() {
     gearCelebratedThisSession = false;
+    gear2ManualUnlocked = false;
     state = Object.assign({}, START_STATE);
     stepsDone = { buyFlour: false, sellFox: false, collectFox: false, payPotap: false };
     historyStack = [];
@@ -2630,8 +2747,11 @@
     // Cards
     document.getElementById('leftCardTitle').textContent = mode === 'kids' ? 'Ліва шалька: Що маємо' : 'АКТИВИ (Дебет)';
     document.getElementById('rightCardTitle').textContent = mode === 'kids' ? 'Права шалька: Джерела' : 'ПАСИВИ (Капітал + Зобов’яз.)';
-    document.getElementById('leftTotal').textContent = leftTotal;
-    document.getElementById('rightTotal').textContent = rightTotal;
+    const awaitingLock = isReadyForGear2Lock() && !gear2ManualUnlocked;
+    document.getElementById('leftTotal').textContent = awaitingLock ? '?' : leftTotal;
+    document.getElementById('rightTotal').textContent = awaitingLock ? '?' : rightTotal;
+    const lockCard = document.getElementById('gearLockCard');
+    if (lockCard) lockCard.classList.toggle('hidden', !awaitingLock);
 
     document.getElementById('valCash').textContent = state.cash;
     document.getElementById('valReceiv').textContent = state.receiv;
@@ -2695,7 +2815,23 @@
       : `Здоровий потік: у касі (${state.cash}) не менше золотих, ніж накопичений прибуток (${state.profit}).`;
 
     saveProgress();
-    checkAndCelebrateGear(stepsDone.payPotap && leftTotal === 80 && rightTotal === 80 && state.debt === 0 && state.adv === 0);
+    const smC = document.getElementById('smCash');
+    const smR = document.getElementById('smReceiv');
+    const smI = document.getElementById('smInv');
+    const smS = document.getElementById('smStatus');
+    if (smC) smC.textContent = '🪙 Каса: ' + state.cash;
+    if (smR) smR.textContent = '🧾 Деб: ' + state.receiv;
+    if (smI) smI.textContent = '🌾 Зап: ' + state.inv;
+    if (smS) {
+      if (hasCashGap) { smS.className = 'sticky-pill alert'; smS.textContent = '🚨 Розрив: −' + (state.debt - state.cash); }
+      else if (awaitingLock) { smS.className = 'sticky-pill ok'; smS.textContent = '🔐 Порахуй ?'; }
+      else { smS.className = 'sticky-pill ok'; smS.textContent = '⚖️ ' + leftTotal + ' = ' + rightTotal; }
+    }
+    const bMain = document.getElementById('tabBadgeMain');
+    if (bMain) {
+      bMain.className = gear2ManualUnlocked ? 'tab-badge done' : 'tab-badge';
+      bMain.textContent = gear2ManualUnlocked ? '✓' : '';
+    }
   }
 
   // ==================== TAB 2: WORKBOOK CASH FLOW PLANNER ====================
@@ -3722,6 +3858,7 @@
 
   let guildState = { auditorCode: '', gearsMask: 0 };
   let gearCelebratedThisSession = false;
+    gear2ManualUnlocked = false;
 
   function readMasterSafe() {
     try { return JSON.parse(localStorage.getItem(MASTER_LEDGER_KEY) || '{}') || {}; }
@@ -3920,6 +4057,7 @@
   loadProgress();
   renderGuildUI();
   </script>
+<div id="actionToast" class="action-toast" role="status" aria-live="polite"></div>
   <script src="slovnyk_tom3.js" data-episode="2" defer></script>
   <script src="datasets.js" data-episode="2" defer></script>
 </body>

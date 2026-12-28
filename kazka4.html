@@ -777,9 +777,49 @@
   }
   .ep-nav-link.primary { background: var(--accent); color: #fff; }
 
+
+  /* Sticky Mini-Bar, Action Toast & Gear Lock (v5.9) */
+  .sticky-mini-bar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 9980;
+    background: rgba(24, 34, 44, 0.96); color: #FDF8EC;
+    border-bottom: 2px solid var(--gold); padding: 7px 10px;
+    font-size: 0.78rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.24);
+    transform: translateY(-110%); transition: transform 0.22s ease;
+  }
+  .sticky-mini-bar.visible { transform: translateY(0); }
+  .sticky-pill {
+    padding: 2px 8px; border-radius: 999px;
+    background: rgba(255,253,247,0.14); border: 1px solid rgba(232,201,135,0.45);
+    white-space: nowrap;
+  }
+  .sticky-pill.ok { background: #1E6B47; border-color: #8AD4AC; color: #fff; }
+  .action-toast {
+    position: fixed; left: 50%; top: 46px; transform: translate(-50%, -18px);
+    max-width: min(94vw, 460px); padding: 10px 14px; border-radius: 11px;
+    font-size: 0.84rem; font-weight: 700; line-height: 1.35;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.26); z-index: 10010;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; text-align: center;
+  }
+  .action-toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .action-toast.ok { background: #1E4D3B; color: #FFFDF7; border: 1.5px solid #8AD4AC; }
+  .action-toast.err { background: #A63A3A; color: #FFFDF7; border: 1.5px solid #F7B7AE; }
+  .gear-lock-card {
+    margin: 14px 0; padding: 15px 16px; border-radius: 12px;
+    background: linear-gradient(135deg, #FFF8E1 0%, #F7E8BE 100%);
+    border: 2.5px solid var(--gold-dark); box-shadow: 0 4px 14px rgba(158, 107, 30, 0.18);
+  }
+  .gear-lock-card.hidden { display: none !important; }
+  .gear-lock-card h4 { margin: 0 0 6px; font-family: Georgia, serif; font-size: 1rem; color: var(--accent); }
+  .gear-lock-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .gear-lock-row input { width: 140px; font-size: 1rem; font-weight: 800; }
+  .gear-lock-fb { margin-top: 8px; font-size: 0.84rem; font-weight: 700; min-height: 16px; color: var(--danger); }
+
 </style>
 </head>
 <body>
+<div id="stickyMiniBar" class="sticky-mini-bar" aria-live="polite"><span class="sticky-pill" id="smMain">🪙 Картка</span><span class="sticky-pill ok" id="smBal">⚖️ Баланс</span></div>
 <div class="frame">
   <div class="frame-inner">
 
@@ -934,6 +974,18 @@
           </div>
           <div class="feedback" id="proFeedback"></div>
         </div>
+      </div>
+
+      <div id="gearLockCard" class="gear-lock-card hidden">
+        <h4>🔐 Замок Шестерні Епізоду 4 — порахуй сам!</h4>
+        <div style="font-size:0.86rem;">
+          Усі події проведено, але підсумок балансу сховано під <strong>?</strong>. Склади всі активи (<strong>Картка + Запаси + Обладнання + Депозит</strong>) і введи число, щоб відкрити Шестерню Епізоду 4!
+        </div>
+        <div class="gear-lock-row">
+          <input type="number" id="gearLockInput" placeholder="Скільки разом?">
+          <button type="button" class="btn btn-primary btn-sm" onclick="checkGearLock()">🔑 Відкрити Шестерню</button>
+        </div>
+        <div class="gear-lock-fb" id="gearLockFb"></div>
       </div>
 
       <!-- Finish Banner (Hidden until unlocked!) -->
@@ -1232,6 +1284,7 @@
   let proSolved = [false, false, false, false, false];
   let activeProCase = 0;
   let ep4UnlockedNow = false;
+    ep4ManualUnlocked = false;
 
   let master = loadMaster();
 
@@ -1466,6 +1519,8 @@
       document.getElementById('registryStatus').textContent = 'Відсотки сплачено (−4), половину кредиту повернуто (−20). Аудит Епізоду 4 успішно завершено!';
       document.getElementById('juniorActionHint').textContent = 'Ідеальна рівність! Пекарня оновила обладнання, зберегла депозит 50 золотих і уникла прихованих комісій.';
     }
+    const stEl = document.getElementById('registryStatus');
+    if (stEl) showActionToast('✓ ' + stEl.textContent, false);
     updateAllUI();
   };
 
@@ -1555,6 +1610,7 @@
     proSolved = [false, false, false, false, false];
     activeProCase = 0;
     ep4UnlockedNow = false;
+    ep4ManualUnlocked = false;
     const labels = ['Оформити кредит', 'Придбати обладнання', 'Переказати відсотки', 'Сплатити й закрити етап'];
     [1, 2, 3, 4].forEach((i, idx) => {
       document.getElementById('evRow' + i).classList.remove('done');
@@ -2271,8 +2327,16 @@
 
     document.getElementById('dispCash').textContent = bal.cash;
     document.getElementById('dispDebt').textContent = bal.debt + ' з.';
-    document.getElementById('sumAssets').textContent = totalAssets + ' з.';
-    document.getElementById('sumLiab').textContent = totalLiab + ' з.';
+    const isEpDone = (totalAssets === GEAR_VALUES[3] && totalLiab === GEAR_VALUES[3] && bal.equipment === 70 && bal.deposit === 50 && bal.debt === 20);
+    const awaitingLock = isEpDone && !ep4ManualUnlocked;
+    document.getElementById('sumAssets').textContent = awaitingLock ? '? з.' : (totalAssets + ' з.');
+    document.getElementById('sumLiab').textContent = awaitingLock ? '? з.' : (totalLiab + ' з.');
+    const lockCard = document.getElementById('gearLockCard');
+    if (lockCard) lockCard.classList.toggle('hidden', !awaitingLock);
+    const smMain = document.getElementById('smMain');
+    const smBal = document.getElementById('smBal');
+    if (smMain) smMain.textContent = '🪙 Картка: ' + bal.cash + ' · 🏦 Кред: ' + bal.debt;
+    if (smBal) smBal.textContent = awaitingLock ? '🔐 Порахуй ?' : ('⚖️ ' + totalAssets + ' = ' + totalLiab);
 
     document.getElementById('tblAssets').innerHTML = `
       <tr><td>Каса / Картка-жетон</td><td class="num">${bal.cash}</td></tr>
@@ -2328,7 +2392,7 @@
     document.getElementById('roadmapCodeSpan').textContent = codeParts.join(' · ');
 
     // Check Ep 4 Completion (133 = 133: Cash 8, Inv 5, Equip 70, Dep 50 | Cap 50, Prof 63, Debt 20)
-    if (totalAssets === GEAR_VALUES[3] && totalLiab === GEAR_VALUES[3] && bal.equipment === 70 && bal.deposit === 50 && bal.debt === 20) {
+    if (isEpDone && ep4ManualUnlocked) {
       const wasUnlocked = !!(master.guild.gearsMask & (1 << 3));
       master.guild.gearsMask = (master.guild.gearsMask || 0) | (1 << 3);
       master.balances = master.balances || {};
@@ -2377,6 +2441,43 @@
     document.getElementById('btnPro').classList.toggle('active', m === 'pro');
   };
 
+
+
+  let ep4ManualUnlocked = false;
+  let toastTimer = null;
+  function showActionToast(text, isErr) {
+    const el = document.getElementById('actionToast');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'action-toast show ' + (isErr ? 'err' : 'ok');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), isErr ? 3400 : 2800);
+  }
+  window.checkGearLock = function() {
+    const inp = document.getElementById('gearLockInput');
+    const fb = document.getElementById('gearLockFb');
+    const val = parseInt(inp ? inp.value : '', 10);
+    if (isNaN(val) || val <= 0) {
+      fb.textContent = 'Склади всі активи (Картка + Запаси + Обладнання + Депозит) і введи підсумок!';
+      return;
+    }
+    if (val === 133) {
+      ep4ManualUnlocked = true;
+      fb.textContent = '';
+      if (inp) inp.value = '';
+      updateAllUI();
+      openRankModal();
+    } else {
+      fb.textContent = 'Поки не сходиться (введено ' + val + '). Перевір додавання: ' + (bal.cash + ' + ' + bal.inventory + ' + ' + bal.equipment + ' + ' + bal.deposit) + '!';
+    }
+  };
+  function updateStickyVisibility() {
+    const bar = document.getElementById('stickyMiniBar');
+    const tab1 = document.getElementById('tab1');
+    if (!bar || !tab1) return;
+    bar.classList.toggle('visible', tab1.classList.contains('active') && window.scrollY > 240);
+  }
+  window.addEventListener('scroll', updateStickyVisibility, { passive: true });
 
   window.togglePassportDrawer = function() {
     const d = document.getElementById('guildBarDrawer');
@@ -2486,6 +2587,7 @@
   updateAllUI();
 })();
 </script>
+<div id="actionToast" class="action-toast" role="status" aria-live="polite"></div>
   <script src="slovnyk_tom3.js" data-episode="4" defer></script>
   <script src="datasets.js" data-episode="4" defer></script>
 </body>
