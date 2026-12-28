@@ -250,6 +250,7 @@
       </label>
       <span class="rank-pill" id="rankBadge">🏅 Новачок Гільдії</span>
       <button class="safe-btn" onclick="openSafeModal()">🔐 Сейф-код</button>
+      <button class="safe-btn" id="resetAllBtn" style="border-color:#F7B7AE;background:rgba(184,59,42,0.32);" onclick="handleResetAll(this)">🗑️ Скинути все</button>
     </div>
   </header>
 
@@ -435,6 +436,24 @@
   };
   window.closeSoftLock = function() {
     document.getElementById('softLockModal').classList.remove('open');
+  };
+
+
+  let resetAllArmed = false, resetAllTimer = null;
+  window.handleResetAll = function(btn) {
+    if (!resetAllArmed) {
+      resetAllArmed = true;
+      btn.textContent = '⚠️ Точно скинути все?';
+      clearTimeout(resetAllTimer);
+      resetAllTimer = setTimeout(() => { resetAllArmed = false; btn.textContent = '🗑️ Скинути все'; }, 3500);
+      return;
+    }
+    try {
+      localStorage.removeItem('zs_tom3_master_ledger');
+      localStorage.removeItem('zs_tom3_ep1_v3');
+      localStorage.removeItem('zs_tom3_ep2_v1');
+    } catch (_) {}
+    location.reload();
   };
 
   window.saveAuditor = function(v) { master.guild.auditorCode = v.trim(); saveMaster(); render(); };
