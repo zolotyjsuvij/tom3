@@ -1552,6 +1552,20 @@
   body.mode-teens .gear-lock-row button { background: var(--teen-accent); }
   .gear-lock-fb { margin-top: 8px; font-size: 12.5px; font-weight: 700; min-height: 16px; color: var(--danger); }
 
+
+  .top-reset-btn {
+    position: absolute; top: 12px; right: 12px;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 10px; border-radius: 999px;
+    border: 1px solid rgba(247, 183, 174, 0.75);
+    background: rgba(184, 59, 42, 0.28); color: #FFFDF7;
+    font-family: system-ui, sans-serif; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: background 0.18s ease;
+  }
+  .top-reset-btn:hover { background: rgba(184, 59, 42, 0.55); }
+  .top-reset-btn.armed { background: #B83B2A; border-color: #FFFDF7; }
+  @media (max-width: 480px) { .top-reset-btn { position: static; margin-bottom: 8px; margin-left: 6px; } }
+
 </style>
 </head>
 <body class="mode-kids">
@@ -1565,6 +1579,7 @@
 <div class="book-shell">
   <div class="header">
     <a href="index.html" class="back-map-btn">← Карта</a>
+    <button type="button" class="top-reset-btn" id="topResetBtn" onclick="handleSafeResetClick(this)">🗑️ Скинути</button>
     <div class="series-kicker">Хроніки Золотого Сувою: Таємниця Дубового Банку · Том 3 · Епізод 2</div>
     <h1>Пастка порожньої каси</h1>
     <div class="subtitle">Календар грошового потоку, дебіторка та аванси · Єнот Семен, Бджілка, Марко, Софійка та Дарі</div>
@@ -2317,7 +2332,7 @@
   let safeResetArmed = false, safeResetTimer = null;
   function handleSafeResetClick(btnEl) {
     const btn = btnEl || document.getElementById('safeResetBtn');
-    const def = btn && btn.id === 'headerResetBtn' ? '🗑️ Скинути Еп.2' : '🗑️ Скинути прогрес Епізоду 2';
+    const def = btn && btn.id === 'topResetBtn' ? '🗑️ Скинути' : (btn && btn.id === 'headerResetBtn' ? '🗑️ Скинути Еп.2' : '🗑️ Скинути прогрес Епізоду 2');
     if (!safeResetArmed) {
       safeResetArmed = true;
       if (btn) { btn.classList.add('armed'); btn.textContent = '⚠️ Точно? Натисни ще раз'; }

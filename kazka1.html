@@ -1666,6 +1666,20 @@
     top: 48px;
   }
 
+
+  .top-reset-btn {
+    position: absolute; top: 12px; right: 12px;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 10px; border-radius: 999px;
+    border: 1px solid rgba(247, 183, 174, 0.75);
+    background: rgba(184, 59, 42, 0.28); color: #FFFDF7;
+    font-family: system-ui, sans-serif; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: background 0.18s ease;
+  }
+  .top-reset-btn:hover { background: rgba(184, 59, 42, 0.55); }
+  .top-reset-btn.armed { background: #B83B2A; border-color: #FFFDF7; }
+  @media (max-width: 480px) { .top-reset-btn { position: static; margin-bottom: 8px; margin-left: 6px; } }
+
 </style>
 </head>
 <body class="mode-kids">
@@ -1679,6 +1693,7 @@
 <div class="book-shell">
   <div class="header">
     <a href="index.html" class="back-map-btn">← Карта</a>
+    <button type="button" class="top-reset-btn" id="topResetBtn" onclick="handleSafeResetClick(this)">🗑️ Скинути</button>
     <div class="series-kicker">Хроніки Золотого Сувою: Таємниця Дубового Банку · Том 3 · Епізод 1</div>
     <h1>Залізні Терези Балансу</h1>
     <div class="subtitle">Інтерактивний тренажер Єнота Семена, Бджілки-бухгалтерки, Марка, Софійки та Дарі</div>
@@ -2611,7 +2626,7 @@
 
   function handleSafeResetClick(btnEl) {
     const btn = btnEl || document.getElementById('safeResetBtn');
-    const defaultLabel = btn && btn.id === 'headerResetBtn' ? '🗑️ Скинути Еп.1' : '🗑️ Скинути прогрес Епізоду 1';
+    const defaultLabel = btn && btn.id === 'topResetBtn' ? '🗑️ Скинути' : (btn && btn.id === 'headerResetBtn' ? '🗑️ Скинути Еп.1' : '🗑️ Скинути прогрес Епізоду 1');
     if (!safeResetArmed) {
       safeResetArmed = true;
       if (btn) {

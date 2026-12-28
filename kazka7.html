@@ -751,6 +751,20 @@
   .gear-lock-row input { width: 140px; font-size: 1rem; font-weight: 800; }
   .gear-lock-fb { margin-top: 8px; font-size: 0.84rem; font-weight: 700; min-height: 16px; color: var(--danger); }
 
+
+  .top-reset-btn {
+    position: absolute; top: 12px; right: 12px;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 10px; border-radius: 999px;
+    border: 1px solid rgba(247, 183, 174, 0.75);
+    background: rgba(184, 59, 42, 0.28); color: #FFFDF7;
+    font-family: system-ui, sans-serif; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: background 0.18s ease;
+  }
+  .top-reset-btn:hover { background: rgba(184, 59, 42, 0.55); }
+  .top-reset-btn.armed { background: #B83B2A; border-color: #FFFDF7; }
+  @media (max-width: 480px) { .top-reset-btn { position: static; margin-bottom: 8px; margin-left: 6px; } }
+
 </style>
 </head>
 <body>
@@ -761,6 +775,7 @@
     <!-- HEADER -->
     <header class="noble-header">
       <a href="index.html" class="back-map-btn">← Карта</a>
+      <button type="button" class="top-reset-btn" id="topResetBtn" onclick="handleSafeResetClick(this)">🗑️ Скинути</button>
       <div class="series-kicker">Хроніки Золотого Сувою: Таємниця Дубового Банку · Том 3 · Епізод 7 · Фінал</div>
       <h1>Код Скарбниці Мудрої Сови</h1>
       <div class="subtitle">Фінальний річний аудит, 7 чисел Коду Скарбниці та диплом Майстра-Аудитора · Сова Аглая, Марко, Софійка, Дарі та Тимко</div>
@@ -1186,7 +1201,6 @@
   let proSolved = [false, false];
   let activeProCase = 0;
   let ep7UnlockedNow = false;
-    ep7ManualUnlocked = false;
 
   let master = loadMaster();
 
@@ -2316,7 +2330,7 @@
   let safeResetArmed = false, safeResetTimer = null;
   window.handleSafeResetClick = function(btnEl) {
     const btn = btnEl || document.getElementById('safeResetBtn');
-    const def = btn && btn.id === 'headerResetBtn' ? '🗑️ Скинути Еп.7' : '🗑️ Скинути прогрес Епізоду 7';
+    const def = btn && btn.id === 'topResetBtn' ? '🗑️ Скинути' : (btn && btn.id === 'headerResetBtn' ? '🗑️ Скинути Еп.7' : '🗑️ Скинути прогрес Епізоду 7');
     if (!safeResetArmed) {
       safeResetArmed = true;
       if (btn) { btn.classList.add('armed'); btn.textContent = '⚠️ Точно? Натисни ще раз'; }
