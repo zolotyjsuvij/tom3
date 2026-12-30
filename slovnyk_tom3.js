@@ -77,7 +77,7 @@
       aliases: ["активи", "майно", "ресурси", "assets"],
       simple: "Ресурси, які контролює справа й від яких очікується користь у майбутньому.",
       forestExample: "Тістоміс, дечка, борошно та гроші в касі пекарні допомагають випікати хліб.",
-      realExample: "Велосипед або ноутбук, яким людина користується для роботи чи навчання.",
+      realExample: "Велосипед або ноутбук, яким власник користується для роботи чи навчання.",
       quiz: {
         question: "Що належить до активів у бухобліку?",
         options: [
@@ -306,7 +306,7 @@
         question: "Яке твердження про кредит в обліку є коректним?",
         options: [
           "Це права сторона рахунку в системі записів",
-          "Це слово вживається виключно для іпотеки",
+          "Це слово вживається лише для іпотеки",
           "Це завжди прибуток без витрат"
         ],
         correctIndex: 0,
@@ -1857,7 +1857,7 @@
     var params = [];
     if (ep) params.push("ep=" + encodeURIComponent(String(ep)));
     if (query) params.push("q=" + encodeURIComponent(query));
-    var fileName = (window.location.pathname.split("/").pop() || "trenazher_navigator_1.html");
+    var fileName = (window.location.pathname.split("/").pop() || "index.html");
     params.push("from=" + encodeURIComponent(fileName));
     var hash = termId ? "#term-" + encodeURIComponent(termId) : "";
     return "slovnyk.html?" + params.join("&") + hash;

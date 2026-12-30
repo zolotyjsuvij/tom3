@@ -148,7 +148,7 @@
   <header>
     <div class="wrap" style="padding-top:0;padding-bottom:0">
       <div class="top-bar">
-        <a class="back-link" id="backLink" href="trenazher_navigator_1.html">← Повернутися до навігатора</a>
+        <a class="back-link" id="backLink" href="index.html">← Повернутися на карту Тому 3</a>
         <button class="btn" id="resetBtn" type="button">Скинути результат</button>
       </div>
       <h1>Довідник термінів Тому 3</h1>
@@ -190,11 +190,11 @@
       }
 
       function safeFromUrl(fromVal) {
-        if (!fromVal) return "trenazher_navigator_1.html";
-        if (/^kazka[1-7]\.html$/.test(fromVal) || /^trenazher_navigator_[1-9]\.html$/.test(fromVal)) {
+        if (!fromVal) return "index.html";
+        if (/^index\.html$/.test(fromVal) || /^kazka[1-7]\.html$/.test(fromVal)) {
           return fromVal;
         }
-        return "trenazher_navigator_1.html";
+        return "index.html";
       }
 
       function esc(s) {
